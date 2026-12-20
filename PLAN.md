@@ -255,6 +255,11 @@ Each ends with the §4 budget passing and a build you can install.
 | M7 | Partly: sleep, wake, plug-in, user switching, signals, Accessibility revoked | A week of daily use |
 | M8 | Not started | Developer ID, notarization, updates, website |
 
+### Added after the research of 2026-12-20
+- Fixed: haptic waveforms (3 is a buzz; now 4/5/6 with zero arguments, one tick per frame, reopen on failure), event taps on their own thread, a pointer snap-back for macOS 26, Accessibility guidance for 27.3, f.lux left alone.
+- New: corners open an app or a link; the top edge follows the app in front; edges rest in games and in chosen apps.
+- Still open: Developer ID and notarization (needed for a Homebrew cask since 2026-09-01); thumb rejection by contact size, which needs calibration by hand; scrubbing, which needs ungive/mediaremote-adapter on 15.4+; a model list for M5 Pro/Max, where gamma silently does nothing (built-in screens only, so Bezel is unaffected today).
+
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | Repo, `BezelCore` package, trace recorder, `measure-idle.sh`, spikes 2–4 | `swift test` runs; a recorded trace replays; the idle numbers can be measured |

@@ -14,10 +14,10 @@ Bezel is written for a Mac that runs all day. It has no timers and no polling, a
 |---|---|---|
 | Right edge | Slide up or down | Volume, in the same 16 steps as the keys |
 | Left edge | Slide up or down | Brightness of the screen under the pointer, external monitors included |
-| Top edge | Slide sideways | Keyboard backlight |
+| Top edge | Slide sideways | Keyboard backlight, or the app's own job: tabs in browsers, zoom in Figma, Preview and Sketch, seeking in IINA |
 | Bottom edge | Swipe sideways | Next or previous track |
 | Bottom edge | Tap (optional) | Left third: previous. Middle: play or pause. Right third: next |
-| Corners | Double-tap | Mute, mute microphone, play/pause, next track, Mission Control, app windows, show desktop, Spotlight, screenshot, lock screen, sleep display, or a shortcut |
+| Corners | Double-tap | Mute, mute microphone, play/pause, next track, Mission Control, app windows, show desktop, Spotlight, screenshot, lock screen, sleep display, a shortcut, an app or a link |
 | Title bar | Two-finger swipe (optional) | Up fills the screen, sideways takes a half, diagonally a quarter, down restores |
 | Magic Mouse | Slide a side (optional) | Volume and brightness |
 
@@ -25,7 +25,8 @@ Bezel is written for a Mac that runs all day. It has no timers and no polling, a
 - **Pointer stays put** while you slide.
 - **Only deliberate slides count.** A slide must start inside the edge band and run along the edge. Fingers dragged onto the edge, inward swipes, two-finger gestures, touches right after typing, and drags with the button down are all left alone.
 - **Fine control.** Hold ⇧⌥ while sliding for quarter steps, or turn on *Precise sliding*.
-- **External monitors.** DDC/CI on Apple silicon, gamma dimming for monitors that ignore DDC, and dimming below zero. Bezel steps aside when MonitorControl or BetterDisplay is running.
+- **Stays out of the way.** Everything rests while a game is in front, and in any app you add to *Off in these apps*.
+- **External monitors.** DDC/CI on Apple silicon, gamma dimming for monitors that ignore DDC, and dimming below zero. Bezel steps aside when MonitorControl or BetterDisplay is running, and leaves the gamma table to f.lux.
 - **Settings:** edge width (in millimetres, so it is the same on every trackpad), sensitivity, where on the side edges a slide may start, swap sides, reverse swipe, haptic strength, a key to hold, open at login.
 
 ## What it costs
@@ -57,7 +58,7 @@ scripts/build-app.sh       # build/Bezel.app, ad-hoc signed
 open build/Bezel.app
 ```
 
-On first launch Bezel asks for **Accessibility**. macOS needs it before an app can post the volume and brightness keys, hold the pointer still or move windows. An ad-hoc signed build has to be allowed again after every rebuild; a Developer ID build keeps the grant.
+On first launch Bezel asks for **Accessibility**. macOS needs it before an app can post the volume and brightness keys, hold the pointer still or move windows. From macOS 27.3 the grant lives under **Privacy & Security → System & App Protection Override**: click +, add Bezel, and confirm the warnings. An ad-hoc signed build has to be allowed again after every rebuild; a Developer ID build keeps the grant.
 
 ## Privacy
 
