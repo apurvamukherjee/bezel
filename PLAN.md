@@ -242,6 +242,19 @@ Each is a few hours, done in M0 or at the start of its milestone.
 ## 8. Milestones
 Each ends with the §4 budget passing and a build you can install.
 
+### Where it stands (2026-12-20)
+| # | State | Still to do |
+|---|---|---|
+| M0 | Done: package, CI (lint, build, test in release), budget tests, `measure-idle.sh` | Spikes 2 and 3 need a fresh install; spike 4 needs a hand on the trackpad |
+| M1 | Built | Tune step travel, band width and haptic ids by hand |
+| M2 | Built: corners, tap-to-click guard, swipe to skip, optional strip taps | Scrubbing (spike 1) |
+| M3 | Built: menu, settings window, open at login, settings on first launch | A live trackpad picture in onboarding |
+| M4 | Built: DisplayServices, DDC, gamma, dimming below zero, own HUD | Try on a DDC monitor, an HDMI one and one that ignores DDC |
+| M5 | Built | Try on a Magic Mouse; confirm its family id |
+| M6 | Built: title-bar swipes, preview, restore | Divider drag is deferred: it needs a click tap that is always on, which breaks rule 2 of §4 |
+| M7 | Partly: sleep, wake, plug-in, user switching, signals, Accessibility revoked | A week of daily use |
+| M8 | Not started | Developer ID, notarization, updates, website |
+
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | Repo, `BezelCore` package, trace recorder, `measure-idle.sh`, spikes 2–4 | `swift test` runs; a recorded trace replays; the idle numbers can be measured |
