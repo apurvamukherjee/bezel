@@ -37,10 +37,10 @@ struct SettingsView: View {
                     .onChange(of: openAtLogin) { _, on in setOpenAtLogin(on) }
                 if !trusted {
                     LabeledContent {
-                        Button("Allow…") { Permissions.requestAccessibility() }
+                        Button("Allow…") { Permissions.requestAccessibility(openSettings: true) }
                     } label: {
                         Text("Accessibility")
-                        Text("Needed to change levels, hold the pointer still and run corner actions.")
+                        Text(Permissions.explanation)
                     }
                 }
             }

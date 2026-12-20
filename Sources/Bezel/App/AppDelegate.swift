@@ -103,15 +103,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: key), forKey: key)
     }
 
-    @objc private func grantAccessibility() { Permissions.requestAccessibility() }
+    @objc private func grantAccessibility() { Permissions.requestAccessibility(openSettings: true) }
 
     @objc private func openSettings() { SettingsWindow.show() }
 }
 
 enum Permissions {
-    static func requestAccessibility() {
+    /// From macOS 27.3, apps that aren't assistive get this access under
+    /// "System & App Protection Override", and asking may show no prompt at all.
+    static var usesProtectionOverride: Bool {
+        ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0))
+    }
+
+    static var explanation: String {
+        usesProtectionOverride
+            ? "In Privacy & Security, open System & App Protection Override, click +, and add Bezel. "
+                + "It's needed to post the volume and brightness keys, hold the pointer still and snap windows."
+            : "Needed to change levels, hold the pointer still and run corner actions."
+    }
+
+    /// Asks macOS to prompt; from the Allow button, also opens the pane the grant lives in.
+    static func requestAccessibility(openSettings: Bool = false) {
         // The value of kAXTrustedCheckOptionPrompt, which Swift 6 won't read as a global.
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
+        // macOS prompts only once per app, so the button also opens the pane.
+        guard openSettings else { return }
+        // The override pane has no documented anchor yet, so 27.3 lands on Privacy & Security itself.
+        let anchor = usesProtectionOverride ? "" : "?Privacy_Accessibility"
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security" + anchor) {
+            NSWorkspace.shared.open(url)
+        }
     }
 }
