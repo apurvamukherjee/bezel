@@ -14,9 +14,9 @@ Slide them for volume, brightness and the keyboard light. Double-tap a corner fo
   <img src="https://img.shields.io/badge/license-MIT-111111?style=for-the-badge" alt="MIT">
 </p>
 
-<p align="center"><img src="docs/promo.gif" width="760" alt="The bezel film: the b mark draws itself, 'your trackpad has edges', then a finger slides the right edge and the volume bar fills"></p>
+<p align="center"><img src="docs/promo.gif" width="680" alt="The bezel film: the b mark draws itself, 'your trackpad has edges', then a finger slides the right edge and the volume bar fills"></p>
 
-<p align="center"><a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>▶ Watch the full film</b></a> · <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>⬇ Download for Mac</b></a></p>
+<p align="center"><a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>▶ Watch the full film, with sound</b></a> · <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>⬇ Download for Mac</b></a></p>
 
 ---
 
