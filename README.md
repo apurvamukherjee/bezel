@@ -1,36 +1,61 @@
-<p align="center"><img src="Resources/AppIcon.png" width="128" alt="Bezel icon"></p>
+<p align="center"><img src="Resources/AppIcon.png" width="140" alt="The bezel icon: a lowercase b whose bowl is a rounded frame"></p>
 
-<h1 align="center">Bezel</h1>
+<h1 align="center">bezel</h1>
 
-<p align="center"><b>The edges of your trackpad, turned into controls.</b><br>
-Volume, brightness, keyboard light, tracks, tabs and shortcuts, a slide or a double-tap away.</p>
+<p align="center"><b>your trackpad has edges.</b><br>
+Slide them for volume, brightness and the keyboard light. Double-tap a corner for anything.<br>
+<sub>A Mac menu-bar app by Apurva · free and open source</sub></p>
 
 <p align="center">
-  <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><img src="https://img.shields.io/github/v/release/apurvamukherjee/bezel?label=download&color=5cc8ff" alt="Download"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-1f2128" alt="macOS 14+">
-  <img src="https://img.shields.io/badge/Apple%20silicon-native-1f2128" alt="Apple silicon">
-  <img src="https://img.shields.io/badge/idle%20CPU-0.0%25-28c840" alt="Idle CPU 0.0%">
-  <img src="https://img.shields.io/badge/memory-11%20MB-28c840" alt="Memory 11 MB">
-  <a href="https://github.com/apurvamukherjee/bezel/actions"><img src="https://github.com/apurvamukherjee/bezel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><img src="https://img.shields.io/github/v/release/apurvamukherjee/bezel?label=download&color=111111&style=for-the-badge" alt="Download"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-111111?style=for-the-badge&logo=apple" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/idle%20CPU-0.0%25-111111?style=for-the-badge" alt="Idle CPU 0.0%">
+  <img src="https://img.shields.io/badge/memory-11%20MB-111111?style=for-the-badge" alt="Memory 11 MB">
+  <img src="https://img.shields.io/badge/license-MIT-111111?style=for-the-badge" alt="MIT">
 </p>
 
-<p align="center"><img src="docs/slide.svg" width="680" alt="A finger slides up the right edge of a trackpad and the volume bar fills in steps"></p>
+<p align="center"><img src="docs/promo.gif" width="760" alt="The bezel film: the b mark draws itself, 'your trackpad has edges', then a finger slides the right edge and the volume bar fills"></p>
 
-Bezel is a menu-bar app for the Mac that runs all day and costs nothing while you aren't using it. There are no timers and no polling, and nothing runs while your fingers are away from the edges.
+<p align="center"><a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>▶ Watch the full film</b></a> · <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>⬇ Download for Mac</b></a></p>
 
+---
+
+### slide.
+<p align="center"><img src="docs/slide.svg" width="680" alt="A finger slides up the right edge and the volume bar fills in steps"></p>
+
+### double-tap.
 <p align="center"><img src="docs/corners.svg" width="680" alt="Double-tapping the top-left corner opens Mission Control; the top-right corner mutes"></p>
 
+### it follows your app.
 <p align="center"><img src="docs/apps.svg" width="680" alt="With a browser in front, sliding along the top edge moves through its tabs"></p>
+
+### and it costs nothing.
+
+| | |
+|---|---|
+| **0.0 %** | CPU while idle |
+| **11 MB** | of memory |
+| **0** | timers, 0 polling: nothing runs between touches |
+| **~5 ns** | per touch frame away from the edges, benchmarked in CI |
+
+---
+
+## Settings that look like they belong on a Mac
+
+<p align="center">
+  <img src="docs/settings-general.png" width="49%" alt="General: a live drawing of the trackpad showing which edges and corners are active">
+  <img src="docs/settings-about.png" width="49%" alt="About: the b icon, the bezel wordmark and 'by Apurva'">
+</p>
+
+A sidebar in graphite, a live drawing of your trackpad that changes as you change the settings, and a menu-bar mark that dims when the edges are off.
 
 ## Install
 
-1. Download **Bezel-0.1.0.dmg** from [Releases](https://github.com/apurvamukherjee/bezel/releases/latest), open it and drag Bezel to Applications.
+1. Download the **DMG** from [Releases](https://github.com/apurvamukherjee/bezel/releases/latest), open it and drag bezel to Applications.
 2. This early build isn't notarized yet, so macOS blocks it the first time. Open it, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/Bezel.app` once.
-3. When Bezel asks, allow **Accessibility**: macOS needs it before an app can post the volume and brightness keys or hold the pointer still. From macOS 27.3 the grant lives under **Privacy & Security → System & App Protection Override**.
+3. When bezel asks, allow **Accessibility**: macOS needs it before an app can post the volume and brightness keys or hold the pointer still. From macOS 27.3 the grant lives under **Privacy & Security → System & App Protection Override**.
 
-Bezel lives in the menu bar as a dashed square. Settings is in its menu.
-
-<p align="center"><img src="docs/settings.png" width="420" alt="Bezel's Settings window: edges, edge width, sensitivity and haptic strength"></p>
+bezel lives in the menu bar as a small **b**. Settings is in its menu.
 
 ## What it does
 
@@ -55,7 +80,7 @@ Bezel lives in the menu bar as a dashed square. Settings is in its menu.
 
 ## What it costs
 
-Measured on a MacBook (Apple silicon, macOS 26.7) with `scripts/measure-idle.sh`, over 60 seconds with Bezel idle in the menu bar: **0.0 % CPU, 11 MB of memory, about one wake-up every five seconds.**
+Measured on a MacBook (Apple silicon, macOS 26.7) with `scripts/measure-idle.sh`, over 60 seconds with bezel idle in the menu bar: **0.0 % CPU, 11 MB of memory, about one wake-up every five seconds.**
 
 The touch path is benchmarked in CI on every push (`Tests/BezelCoreTests/BudgetTests.swift`):
 
@@ -82,6 +107,8 @@ Needs macOS 14 or later on Apple silicon, and Xcode 26 or later.
 swift test                 # the gesture logic and the budget
 scripts/build-app.sh       # build/Bezel.app, ad-hoc signed
 scripts/make-dmg.sh        # build/Bezel-<version>.dmg
+swift scripts/make-icon.swift    # the icon
+swift scripts/make-promo.swift   # the film and the readme teaser (needs ffmpeg)
 open build/Bezel.app
 ```
 
