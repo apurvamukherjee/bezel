@@ -1,3 +1,4 @@
+import ApplicationServices
 import CoreGraphics
 import Foundation
 
@@ -71,7 +72,21 @@ final class EventGuard: @unchecked Sendable {
         }
     }
 
+    /// Removes the tap. Called when Accessibility is taken away: a tap left in
+    /// place then can stall input for the whole system.
+    func invalidate() {
+        queue.async { [self] in
+            generation += 1
+            if let tap {
+                CGEvent.tapEnable(tap: tap, enable: false)
+                CFMachPortInvalidate(tap)
+            }
+            tap = nil
+        }
+    }
+
     private func makeTap() -> CFMachPort? {
+        guard AXIsProcessTrusted() else { return nil }
         let mask = types.reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
         guard let port = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
