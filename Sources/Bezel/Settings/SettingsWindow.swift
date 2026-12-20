@@ -12,8 +12,13 @@ enum SettingsWindow {
         if window == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
             window.title = "Bezel"
-            window.styleMask = [.titled, .closable, .miniaturizable]
+            // The sidebar's gradient runs up under a clear titlebar; settings windows don't minimise.
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.toolbarStyle = .unified
             window.isReleasedWhenClosed = false
+            window.setContentSize(NSSize(width: 780, height: 640))
             window.center()
             closeObserver = NotificationCenter.default.addObserver(
                 forName: NSWindow.willCloseNotification, object: window, queue: .main
