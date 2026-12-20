@@ -1,6 +1,6 @@
+import AppKit
 import BezelCore
 import CoreGraphics
-import Foundation
 
 /// One trackpad, driven from its own touch thread.
 ///
@@ -18,6 +18,8 @@ final class DeviceSession: @unchecked Sendable {
     private var touching = false
 
     private var control: Control?
+    /// Set when the slide drives a display directly instead of posting keys.
+    private var display: Display?
     private var mapper: StepMapper?
     private var level: Double?
     private var fine = false
@@ -96,6 +98,7 @@ final class DeviceSession: @unchecked Sendable {
         case .slideEnded:
             PointerHold.release()
             control = nil
+            display = nil
             mapper = nil
         case .tap(_, let at):
             actuator?.tick(.light)
@@ -120,9 +123,10 @@ final class DeviceSession: @unchecked Sendable {
             count: fine ? 64 : 16,
             sensitivity: settings.sensitivity
         )
+        display = nil
         level = switch control {
         case .volume: Levels.volume()
-        case .brightness: Levels.brightness()
+        case .brightness: brightnessLevel()
         case .backlight, .media: nil
         }
         swiped = false
@@ -141,14 +145,48 @@ final class DeviceSession: @unchecked Sendable {
         guard let steps = mapper?.steps(for: travel), steps != 0 else { return }
         let up = steps > 0
         let size = fine ? 1.0 / 64 : 1.0 / 16
+        let lowest = display.map { if case .gamma = $0.route { 0 } else { Display.floor } } ?? 0
         for _ in 0 ..< abs(steps) {
             if let current = level {
-                let next = min(max(current + (up ? size : -size), 0), 1)
-                guard next != current else { continue }
+                let next = min(max(current + (up ? size : -size), lowest), 1)
+                guard abs(next - current) > 1e-9 else { continue }
                 level = next
             }
-            key(for: control, up: up).post(fine: fine)
+            if let display, let level {
+                display.level = level
+                display.set(level)
+            } else {
+                key(for: control, up: up).post(fine: fine)
+            }
             actuator?.tick(settings.haptics)
+        }
+        if let display, let level { showHUD(display, level) }
+    }
+
+    /// The level of the screen under the pointer, and the display to drive if it isn't the built-in one.
+    private func brightnessLevel() -> Double? {
+        guard let point = CGEvent(source: nil)?.location else { return Levels.brightness() }
+        switch Displays.target(at: point) {
+        case .keys:
+            return Levels.brightness()
+        case .display(let target):
+            display = target
+            return target.level
+        }
+    }
+
+    private func showHUD(_ display: Display, _ level: Double) {
+        let id = display.id
+        let dimmed = level < 0
+        DispatchQueue.main.async {
+            let screen = NSScreen.screens.first {
+                ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id
+            }
+            // Past zero the bar shows how much light the dimming leaves.
+            LevelHUD.shared.show(dimmed ? 1 - level / Display.floor : level,
+                                 symbol: dimmed ? "moon.fill" : "sun.max.fill",
+                                 on: screen,
+                                 text: dimmed ? "Dim" : nil)
         }
     }
 

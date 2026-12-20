@@ -22,12 +22,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         })
         if !AXIsProcessTrusted() { Permissions.requestAccessibility() }
+        // A monitor plugged in, unplugged or rearranged: its DDC port and gamma may have changed.
+        CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
+            if flags.contains(.beginConfigurationFlag) { return }
+            Displays.invalidate()
+        }, nil)
         TouchEngine.shared.start()
         if !TouchEngine.shared.isAvailable { Log.app.error("MultitouchSupport is unavailable on this macOS") }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         TouchEngine.shared.stop()
+        // Undo any dimming past zero.
+        CGDisplayRestoreColorSyncSettings()
     }
 
     private func makeStatusItem() {
