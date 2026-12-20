@@ -5,6 +5,7 @@ import ApplicationServices
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var observers: [NSObjectProtocol] = []
+    private var signalSources: [DispatchSourceSignal] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = SettingsStore.shared
@@ -18,9 +19,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             forName: Notification.Name("com.apple.accessibility.api"), object: nil, queue: .main
         ) { _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                MainActor.assumeIsolated { Log.app.info("accessibility now \(AXIsProcessTrusted())") }
+                MainActor.assumeIsolated {
+                    let trusted = AXIsProcessTrusted()
+                    Log.app.info("accessibility now \(trusted)")
+                    if !trusted {
+                        EventGuard.clicks.invalidate()
+                        EventGuard.scrolls.invalidate()
+                    }
+                }
             }
         })
+        handleQuitSignals()
+        if !UserDefaults.standard.bool(forKey: "onboarded") {
+            UserDefaults.standard.set(true, forKey: "onboarded")
+            SettingsWindow.show()
+        }
         if !AXIsProcessTrusted() { Permissions.requestAccessibility() }
         // A monitor plugged in, unplugged or rearranged: its DDC port and gamma may have changed.
         CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
@@ -36,6 +49,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         TouchEngine.shared.stop()
         // Undo any dimming past zero.
         CGDisplayRestoreColorSyncSettings()
+    }
+
+    /// `kill` and Ctrl-C skip applicationWillTerminate; the pointer and gamma must still be given back.
+    private func handleQuitSignals() {
+        for number in [SIGTERM, SIGINT] {
+            signal(number, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
+            source.setEventHandler { NSApp.terminate(nil) }
+            source.resume()
+            signalSources.append(source)
+        }
     }
 
     private func makeStatusItem() {
