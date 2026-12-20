@@ -12,7 +12,7 @@ enum RequiredModifier: Int, CaseIterable, Sendable {
 
 enum CornerAction: String, CaseIterable, Sendable {
     case off, mute, muteMic, playPause, nextTrack, missionControl, appWindows, showDesktop
-    case spotlight, screenshot, lockScreen, sleepDisplay, shortcut
+    case spotlight, screenshot, lockScreen, sleepDisplay, shortcut, openApp, openLink
 }
 
 /// What each edge controls.
@@ -38,7 +38,8 @@ struct Settings: Sendable, Equatable {
     var reverseSwipe = false
     var bottomTaps = false
     var corners: [Corner: CornerAction] = [.topLeft: .missionControl, .topRight: .mute, .bottomLeft: .off, .bottomRight: .off]
-    var cornerShortcuts: [Corner: String] = [:]
+    /// The shortcut name, app path or link a corner's action needs.
+    var cornerTargets: [Corner: String] = [:]
     var magicMouse = false
     var windowGestures = false
 
@@ -76,7 +77,7 @@ extension Settings {
         case activeArea, activeFromTop, requiredModifier, palmRejection, haptics, preciseSliding
         case pointerHold, reverseSwipe, bottomTaps, magicMouse, windowGestures
         case cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight
-        case shortcutTopLeft, shortcutTopRight, shortcutBottomLeft, shortcutBottomRight
+        case targetTopLeft, targetTopRight, targetBottomLeft, targetBottomRight
     }
 
     static func cornerKey(_ corner: Corner) -> Key {
@@ -88,12 +89,12 @@ extension Settings {
         }
     }
 
-    static func shortcutKey(_ corner: Corner) -> Key {
+    static func targetKey(_ corner: Corner) -> Key {
         switch corner {
-        case .topLeft: .shortcutTopLeft
-        case .topRight: .shortcutTopRight
-        case .bottomLeft: .shortcutBottomLeft
-        case .bottomRight: .shortcutBottomRight
+        case .topLeft: .targetTopLeft
+        case .topRight: .targetTopRight
+        case .bottomLeft: .targetBottomLeft
+        case .bottomRight: .targetBottomRight
         }
     }
 
@@ -143,7 +144,7 @@ extension Settings {
         windowGestures = defaults.bool(forKey: Key.windowGestures.rawValue)
         for corner in Corner.allCases {
             corners[corner] = defaults.string(forKey: Self.cornerKey(corner).rawValue).flatMap(CornerAction.init) ?? .off
-            cornerShortcuts[corner] = defaults.string(forKey: Self.shortcutKey(corner).rawValue)
+            cornerTargets[corner] = defaults.string(forKey: Self.targetKey(corner).rawValue)
         }
     }
 }

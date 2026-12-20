@@ -1,4 +1,5 @@
 import AppKit
+import BezelCore
 import CoreAudio
 
 extension CornerAction {
@@ -17,10 +18,12 @@ extension CornerAction {
         case .lockScreen: "Lock screen"
         case .sleepDisplay: "Sleep display"
         case .shortcut: "Run a shortcut"
+        case .openApp: "Open an app"
+        case .openLink: "Open a link"
         }
     }
 
-    @MainActor func perform(shortcut: String?) {
+    @MainActor func perform(target: String?) {
         switch self {
         case .off: break
         case .mute: SystemKey.mute.post()
@@ -35,8 +38,24 @@ extension CornerAction {
             NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app"))
         case .lockScreen: Session.lock()
         case .sleepDisplay: run("/usr/bin/pmset", ["displaysleepnow"])
+        case .shortcut, .openApp, .openLink:
+            if let target, !target.isEmpty { open(target) }
+        }
+    }
+
+    /// The actions that need a name, an app or a link to act on.
+    @MainActor private func open(_ target: String) {
+        switch self {
         case .shortcut:
-            if let shortcut, !shortcut.isEmpty { run("/usr/bin/shortcuts", ["run", shortcut]) }
+            run("/usr/bin/shortcuts", ["run", target])
+        case .openApp:
+            NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: target), configuration: .init()) { _, error in
+                if let error { Log.actions.error("open app: \(error.localizedDescription, privacy: .public)") }
+            }
+        case .openLink:
+            if let url = AppContext.link(from: target) { NSWorkspace.shared.open(url) }
+        default:
+            break
         }
     }
 

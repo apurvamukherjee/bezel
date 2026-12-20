@@ -152,12 +152,12 @@ struct SettingsView: View {
 private struct CornerRow: View {
     let corner: Corner
     @AppStorage private var action: String
-    @AppStorage private var shortcut: String
+    @AppStorage private var target: String
 
     init(corner: Corner) {
         self.corner = corner
         _action = AppStorage(wrappedValue: CornerAction.off.rawValue, Settings.cornerKey(corner).rawValue)
-        _shortcut = AppStorage(wrappedValue: "", Settings.shortcutKey(corner).rawValue)
+        _target = AppStorage(wrappedValue: "", Settings.targetKey(corner).rawValue)
     }
 
     var body: some View {
@@ -166,9 +166,26 @@ private struct CornerRow: View {
                 Text(action.title).tag(action.rawValue)
             }
         }
-        if action == CornerAction.shortcut.rawValue {
-            TextField("Shortcut name", text: $shortcut, prompt: Text("As in the Shortcuts app"))
+        .onChange(of: action) { target = "" }
+        switch CornerAction(rawValue: action) {
+        case .shortcut:
+            TextField("Shortcut name", text: $target, prompt: Text("As in the Shortcuts app"))
+        case .openLink:
+            TextField("Link", text: $target, prompt: Text("github.com/notifications"))
+        case .openApp:
+            LabeledContent("App") {
+                Button(target.isEmpty ? "Choose…" : FileManager.default.displayName(atPath: target)) { chooseApp() }
+            }
+        default:
+            EmptyView()
         }
+    }
+
+    private func chooseApp() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        if panel.runModal() == .OK, let url = panel.url { target = url.path }
     }
 
     private var title: String {

@@ -128,8 +128,8 @@ final class DeviceSession: @unchecked Sendable {
             EventGuard.clicks.hold()
             actuator?.tick(.strong)
             let action = settings.corners[corner] ?? .off
-            let shortcut = settings.cornerShortcuts[corner]
-            DispatchQueue.main.async { action.perform(shortcut: shortcut) }
+            let target = settings.cornerTargets[corner]
+            DispatchQueue.main.async { action.perform(target: target) }
         }
     }
 
