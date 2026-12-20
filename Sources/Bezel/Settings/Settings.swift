@@ -11,7 +11,7 @@ enum RequiredModifier: Int, CaseIterable, Sendable {
 }
 
 enum CornerAction: String, CaseIterable, Sendable {
-    case off, mute, muteMic, playPause, nextTrack, missionControl, appWindows, showDesktop
+    case off, mute, muteMic, switchOutput, playPause, nextTrack, missionControl, appWindows, showDesktop
     case spotlight, screenshot, lockScreen, sleepDisplay, shortcut, openApp, openLink
 }
 

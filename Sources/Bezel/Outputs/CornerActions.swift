@@ -8,6 +8,7 @@ extension CornerAction {
         case .off: "Nothing"
         case .mute: "Mute"
         case .muteMic: "Mute microphone"
+        case .switchOutput: "Switch sound output"
         case .playPause: "Play or pause"
         case .nextTrack: "Next track"
         case .missionControl: "Mission Control"
@@ -28,6 +29,7 @@ extension CornerAction {
         case .off: break
         case .mute: SystemKey.mute.post()
         case .muteMic: Microphone.toggleMute()
+        case .switchOutput: OutputDevices.switchToNext()
         case .playPause: SystemKey.play.post()
         case .nextTrack: SystemKey.next.post()
         case .missionControl: Dock.send("com.apple.expose.awake")

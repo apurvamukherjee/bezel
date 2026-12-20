@@ -16,6 +16,7 @@ final class LevelHUD {
     private let track = CALayer()
     private let icon = NSImageView()
     private let label = NSTextField(labelWithString: "")
+    private let bar = NSView()
     private var hide: DispatchWorkItem?
 
     private static let size = NSSize(width: 252, height: 50)
@@ -25,7 +26,8 @@ final class LevelHUD {
     private init() {}
 
     /// Shows `level` (0…1) with `symbol` on `screen`; `text` replaces the percentage.
-    func show(_ level: Double, symbol: String, on screen: NSScreen?, text: String? = nil) {
+    /// With no level, the HUD is a name only, such as the sound output just picked.
+    func show(_ level: Double?, symbol: String, on screen: NSScreen?, text: String? = nil) {
         let panel = panel ?? makePanel()
         let screen = screen ?? NSScreen.main
         if let frame = screen?.visibleFrame {
@@ -35,7 +37,14 @@ final class LevelHUD {
             icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             icon.image?.setName(symbol)
         }
-        let clamped = min(max(level, 0), 1)
+        let named = level == nil
+        bar.isHidden = named
+        label.frame = named ? NSRect(x: 50, y: 15, width: Self.size.width - 66, height: 18)
+            : NSRect(x: 50 + Self.barWidth + 6, y: 15, width: 40, height: 18)
+        label.alignment = named ? .left : .right
+        label.font = named ? .systemFont(ofSize: 13, weight: .medium) : .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        label.textColor = named ? .labelColor : .secondaryLabelColor
+        let clamped = min(max(level ?? 1, 0), 1)
         label.stringValue = text ?? "\(Int((clamped * 100).rounded())) %"
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -103,7 +112,7 @@ final class LevelHUD {
         icon.symbolConfiguration = .init(pointSize: 17, weight: .medium)
         icon.contentTintColor = .labelColor
 
-        let bar = NSView(frame: NSRect(x: 50, y: (Self.size.height - 6) / 2, width: Self.barWidth, height: 6))
+        bar.frame = NSRect(x: 50, y: (Self.size.height - 6) / 2, width: Self.barWidth, height: 6)
         bar.wantsLayer = true
         track.frame = bar.bounds
         track.cornerRadius = 3
@@ -114,10 +123,7 @@ final class LevelHUD {
         bar.layer?.addSublayer(track)
         bar.layer?.addSublayer(fill)
 
-        label.frame = NSRect(x: 50 + Self.barWidth + 6, y: 15, width: 40, height: 18)
-        label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
-        label.alignment = .right
-        label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingTail
 
         for view in [icon, bar, label] as [NSView] { background.addSubview(view) }
         panel.contentView = background
