@@ -22,6 +22,13 @@ enum PointerHold {
         }
         if let mark { CGWarpMouseCursorPosition(mark) }
         CGAssociateMouseAndMouseCursorPosition(0)
+        EventGuard.pointer.holdUntilReleased()
+    }
+
+    /// Called from the pointer guard for each move it swallows.
+    static func snapBack() {
+        let mark = state.withLock { $0.held ? $0.mark : nil }
+        if let mark { CGWarpMouseCursorPosition(mark) }
     }
 
     static func release() {
@@ -29,7 +36,9 @@ enum PointerHold {
             defer { state.held = false }
             return state.held
         }
-        if wasHeld { CGAssociateMouseAndMouseCursorPosition(1) }
+        guard wasHeld else { return }
+        EventGuard.pointer.release()
+        CGAssociateMouseAndMouseCursorPosition(1)
     }
 
     /// A warp otherwise mutes the trackpad for a quarter of a second.

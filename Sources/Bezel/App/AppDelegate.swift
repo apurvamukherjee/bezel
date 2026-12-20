@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     if !trusted {
                         EventGuard.clicks.invalidate()
                         EventGuard.scrolls.invalidate()
+                        EventGuard.pointer.invalidate()
                     }
                 }
             }

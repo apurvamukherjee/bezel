@@ -9,6 +9,8 @@ import Foundation
 ///   pointer is, so a double-tap for Mission Control would double-click a file.
 /// - `scrolls`: a finger sliding on a Magic Mouse, or two on a title bar,
 ///   also scrolls the window under the pointer.
+/// - `pointer`: macOS 26 can ignore the request to freeze the pointer, so
+///   each move during a slide is swallowed and the pointer put back.
 ///
 /// Each event tap is created once and stays switched off except for those
 /// moments, so ordinary input never passes through Bezel.
@@ -16,6 +18,7 @@ final class EventGuard: @unchecked Sendable {
     static let clicks = EventGuard(types: [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp], linger: 0.65)
     /// Lingers long enough to swallow the momentum that follows a scroll.
     static let scrolls = EventGuard(types: [.scrollWheel], linger: 0.8)
+    static let pointer = EventGuard(types: [.mouseMoved], linger: 0)
 
     private let types: [CGEventType]
     private let linger: TimeInterval
@@ -96,14 +99,42 @@ final class EventGuard: @unchecked Sendable {
             callback: { _, type, event, _ in
                 // macOS turns a slow tap off; the next hold switches it back on.
                 if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput { return Unmanaged.passUnretained(event) }
+                if type == .mouseMoved { PointerHold.snapBack() }
                 return nil
             },
             userInfo: nil
         ) else { return nil }
         CGEvent.tapEnable(tap: port, enable: false)
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        CFRunLoopAddSource(TapThread.runLoop, source, .defaultMode)
+        CFRunLoopWakeUp(TapThread.runLoop)
         tap = port
         return port
     }
+}
+
+/// The run loop every event tap is served on. On the main thread a stall in
+/// Settings or menu tracking, landing while a tap is live, would hold up the
+/// input it guards and get the tap switched off.
+enum TapThread {
+    nonisolated(unsafe) static let runLoop: CFRunLoop = {
+        final class Box: @unchecked Sendable { var loop: CFRunLoop? }
+        let box = Box()
+        let ready = DispatchSemaphore(value: 0)
+        let thread = Thread {
+            let loop = CFRunLoopGetCurrent()
+            box.loop = loop
+            // A source that never fires parks the run loop; with no sources it would return at once.
+            var context = CFRunLoopSourceContext()
+            CFRunLoopAddSource(loop, CFRunLoopSourceCreate(kCFAllocatorDefault, 0, &context), .defaultMode)
+            ready.signal()
+            CFRunLoopRun()
+        }
+        thread.name = "bezel.taps"
+        thread.qualityOfService = .userInteractive
+        thread.start()
+        ready.wait()
+        guard let loop = box.loop else { fatalError("the tap thread has no run loop") }
+        return loop
+    }()
 }
