@@ -31,6 +31,8 @@ final class DeviceSession: @unchecked Sendable {
     private var level: Double?
     private var fine = false
     private var swiped = false
+    /// Set once a slide has bumped into 0 or 100 %, so the limit is felt once, not every frame.
+    private var atLimit = false
 
     /// Travel at which a bottom-edge swipe changes track.
     private static let swipeDistance = 8.0
@@ -123,6 +125,7 @@ final class DeviceSession: @unchecked Sendable {
         case .slideMoved(_, let travel):
             move(travel)
         case .slideEnded:
+            SlideCounter.record()
             PointerHold.release()
             if isMouse { EventGuard.scrolls.release(now: false) }
             control = nil
@@ -158,6 +161,7 @@ final class DeviceSession: @unchecked Sendable {
         case .backlight, .media, .tabs, .zoom, .seek: nil
         }
         swiped = false
+        atLimit = false
         if holdsPointer { PointerHold.hold() }
     }
 
@@ -175,10 +179,14 @@ final class DeviceSession: @unchecked Sendable {
         let size = fine ? 1.0 / 64 : 1.0 / 16
         let lowest = display.map { if case .gamma = $0.route { 0 } else { dims ? Display.floor : 0 } } ?? 0
         var moved = false
+        var blocked = false
         for _ in 0 ..< abs(steps) {
             if let current = level {
                 let next = min(max(current + (up ? size : -size), lowest), 1)
-                guard abs(next - current) > 1e-9 else { continue }
+                guard abs(next - current) > 1e-9 else {
+                    blocked = true
+                    continue
+                }
                 level = next
             }
             if let display, let level {
@@ -192,7 +200,14 @@ final class DeviceSession: @unchecked Sendable {
             moved = true
         }
         // One tick per frame: back-to-back actuations in a fast slide blur into a buzz.
-        if moved { actuator?.tick(settings.haptics) }
+        if moved {
+            atLimit = false
+            actuator?.tick(settings.haptics)
+        } else if blocked, !atLimit, settings.haptics != .off {
+            // A firmer bump at the end of the range, as a slider meets its stop.
+            atLimit = true
+            actuator?.tick(.strong)
+        }
         if let display, let level { showHUD(display, level) }
     }
 
@@ -250,5 +265,17 @@ final class DeviceSession: @unchecked Sendable {
         case .tabs, .zoom: 8
         default: fine ? 64 : 16
         }
+    }
+}
+
+/// Counts finished slides, so the welcome card can tick off "try it". One
+/// defaults write per slide; nothing per frame.
+enum SlideCounter {
+    static let key = "slidesDone"
+
+    static func record() {
+        let defaults = UserDefaults.standard
+        guard defaults.integer(forKey: key) < 3 else { return }
+        defaults.set(defaults.integer(forKey: key) + 1, forKey: key)
     }
 }
