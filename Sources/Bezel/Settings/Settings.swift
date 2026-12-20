@@ -18,6 +18,8 @@ enum CornerAction: String, CaseIterable, Sendable {
 /// What each edge controls.
 enum Control: Sendable {
     case volume, brightness, backlight, media
+    /// The top edge's per-app jobs, sent as the app's own shortcuts.
+    case tabs, zoom, seek
 }
 
 /// Every preference, read from `UserDefaults` in one go. The touch thread reads
@@ -42,12 +44,23 @@ struct Settings: Sendable, Equatable {
     var cornerTargets: [Corner: String] = [:]
     var magicMouse = false
     var windowGestures = false
+    var appEdges = true
+    var pauseInGames = true
+    /// Bundle ids of apps in which every edge and corner is left alone.
+    var excludedApps: Set<String> = []
 
-    func control(for edge: Edge) -> Control {
+    /// `app` is the bundle id in front, when the top edge should follow it.
+    func control(for edge: Edge, app: String? = nil) -> Control {
         switch edge {
         case .right: swapSides ? .brightness : .volume
         case .left: swapSides ? .volume : .brightness
-        case .top: .backlight
+        case .top:
+            switch AppContext.topEdge(for: appEdges ? app : nil) {
+            case .backlight: .backlight
+            case .tabs: .tabs
+            case .zoom: .zoom
+            case .seek: .seek
+            }
         case .bottom: .media
         }
     }
@@ -76,6 +89,7 @@ extension Settings {
         case enabled, edgeLeft, edgeRight, edgeTop, edgeBottom, swapSides, bandWidth, sensitivity
         case activeArea, activeFromTop, requiredModifier, palmRejection, haptics, preciseSliding
         case pointerHold, reverseSwipe, bottomTaps, magicMouse, windowGestures
+        case appEdges, pauseInGames, excludedApps
         case cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight
         case targetTopLeft, targetTopRight, targetBottomLeft, targetBottomRight
     }
@@ -119,6 +133,8 @@ extension Settings {
             Key.pointerHold.rawValue: base.pointerHold, Key.reverseSwipe.rawValue: base.reverseSwipe,
             Key.bottomTaps.rawValue: base.bottomTaps, Key.magicMouse.rawValue: base.magicMouse,
             Key.windowGestures.rawValue: base.windowGestures,
+            Key.appEdges.rawValue: base.appEdges, Key.pauseInGames.rawValue: base.pauseInGames,
+            Key.excludedApps.rawValue: [String](),
         ]
         for edge in Edge.allCases { values[edgeKey(edge).rawValue] = true }
         for (corner, action) in base.corners { values[cornerKey(corner).rawValue] = action.rawValue }
@@ -142,6 +158,9 @@ extension Settings {
         bottomTaps = defaults.bool(forKey: Key.bottomTaps.rawValue)
         magicMouse = defaults.bool(forKey: Key.magicMouse.rawValue)
         windowGestures = defaults.bool(forKey: Key.windowGestures.rawValue)
+        appEdges = defaults.bool(forKey: Key.appEdges.rawValue)
+        pauseInGames = defaults.bool(forKey: Key.pauseInGames.rawValue)
+        excludedApps = Set(defaults.stringArray(forKey: Key.excludedApps.rawValue) ?? [])
         for corner in Corner.allCases {
             corners[corner] = defaults.string(forKey: Self.cornerKey(corner).rawValue).flatMap(CornerAction.init) ?? .off
             cornerTargets[corner] = defaults.string(forKey: Self.targetKey(corner).rawValue)

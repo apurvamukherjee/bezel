@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Displays.invalidate()
         }, nil)
         Displays.warm()
+        FrontApp.start()
         TouchEngine.shared.start()
         if !TouchEngine.shared.isAvailable { Log.app.error("MultitouchSupport is unavailable on this macOS") }
     }

@@ -94,11 +94,16 @@ private enum Session {
 
 enum Keyboard {
     // shortcut: Spotlight is posted as ⌘Space; someone who moved Spotlight's shortcut gets ⌘Space instead.
+    /// Keys go out in order on one queue, so a touch thread never waits on them.
+    private static let queue = DispatchQueue(label: "bezel.shortcuts", qos: .userInteractive)
+
     static func press(_ key: CGKeyCode, flags: CGEventFlags) {
-        for down in [true, false] {
-            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
-            event?.flags = flags
-            event?.post(tap: .cghidEventTap)
+        queue.async {
+            for down in [true, false] {
+                let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
+                event?.flags = flags
+                event?.post(tap: .cghidEventTap)
+            }
         }
     }
 }

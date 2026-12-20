@@ -19,6 +19,9 @@ final class DeviceSession: @unchecked Sendable {
     private var recognizer: EdgeRecognizer
     private var swipes = SwipeRecognizer()
     private var touching = false
+    private var front = FrontApp.State()
+    /// Set at touch-down when the app in front is excluded, or is a game.
+    private var paused = false
 
     private var control: Control?
     /// Set when the slide drives a display directly instead of posting keys.
@@ -44,7 +47,7 @@ final class DeviceSession: @unchecked Sendable {
         recognizer = EdgeRecognizer(layout: settings.layout(surface: surface, mouse: isMouse))
     }
 
-    private var active: Bool { isMouse ? settings.enabled && settings.magicMouse : settings.enabled }
+    private var active: Bool { !paused && (isMouse ? settings.enabled && settings.magicMouse : settings.enabled) }
     private var holdsPointer: Bool { settings.pointerHold && !isMouse }
 
     func handle(touches: UnsafeMutableRawPointer?, count: Int32, time: Double) {
@@ -59,7 +62,11 @@ final class DeviceSession: @unchecked Sendable {
                 if first == nil { first = touch } else if second == nil { second = touch }
             }
         }
-        if down > 0, !touching { refreshSettings() }
+        if down > 0, !touching {
+            refreshSettings()
+            front = FrontApp.current
+            paused = front.bundleID.map(settings.excludedApps.contains) == true || settings.pauseInGames && front.isGame
+        }
         touching = down > 0
         guard active || recognizer.isSliding else { return }
 
@@ -134,21 +141,21 @@ final class DeviceSession: @unchecked Sendable {
     }
 
     private func begin(_ edge: Edge) {
-        let control = settings.control(for: edge)
+        let control = settings.control(for: edge, app: front.bundleID)
         self.control = control
         let flags = CGEventSource.flagsState(.combinedSessionState)
         fine = settings.preciseSliding || flags.isSuperset(of: [.maskShift, .maskAlternate])
         mapper = StepMapper(
             edgeLength: edge.isVertical ? surface.y : surface.x,
             fraction: Self.fullScale,
-            count: fine ? 64 : 16,
+            count: Self.stepCount(for: control, fine: fine),
             sensitivity: settings.sensitivity
         )
         display = nil
         level = switch control {
         case .volume: Levels.volume()
         case .brightness: brightnessLevel()
-        case .backlight, .media: nil
+        case .backlight, .media, .tabs, .zoom, .seek: nil
         }
         swiped = false
         if holdsPointer { PointerHold.hold() }
@@ -177,8 +184,10 @@ final class DeviceSession: @unchecked Sendable {
             if let display, let level {
                 display.level = level
                 display.set(level)
-            } else {
-                key(for: control, up: up).post(fine: fine)
+            } else if let key = key(for: control, up: up) {
+                key.post(fine: fine)
+            } else if let shortcut = Self.shortcut(for: control, up: up) {
+                Keyboard.press(shortcut.key, flags: shortcut.flags)
             }
             moved = true
         }
@@ -215,12 +224,31 @@ final class DeviceSession: @unchecked Sendable {
         }
     }
 
-    private func key(for control: Control, up: Bool) -> SystemKey {
+    private func key(for control: Control, up: Bool) -> SystemKey? {
         switch control {
         case .volume: up ? .volumeUp : .volumeDown
         case .brightness: up ? .brightnessUp : .brightnessDown
         case .backlight: up ? .backlightUp : .backlightDown
         case .media: up ? .next : .previous
+        case .tabs, .zoom, .seek: nil
+        }
+    }
+
+    /// The shortcuts apps share for tabs (⌃⇥), zoom (⌘= and ⌘-) and seeking (the arrows).
+    private static func shortcut(for control: Control, up: Bool) -> (key: CGKeyCode, flags: CGEventFlags)? {
+        switch control {
+        case .tabs: (48, up ? .maskControl : [.maskControl, .maskShift])
+        case .zoom: (up ? 24 : 27, .maskCommand)
+        case .seek: (up ? 124 : 123, [])
+        default: nil
+        }
+    }
+
+    /// Levels move in the system's steps; a tab or a zoom level wants more travel each.
+    private static func stepCount(for control: Control, fine: Bool) -> Int {
+        switch control {
+        case .tabs, .zoom: 8
+        default: fine ? 64 : 16
         }
     }
 }
