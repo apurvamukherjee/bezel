@@ -51,6 +51,8 @@ A sidebar in graphite, a live drawing of your trackpad that changes as you chang
 
 ## Install
 
+<p align="center"><img src="docs/dmg.png" width="600" alt="The bezel install window: the bezel by Apurva wordmark above the app icon, with an arrow pointing to the Applications folder"></p>
+
 1. Download the **DMG** from [Releases](https://github.com/apurvamukherjee/bezel/releases/latest), open it and drag bezel to Applications.
 2. This early build isn't notarized yet, so macOS blocks it the first time. Open it, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/Bezel.app` once.
 3. When bezel asks, allow **Accessibility**: macOS needs it before an app can post the volume and brightness keys or hold the pointer still. From macOS 27.3 the grant lives under **Privacy & Security → System & App Protection Override**.
