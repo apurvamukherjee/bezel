@@ -23,7 +23,8 @@ final class TouchEngine {
     private var notificationPort: IONotificationPortRef?
     private var observers: [NSObjectProtocol] = []
 
-    /// Magic Mouse families; handled once mouse support lands.
+    /// Magic Mouse families. A surface taller than it is wide is a mouse too,
+    /// which covers models whose family id isn't listed here.
     private static let mouseFamilies: Set<Int32> = [112, 113]
 
     var isAvailable: Bool { Multitouch.shared != nil }
@@ -39,14 +40,14 @@ final class TouchEngine {
             let device = MTDevice(mutating: raw)
             var family: Int32 = 0
             _ = mt.familyID(device, &family)
-            guard !Self.mouseFamilies.contains(family) else { continue }
             var width: Int32 = 0, height: Int32 = 0
             _ = mt.surface(device, &width, &height)
             guard width > 0, height > 0 else { continue }
+            let isMouse = Self.mouseFamilies.contains(family) || height > width
             var id: UInt64 = 0
             _ = mt.deviceID(device, &id)
             // The surface comes in hundredths of a millimetre.
-            let session = DeviceSession(device: device, surface: Vec2(Double(width) / 100, Double(height) / 100), deviceID: id)
+            let session = DeviceSession(device: device, surface: Vec2(Double(width) / 100, Double(height) / 100), deviceID: id, isMouse: isMouse)
             mt.register(device, frameCallback, Unmanaged.passUnretained(session).toOpaque())
             guard mt.start(device, 0) == 0 else {
                 mt.unregister(device, frameCallback)
@@ -54,7 +55,7 @@ final class TouchEngine {
             }
             sessions.append(session)
         }
-        Log.touch.info("started \(self.sessions.count) trackpads")
+        Log.touch.info("started \(self.sessions.count) multitouch devices")
         watchSystem()
     }
 

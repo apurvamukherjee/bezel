@@ -11,6 +11,8 @@ final class DeviceSession: @unchecked Sendable {
     // Everything below is touched only on this device's touch thread, after init.
     let device: MTDevice
     let surface: Vec2
+    /// A Magic Mouse: only its sides slide, and a slide there would also scroll.
+    let isMouse: Bool
     private let actuator: Actuator?
     private var settings: Settings
     private var generation: Int
@@ -31,13 +33,17 @@ final class DeviceSession: @unchecked Sendable {
     private static let fullScale = 0.55
     private static let palmWindow: CFTimeInterval = 0.4
 
-    init(device: MTDevice, surface: Vec2, deviceID: UInt64) {
+    init(device: MTDevice, surface: Vec2, deviceID: UInt64, isMouse: Bool) {
         self.device = device
         self.surface = surface
-        actuator = Actuator(deviceID: deviceID)
+        self.isMouse = isMouse
+        actuator = isMouse ? nil : Actuator(deviceID: deviceID)
         (settings, generation) = SettingsStore.shared.snapshot
-        recognizer = EdgeRecognizer(layout: settings.layout(surface: surface))
+        recognizer = EdgeRecognizer(layout: settings.layout(surface: surface, mouse: isMouse))
     }
+
+    private var active: Bool { isMouse ? settings.enabled && settings.magicMouse : settings.enabled }
+    private var holdsPointer: Bool { settings.pointerHold && !isMouse }
 
     func handle(touches: UnsafeMutableRawPointer?, count: Int32, time: Double) {
         var down = 0
@@ -52,7 +58,7 @@ final class DeviceSession: @unchecked Sendable {
         }
         if down > 0, !touching { refreshSettings() }
         touching = down > 0
-        guard settings.enabled || recognizer.isSliding else { return }
+        guard active || recognizer.isSliding else { return }
 
         let position = first.map { Vec2(Double($0.x) * surface.x, Double($0.y) * surface.y) } ?? Vec2(0, 0)
         guard let event = recognizer.frame(
@@ -65,7 +71,7 @@ final class DeviceSession: @unchecked Sendable {
         let snapshot = SettingsStore.shared.snapshot
         guard snapshot.generation != generation else { return }
         (settings, generation) = snapshot
-        recognizer.layout = settings.layout(surface: surface)
+        recognizer.layout = settings.layout(surface: surface, mouse: isMouse)
     }
 
     /// Asked once, when a lone finger lands in a band.
@@ -86,17 +92,20 @@ final class DeviceSession: @unchecked Sendable {
     private func handle(_ event: GestureEvent) {
         switch event {
         case .armed(let tappable):
-            if settings.pointerHold { PointerHold.mark() }
-            if tappable, ClickGuard.tapToClick { ClickGuard.shared.hold() }
+            if holdsPointer { PointerHold.mark() }
+            if tappable, EventGuard.tapToClick { EventGuard.clicks.hold() }
+            if isMouse { EventGuard.scrolls.holdUntilReleased() }
         case .rejected:
-            ClickGuard.shared.release()
+            EventGuard.clicks.release()
+            if isMouse { EventGuard.scrolls.release() }
         case .slideBegan(let edge):
-            ClickGuard.shared.release()
+            EventGuard.clicks.release()
             begin(edge)
         case .slideMoved(_, let travel):
             move(travel)
         case .slideEnded:
             PointerHold.release()
+            if isMouse { EventGuard.scrolls.release(now: false) }
             control = nil
             display = nil
             mapper = nil
@@ -104,7 +113,7 @@ final class DeviceSession: @unchecked Sendable {
             actuator?.tick(.light)
             (at < 1 / 3 ? SystemKey.previous : at < 2 / 3 ? .play : .next).post()
         case .doubleTap(let corner):
-            ClickGuard.shared.hold()
+            EventGuard.clicks.hold()
             actuator?.tick(.strong)
             let action = settings.corners[corner] ?? .off
             let shortcut = settings.cornerShortcuts[corner]
@@ -130,7 +139,7 @@ final class DeviceSession: @unchecked Sendable {
         case .backlight, .media: nil
         }
         swiped = false
-        if settings.pointerHold { PointerHold.hold() }
+        if holdsPointer { PointerHold.hold() }
     }
 
     private func move(_ travel: Double) {

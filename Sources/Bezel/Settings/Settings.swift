@@ -51,7 +51,11 @@ struct Settings: Sendable, Equatable {
         }
     }
 
-    func layout(surface: Vec2) -> Layout {
+    /// A mouse has only its two sides: its top and bottom are where the hand holds it.
+    func layout(surface: Vec2, mouse: Bool = false) -> Layout {
+        if mouse {
+            return Layout(surface: surface, band: bandWidth, slideEdges: edges.intersection([.left, .right]), corners: [])
+        }
         var active = CornerSet()
         for (corner, action) in corners where action != .off { active.insert(CornerSet(corner)) }
         return Layout(
