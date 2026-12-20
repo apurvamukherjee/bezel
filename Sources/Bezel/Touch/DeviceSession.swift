@@ -17,6 +17,7 @@ final class DeviceSession: @unchecked Sendable {
     private var settings: Settings
     private var generation: Int
     private var recognizer: EdgeRecognizer
+    private var swipes = SwipeRecognizer()
     private var touching = false
 
     private var control: Control?
@@ -48,17 +49,27 @@ final class DeviceSession: @unchecked Sendable {
     func handle(touches: UnsafeMutableRawPointer?, count: Int32, time: Double) {
         var down = 0
         var first: MTTouch?
+        var second: MTTouch?
         if let touches {
             for index in 0 ..< Int(count) {
                 let touch = touches.load(fromByteOffset: index * MemoryLayout<MTTouch>.stride, as: MTTouch.self)
                 guard touch.isDown else { continue }
                 down += 1
-                if first == nil { first = touch }
+                if first == nil { first = touch } else if second == nil { second = touch }
             }
         }
         if down > 0, !touching { refreshSettings() }
         touching = down > 0
         guard active || recognizer.isSliding else { return }
+
+        if settings.windowGestures, !isMouse {
+            let midpoint = if let first, let second {
+                Vec2(Double(first.x + second.x) / 2 * surface.x, Double(first.y + second.y) / 2 * surface.y)
+            } else {
+                Vec2(0, 0)
+            }
+            if let swipe = swipes.frame(touching: down, midpoint: midpoint) { WindowSnapper.shared.handle(swipe) }
+        }
 
         let position = first.map { Vec2(Double($0.x) * surface.x, Double($0.y) * surface.y) } ?? Vec2(0, 0)
         guard let event = recognizer.frame(
