@@ -195,13 +195,22 @@ struct MorePane: View {
 
     @AppStorage(Key.reverseSwipe.rawValue) private var reverseSwipe = false
     @AppStorage(Key.bottomTaps.rawValue) private var bottomTaps = false
+    @AppStorage(Key.bottomApps.rawValue) private var bottomApps = false
     @AppStorage(Key.magicMouse.rawValue) private var magicMouse = false
     @AppStorage(Key.windowGestures.rawValue) private var windowGestures = false
 
     var body: some View {
         Form {
-            Section("Media strip") {
-                Toggle("Reverse the swipe direction", isOn: $reverseSwipe)
+            Section("Bottom edge") {
+                Picker("Sliding it", selection: $bottomApps) {
+                    Text("Changes the track").tag(false)
+                    Text("Switches apps").tag(true)
+                }
+                if bottomApps {
+                    Text("Slide to step through the app switcher, lift to switch. Slide back to where you started to stay put.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                Toggle("Reverse the slide direction", isOn: $reverseSwipe)
                 Toggle(isOn: $bottomTaps) {
                     Text("Tap the bottom edge")
                     Text("Left third: previous. Middle: play or pause. Right third: next.")

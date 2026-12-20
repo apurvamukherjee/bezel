@@ -100,12 +100,16 @@ enum Keyboard {
     private static let queue = DispatchQueue(label: "bezel.shortcuts", qos: .userInteractive)
 
     static func press(_ key: CGKeyCode, flags: CGEventFlags) {
+        post(key, down: true, flags: flags)
+        post(key, down: false, flags: flags)
+    }
+
+    /// One key going down or up, for keys held across several presses, such as ⌘ for ⌘Tab.
+    static func post(_ key: CGKeyCode, down: Bool, flags: CGEventFlags) {
         queue.async {
-            for down in [true, false] {
-                let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
-                event?.flags = flags
-                event?.post(tap: .cghidEventTap)
-            }
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
+            event?.flags = flags
+            event?.post(tap: .cghidEventTap)
         }
     }
 }

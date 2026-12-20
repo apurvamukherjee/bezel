@@ -31,6 +31,8 @@ final class DeviceSession: @unchecked Sendable {
     private var level: Double?
     private var fine = false
     private var swiped = false
+    /// ⌘ is held down for the system's app switcher until the finger lifts.
+    private var switching = false
     /// Set once a slide has bumped into 0 or 100 %, so the limit is felt once, not every frame.
     private var atLimit = false
 
@@ -125,6 +127,11 @@ final class DeviceSession: @unchecked Sendable {
         case .slideMoved(_, let travel):
             move(travel)
         case .slideEnded:
+            if switching {
+                // Letting go of ⌘ is what switches; it must go out whenever the slide ends.
+                switching = false
+                Keyboard.post(55, down: false, flags: [])
+            }
             SlideCounter.record()
             PointerHold.release()
             if isMouse { EventGuard.scrolls.release(now: false) }
@@ -158,9 +165,10 @@ final class DeviceSession: @unchecked Sendable {
         level = switch control {
         case .volume: Levels.volume()
         case .brightness: brightnessLevel()
-        case .backlight, .media, .tabs, .zoom, .seek: nil
+        case .backlight, .media, .apps, .tabs, .zoom, .seek: nil
         }
         swiped = false
+        switching = false
         atLimit = false
         if holdsPointer { PointerHold.hold() }
     }
@@ -176,6 +184,10 @@ final class DeviceSession: @unchecked Sendable {
         }
         guard let steps = mapper?.steps(for: travel), steps != 0 else { return }
         let up = steps > 0
+        if control == .apps {
+            switchApps(by: steps)
+            return
+        }
         let size = fine ? 1.0 / 64 : 1.0 / 16
         let lowest = display.map { if case .gamma = $0.route { 0 } else { dims ? Display.floor : 0 } } ?? 0
         var moved = false
@@ -209,6 +221,20 @@ final class DeviceSession: @unchecked Sendable {
             actuator?.tick(.strong)
         }
         if let display, let level { showHUD(display, level) }
+    }
+
+    /// Steps through macOS's ⌘Tab switcher: the first step opens it on the previous app, as ⌘Tab does.
+    private func switchApps(by steps: Int) {
+        if !switching {
+            switching = true
+            Keyboard.post(55, down: true, flags: .maskCommand)
+        }
+        let flags: CGEventFlags = (steps > 0) != settings.reverseSwipe ? .maskCommand : [.maskCommand, .maskShift]
+        for _ in 0 ..< abs(steps) {
+            Keyboard.post(48, down: true, flags: flags)
+            Keyboard.post(48, down: false, flags: flags)
+        }
+        actuator?.tick(settings.haptics)
     }
 
     /// The level of the screen under the pointer, and the display to drive if it isn't the built-in one.
@@ -245,7 +271,7 @@ final class DeviceSession: @unchecked Sendable {
         case .brightness: up ? .brightnessUp : .brightnessDown
         case .backlight: up ? .backlightUp : .backlightDown
         case .media: up ? .next : .previous
-        case .tabs, .zoom, .seek: nil
+        case .apps, .tabs, .zoom, .seek: nil
         }
     }
 
@@ -263,6 +289,8 @@ final class DeviceSession: @unchecked Sendable {
     private static func stepCount(for control: Control, fine: Bool) -> Int {
         switch control {
         case .tabs, .zoom: 8
+        // About 10 mm an app on a full-size trackpad.
+        case .apps: 9
         default: fine ? 64 : 16
         }
     }

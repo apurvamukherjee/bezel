@@ -18,6 +18,8 @@ enum CornerAction: String, CaseIterable, Sendable {
 /// What each edge controls.
 enum Control: Sendable {
     case volume, brightness, backlight, media
+    /// The bottom edge as an app switcher: macOS's own ⌘Tab, held while the finger slides.
+    case apps
     /// The top edge's per-app jobs, sent as the app's own shortcuts.
     case tabs, zoom, seek
 }
@@ -39,6 +41,7 @@ struct Settings: Sendable, Equatable {
     var pointerHold = true
     var reverseSwipe = false
     var bottomTaps = false
+    var bottomApps = false
     var corners: [Corner: CornerAction] = [.topLeft: .missionControl, .topRight: .mute, .bottomLeft: .off, .bottomRight: .off]
     /// The shortcut name, app path or link a corner's action needs.
     var cornerTargets: [Corner: String] = [:]
@@ -61,7 +64,7 @@ struct Settings: Sendable, Equatable {
             case .zoom: .zoom
             case .seek: .seek
             }
-        case .bottom: .media
+        case .bottom: bottomApps ? .apps : .media
         }
     }
 
@@ -88,7 +91,7 @@ extension Settings {
     enum Key: String, CaseIterable {
         case enabled, edgeLeft, edgeRight, edgeTop, edgeBottom, swapSides, bandWidth, sensitivity
         case activeArea, activeFromTop, requiredModifier, palmRejection, haptics, preciseSliding
-        case pointerHold, reverseSwipe, bottomTaps, magicMouse, windowGestures
+        case pointerHold, reverseSwipe, bottomTaps, bottomApps, magicMouse, windowGestures
         case appEdges, pauseInGames, excludedApps
         case cornerTopLeft, cornerTopRight, cornerBottomLeft, cornerBottomRight
         case targetTopLeft, targetTopRight, targetBottomLeft, targetBottomRight
@@ -131,7 +134,8 @@ extension Settings {
             Key.requiredModifier.rawValue: base.requiredModifier.rawValue, Key.palmRejection.rawValue: base.palmRejection,
             Key.haptics.rawValue: base.haptics.rawValue, Key.preciseSliding.rawValue: base.preciseSliding,
             Key.pointerHold.rawValue: base.pointerHold, Key.reverseSwipe.rawValue: base.reverseSwipe,
-            Key.bottomTaps.rawValue: base.bottomTaps, Key.magicMouse.rawValue: base.magicMouse,
+            Key.bottomTaps.rawValue: base.bottomTaps, Key.bottomApps.rawValue: base.bottomApps,
+            Key.magicMouse.rawValue: base.magicMouse,
             Key.windowGestures.rawValue: base.windowGestures,
             Key.appEdges.rawValue: base.appEdges, Key.pauseInGames.rawValue: base.pauseInGames,
             Key.excludedApps.rawValue: [String](),
@@ -156,6 +160,7 @@ extension Settings {
         pointerHold = defaults.bool(forKey: Key.pointerHold.rawValue)
         reverseSwipe = defaults.bool(forKey: Key.reverseSwipe.rawValue)
         bottomTaps = defaults.bool(forKey: Key.bottomTaps.rawValue)
+        bottomApps = defaults.bool(forKey: Key.bottomApps.rawValue)
         magicMouse = defaults.bool(forKey: Key.magicMouse.rawValue)
         windowGestures = defaults.bool(forKey: Key.windowGestures.rawValue)
         appEdges = defaults.bool(forKey: Key.appEdges.rawValue)
