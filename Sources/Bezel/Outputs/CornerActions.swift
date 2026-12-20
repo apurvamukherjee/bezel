@@ -1,0 +1,112 @@
+import AppKit
+import CoreAudio
+
+extension CornerAction {
+    var title: String {
+        switch self {
+        case .off: "Nothing"
+        case .mute: "Mute"
+        case .muteMic: "Mute microphone"
+        case .playPause: "Play or pause"
+        case .nextTrack: "Next track"
+        case .missionControl: "Mission Control"
+        case .appWindows: "App windows"
+        case .showDesktop: "Show desktop"
+        case .spotlight: "Spotlight"
+        case .screenshot: "Screenshot"
+        case .lockScreen: "Lock screen"
+        case .sleepDisplay: "Sleep display"
+        case .shortcut: "Run a shortcut"
+        }
+    }
+
+    @MainActor func perform(shortcut: String?) {
+        switch self {
+        case .off: break
+        case .mute: SystemKey.mute.post()
+        case .muteMic: Microphone.toggleMute()
+        case .playPause: SystemKey.play.post()
+        case .nextTrack: SystemKey.next.post()
+        case .missionControl: Dock.send("com.apple.expose.awake")
+        case .appWindows: Dock.send("com.apple.expose.front.awake")
+        case .showDesktop: Dock.send("com.apple.showdesktop.awake")
+        case .spotlight: Keyboard.press(49, flags: .maskCommand)
+        case .screenshot:
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app"))
+        case .lockScreen: Session.lock()
+        case .sleepDisplay: run("/usr/bin/pmset", ["displaysleepnow"])
+        case .shortcut:
+            if let shortcut, !shortcut.isEmpty { run("/usr/bin/shortcuts", ["run", shortcut]) }
+        }
+    }
+
+    private func run(_ path: String, _ arguments: [String]) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
+        do {
+            try process.run()
+        } catch {
+            Log.actions.error("\(path, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+}
+
+/// The Dock's own notifications, the ones its gestures and hot corners send.
+private enum Dock {
+    private static let sendNotification: (@convention(c) (CFString, Int32) -> Void)? = {
+        guard let handle = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY),
+              let symbol = dlsym(handle, "CoreDockSendNotification") else { return nil }
+        return unsafeBitCast(symbol, to: (@convention(c) (CFString, Int32) -> Void).self)
+    }()
+
+    static func send(_ name: String) { sendNotification?(name as CFString, 0) }
+}
+
+private enum Session {
+    private static let lockNow: (@convention(c) () -> Void)? = {
+        guard let handle = dlopen("/System/Library/PrivateFrameworks/login.framework/Versions/Current/login", RTLD_LAZY),
+              let symbol = dlsym(handle, "SACLockScreenImmediate") else { return nil }
+        return unsafeBitCast(symbol, to: (@convention(c) () -> Void).self)
+    }()
+
+    static func lock() { lockNow?() }
+}
+
+enum Keyboard {
+    // shortcut: Spotlight is posted as ⌘Space; someone who moved Spotlight's shortcut gets ⌘Space instead.
+    static func press(_ key: CGKeyCode, flags: CGEventFlags) {
+        for down in [true, false] {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
+            event?.flags = flags
+            event?.post(tap: .cghidEventTap)
+        }
+    }
+}
+
+enum Microphone {
+    static func toggleMute() {
+        var device = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr
+        else { return }
+        address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyMute,
+            mScope: kAudioDevicePropertyScopeInput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var muted = UInt32(0)
+        size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &muted) == noErr else {
+            Log.actions.notice("the microphone has no mute switch")
+            return
+        }
+        var toggled: UInt32 = muted == 0 ? 1 : 0
+        AudioObjectSetPropertyData(device, &address, 0, nil, size, &toggled)
+    }
+}
