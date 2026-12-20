@@ -100,4 +100,4 @@ The reverse-engineered touch record follows [OpenMultitouchSupport](https://gith
 
 ## License
 
-Not chosen yet. Until one is, the code is visible here but all rights are reserved.
+[MIT](LICENSE).

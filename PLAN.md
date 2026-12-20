@@ -312,7 +312,7 @@ Until each is decided, the build follows the recommendation given for it.
 3. **Minimum macOS.** Both rivals support 13. Recommendation: **14 (Sonoma)**, for SwiftUI's `@Observable` in Settings. It costs a small share of Macs.
 4. **Intel Macs.** Brink supports them. Intel needs a second DDC path and testing on hardware nobody here has. Recommendation: Apple silicon only for 1.0.
 5. **Apple Developer account** ($99 a year), needed for M8.
-6. **License**, if it is open source.
+6. **License**: decided, MIT.
 
 ---
 
