@@ -6,6 +6,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var observers: [NSObjectProtocol] = []
     private var signalSources: [DispatchSourceSignal] = []
+    /// When a timed pause ends; the one work item it holds is the only timer bezel ever sets.
+    private var pausedUntil: Date?
+    private var resume: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = SettingsStore.shared
@@ -41,7 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             UserDefaults.standard.set(true, forKey: "onboarded")
             SettingsWindow.show()
         }
-        if !AXIsProcessTrusted() { Permissions.requestAccessibility() }
+        // No cold prompt at launch: the welcome card and the menu explain the grant first.
         // A monitor plugged in, unplugged or rearranged: its DDC port and gamma may have changed.
         CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
             if flags.contains(.beginConfigurationFlag) { return }
@@ -88,6 +91,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         toggle.state = settings.enabled ? .on : .off
         toggle.target = self
         menu.addItem(toggle)
+        if let pausedUntil, !settings.enabled {
+            let time = pausedUntil.formatted(date: .omitted, time: .shortened)
+            menu.addItem(NSMenuItem(title: "Paused until \(time)", action: nil, keyEquivalent: ""))
+        } else if settings.enabled {
+            let pause = NSMenuItem(title: "Pause for 1 Hour", action: #selector(pauseForAnHour), keyEquivalent: "")
+            pause.target = self
+            menu.addItem(pause)
+        }
         if !AXIsProcessTrusted() {
             let grant = NSMenuItem(title: "Allow Accessibility…", action: #selector(grantAccessibility), keyEquivalent: "")
             grant.target = self
@@ -106,7 +117,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleEnabled() {
         let key = Settings.Key.enabled.rawValue
+        endPause()
         UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: key), forKey: key)
+    }
+
+    @objc private func pauseForAnHour() {
+        endPause()
+        UserDefaults.standard.set(false, forKey: Settings.Key.enabled.rawValue)
+        pausedUntil = Date(timeIntervalSinceNow: 3600)
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                self?.pausedUntil = nil
+                UserDefaults.standard.set(true, forKey: Settings.Key.enabled.rawValue)
+            }
+        }
+        resume = work
+        // Wall-clock, so the pause ends on time across sleep.
+        DispatchQueue.main.asyncAfter(wallDeadline: .now() + 3600, execute: work)
+    }
+
+    private func endPause() {
+        resume?.cancel()
+        resume = nil
+        pausedUntil = nil
     }
 
     @objc private func grantAccessibility() { Permissions.requestAccessibility(openSettings: true) }

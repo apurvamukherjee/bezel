@@ -7,11 +7,19 @@ private typealias Key = Settings.Key
 
 struct GeneralPane: View {
     @AppStorage(Key.enabled.rawValue) private var enabled = true
+    @AppStorage("welcomeDone") private var welcomeDone = false
+    @AppStorage(SlideCounter.key) private var slides = 0
+    @AppStorage("cornersVisited") private var cornersVisited = false
     @State private var trusted = AXIsProcessTrusted()
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
         Form {
+            if !welcomeDone {
+                Section {
+                    WelcomeCard(trusted: trusted, slid: slides > 0, cornersVisited: cornersVisited) { welcomeDone = true }
+                }
+            }
             Section { TrackpadPreview() }
             Section {
                 Toggle(isOn: $enabled) {
@@ -141,6 +149,8 @@ struct FeelPane: View {
 }
 
 struct CornersPane: View {
+    @AppStorage("cornersVisited") private var cornersVisited = false
+
     var body: some View {
         Form {
             Section {
@@ -152,6 +162,7 @@ struct CornersPane: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .onAppear { cornersVisited = true }
     }
 }
 
@@ -177,6 +188,11 @@ struct AppsPane: View {
 }
 
 struct MorePane: View {
+    /// macOS 15's own edge tiling, which fights snapping for the same window.
+    private static var systemTilingOn: Bool {
+        UserDefaults(suiteName: "com.apple.WindowManager")?.object(forKey: "EnableTilingByEdgeDrag") as? Bool ?? false
+    }
+
     @AppStorage(Key.reverseSwipe.rawValue) private var reverseSwipe = false
     @AppStorage(Key.bottomTaps.rawValue) private var bottomTaps = false
     @AppStorage(Key.magicMouse.rawValue) private var magicMouse = false
@@ -201,6 +217,18 @@ struct MorePane: View {
                     Text("Swipe two fingers on a title bar: up fills the screen, sideways takes a half, "
                         + "diagonally a quarter, down restores.")
                 }
+                if windowGestures, Self.systemTilingOn {
+                    LabeledContent {
+                        Button("Desktop & Dock…") {
+                            if let url = URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }
+                    } label: {
+                        Label("macOS tiles windows dragged to an edge too", systemImage: "exclamationmark.triangle")
+                        Text("Both can move the same window. Turn off \"Drag windows to screen edges to tile\" to leave snapping to bezel.")
+                    }
+                }
             }
         }
     }
@@ -221,9 +249,9 @@ struct AboutPane: View {
                 .resizable()
                 .frame(width: 132, height: 132)
                 .shadow(color: .black.opacity(0.3), radius: 14, y: 8)
-            VStack(spacing: -6) {
+            VStack(spacing: 2) {
                 Text("bezel").font(Brand.wordmark(54)).tracking(-2)
-                Text("by Apurva").font(Brand.signature(30)).foregroundStyle(.secondary)
+                Text("by Apurva").font(Brand.signature(21)).foregroundStyle(.secondary)
             }
             Text("Version \(version)").font(.callout).foregroundStyle(.secondary).monospacedDigit()
                 .textSelection(.enabled)
@@ -245,5 +273,58 @@ struct AboutPane: View {
                 .padding(.bottom, 16)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Three steps for a first run, each ticking itself off: the permission (when
+/// macOS reports the grant), a first slide (counted by the touch thread) and
+/// a look at the corners. Skippable, and gone once done.
+private struct WelcomeCard: View {
+    let trusted: Bool
+    let slid: Bool
+    let cornersVisited: Bool
+    let dismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Welcome to bezel").font(.system(size: 17, weight: .bold, design: .rounded))
+                    Text("Three steps and your trackpad's edges are yours.").font(.callout).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(trusted && slid ? "Done" : "Skip", action: dismiss).buttonStyle(.borderless)
+            }
+            step(1, done: trusted, title: "Allow Accessibility",
+                 detail: "So bezel can press the volume and brightness keys for you.") {
+                if !trusted { Button("Allow…") { Permissions.requestAccessibility(openSettings: true) } }
+            }
+            step(2, done: slid, title: "Slide the right edge of your trackpad",
+                 detail: "Up and down, from the very edge. You'll feel a tick on each step.") { EmptyView() }
+            step(3, done: cornersVisited, title: "Pick what your corners do",
+                 detail: "Double-tap a corner for Mission Control, mute, an app or a link.") { EmptyView() }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func step(_ number: Int, done: Bool, title: String, detail: String,
+                      @ViewBuilder trailing: () -> some View) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                Circle().fill(done ? Color.primary : Color.primary.opacity(0.1)).frame(width: 24, height: 24)
+                if done {
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.background)
+                } else {
+                    Text("\(number)").font(.system(size: 12, weight: .semibold, design: .rounded))
+                }
+            }
+            .animation(.spring(duration: 0.35, bounce: 0.25), value: done)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).fontWeight(.medium).strikethrough(done, color: .secondary)
+                Text(detail).font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            trailing()
+        }
     }
 }

@@ -10,8 +10,8 @@ enum Brand {
 
     static let signatureInk = LinearGradient(colors: [.white, Color(white: 0.62)], startPoint: .leading, endPoint: .trailing)
 
-    /// Snell Roundhand ships with every Mac, so the signature costs nothing to bundle.
-    static func signature(_ size: CGFloat) -> Font { .custom("SnellRoundhand-Bold", size: size) }
+    /// New York italic, the system serif: a signature that stays legible at any size, with nothing to bundle.
+    static func signature(_ size: CGFloat) -> Font { .system(size: size, weight: .medium, design: .serif).italic() }
 
     /// The icon from the bundle itself: the system's icon cache can lag a rebuild.
     @MainActor static var icon: NSImage { Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage }
@@ -52,9 +52,9 @@ struct BrandHeader: View {
                 .resizable()
                 .frame(width: 46, height: 46)
                 .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
-            VStack(alignment: .leading, spacing: -4) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("bezel").font(Brand.wordmark(26)).tracking(-0.8).foregroundStyle(.white).fixedSize()
-                Text("by Apurva").font(Brand.signature(19)).foregroundStyle(Brand.signatureInk).fixedSize()
+                Text("by Apurva").font(Brand.signature(14)).foregroundStyle(Brand.signatureInk).fixedSize()
             }
         }
         .padding(.horizontal, 6)
