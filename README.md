@@ -1,12 +1,36 @@
-<p align="center"><img src="Resources/AppIcon.png" width="128" alt=""></p>
+<p align="center"><img src="Resources/AppIcon.png" width="128" alt="Bezel icon"></p>
 
-# Bezel
+<h1 align="center">Bezel</h1>
 
-Turn the edges and corners of your Mac's trackpad into controls. Slide the right edge for volume, the left for brightness, the top for the keyboard light; swipe the bottom to change track; double-tap a corner for Mission Control, mute, lock and more.
+<p align="center"><b>The edges of your trackpad, turned into controls.</b><br>
+Volume, brightness, keyboard light, tracks, tabs and shortcuts, a slide or a double-tap away.</p>
 
-Bezel is written for a Mac that runs all day. It has no timers and no polling, and nothing runs while your fingers are away from the edges.
+<p align="center">
+  <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><img src="https://img.shields.io/github/v/release/apurvamukherjee/bezel?label=download&color=5cc8ff" alt="Download"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-1f2128" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Apple%20silicon-native-1f2128" alt="Apple silicon">
+  <img src="https://img.shields.io/badge/idle%20CPU-0.0%25-28c840" alt="Idle CPU 0.0%">
+  <img src="https://img.shields.io/badge/memory-11%20MB-28c840" alt="Memory 11 MB">
+  <a href="https://github.com/apurvamukherjee/bezel/actions"><img src="https://github.com/apurvamukherjee/bezel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
-> **Status: early.** Everything below is built, and the logic is tested. The feel (step size, haptic strength, edge width) still needs tuning on real hands, and nothing has been released yet.
+<p align="center"><img src="docs/slide.svg" width="680" alt="A finger slides up the right edge of a trackpad and the volume bar fills in steps"></p>
+
+Bezel is a menu-bar app for the Mac that runs all day and costs nothing while you aren't using it. There are no timers and no polling, and nothing runs while your fingers are away from the edges.
+
+<p align="center"><img src="docs/corners.svg" width="680" alt="Double-tapping the top-left corner opens Mission Control; the top-right corner mutes"></p>
+
+<p align="center"><img src="docs/apps.svg" width="680" alt="With a browser in front, sliding along the top edge moves through its tabs"></p>
+
+## Install
+
+1. Download **Bezel-0.1.0.dmg** from [Releases](https://github.com/apurvamukherjee/bezel/releases/latest), open it and drag Bezel to Applications.
+2. This early build isn't notarized yet, so macOS blocks it the first time. Open it, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/Bezel.app` once.
+3. When Bezel asks, allow **Accessibility**: macOS needs it before an app can post the volume and brightness keys or hold the pointer still. From macOS 27.3 the grant lives under **Privacy & Security → System & App Protection Override**.
+
+Bezel lives in the menu bar as a dashed square. Settings is in its menu.
+
+<p align="center"><img src="docs/settings.png" width="420" alt="Bezel's Settings window: edges, edge width, sensitivity and haptic strength"></p>
 
 ## What it does
 
@@ -30,6 +54,8 @@ Bezel is written for a Mac that runs all day. It has no timers and no polling, a
 - **Settings:** edge width (in millimetres, so it is the same on every trackpad), sensitivity, where on the side edges a slide may start, swap sides, reverse swipe, haptic strength, a key to hold, open at login.
 
 ## What it costs
+
+Measured on a MacBook (Apple silicon, macOS 26.7) with `scripts/measure-idle.sh`, over 60 seconds with Bezel idle in the menu bar: **0.0 % CPU, 11 MB of memory, about one wake-up every five seconds.**
 
 The touch path is benchmarked in CI on every push (`Tests/BezelCoreTests/BudgetTests.swift`):
 
@@ -55,10 +81,11 @@ Needs macOS 14 or later on Apple silicon, and Xcode 26 or later.
 ```sh
 swift test                 # the gesture logic and the budget
 scripts/build-app.sh       # build/Bezel.app, ad-hoc signed
+scripts/make-dmg.sh        # build/Bezel-<version>.dmg
 open build/Bezel.app
 ```
 
-On first launch Bezel asks for **Accessibility**. macOS needs it before an app can post the volume and brightness keys, hold the pointer still or move windows. From macOS 27.3 the grant lives under **Privacy & Security → System & App Protection Override**: click +, add Bezel, and confirm the warnings. An ad-hoc signed build has to be allowed again after every rebuild; a Developer ID build keeps the grant.
+An ad-hoc signed build has to be allowed Accessibility again after every rebuild; a Developer ID build keeps the grant.
 
 ## Privacy
 
@@ -73,4 +100,4 @@ The reverse-engineered touch record follows [OpenMultitouchSupport](https://gith
 
 ## License
 
-Not chosen yet.
+Not chosen yet. Until one is, the code is visible here but all rights are reserved.

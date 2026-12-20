@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1d24"/><stop offset="1" stop-color="#0c0d11"/></linearGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d46"/><stop offset="1" stop-color="#2a2c33"/></linearGradient>
+    <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <style>
+    .finger { animation: finger 5s ease-in-out infinite; }
+    .strip { animation: strip 5s ease-in-out infinite; }
+    .active { animation: tab 5s infinite; }
+    @keyframes finger {
+      0% { transform: translateX(0); opacity: 0; }
+      10% { transform: translateX(0); opacity: 1; }
+      60% { transform: translateX(240px); opacity: 1; }
+      70% { transform: translateX(240px); opacity: 0; }
+      100% { transform: translateX(240px); opacity: 0; }
+    }
+    @keyframes strip { 0%, 8% { opacity: .25; } 15%, 60% { opacity: 1; } 75%, 100% { opacity: .25; } }
+    @keyframes tab {
+      0%, 10% { transform: translateX(0); animation-timing-function: steps(3, end); }
+      60% { transform: translateX(354px); }
+      85% { transform: translateX(354px); }
+      100% { transform: translateX(0); }
+    }
+  </style>
+  <rect width="680" height="320" rx="22" fill="url(#bg)"/>
+  <rect x="40" y="24" width="600" height="56" rx="12" fill="#1f2128" stroke="#ffffff" stroke-opacity=".08"/>
+  <circle cx="62" cy="52" r="6" fill="#ff5f57"/><circle cx="82" cy="52" r="6" fill="#febc2e"/><circle cx="102" cy="52" r="6" fill="#28c840"/>
+  <rect class="active" x="124" y="36" width="112" height="32" rx="8" fill="#5cc8ff" fill-opacity=".22" stroke="#5cc8ff" stroke-opacity=".7"/>
+  <g fill="#c9ced8" font-size="13">
+    <text x="140" y="57">Inbox</text><text x="258" y="57">Pull requests</text><text x="376" y="57">Docs</text><text x="494" y="57">Dashboard</text>
+  </g>
+  <g stroke="#ffffff" stroke-opacity=".08"><path d="M242 40 v24 M360 40 v24 M478 40 v24"/></g>
+  <rect x="160" y="100" width="360" height="180" rx="26" fill="url(#pad)" stroke="#ffffff" stroke-opacity=".08" stroke-width="2"/>
+  <g class="strip">
+    <rect x="200" y="111" width="280" height="10" rx="5" fill="#5cc8ff" filter="url(#glow)" opacity=".7"/>
+    <rect x="200" y="113" width="280" height="6" rx="3" fill="#5cc8ff"/>
+  </g>
+  <g class="finger">
+    <circle cx="220" cy="120" r="20" fill="#000" opacity=".35" filter="url(#soft)"/>
+    <circle cx="220" cy="117" r="17" fill="#f4f6fa" opacity=".92"/>
+  </g>
+  <text x="40" y="306" fill="#9aa0ac" font-size="15">The top edge follows the app: in a browser it switches tabs.</text>
+</svg>
