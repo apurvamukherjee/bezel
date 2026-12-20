@@ -96,18 +96,38 @@ final class Display: @unchecked Sendable {
 
 enum Displays {
     private static let cache = DisplayCache()
+    /// Building a display can mean DDC reads that take a moment, so it never happens on a touch thread.
+    private static let warmQueue = DispatchQueue(label: "bezel.displays", qos: .utility)
 
     /// The brightness target for the screen under `point`, in global display coordinates.
+    /// Only reads the cache: a display not built yet gets the keys this once.
     static func target(at point: CGPoint) -> BrightnessTarget {
         var id: CGDirectDisplayID = 0
         var count: UInt32 = 0
         guard CGGetDisplaysWithPoint(point, 1, &id, &count) == .success, count == 1,
               CGDisplayIsBuiltin(id) == 0, !otherAppOwnsBrightness else { return .keys }
-        return .display(cache.display(for: id, make: make))
+        if let display = cache.display(for: id) { return .display(display) }
+        warm()
+        return .keys
     }
 
-    /// Forgets every display, after the arrangement changes.
-    static func invalidate() { cache.clear() }
+    /// Builds every external display in the background: at launch and after the arrangement changes.
+    static func warm() {
+        warmQueue.async {
+            var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+            var count: UInt32 = 0
+            CGGetOnlineDisplayList(16, &ids, &count)
+            for id in ids.prefix(Int(count)) where CGDisplayIsBuiltin(id) == 0 && cache.display(for: id) == nil {
+                cache.store(make(id))
+            }
+        }
+    }
+
+    /// Forgets every display, after the arrangement changes, and builds them again.
+    static func invalidate() {
+        cache.clear()
+        warm()
+    }
 
     /// Brightness apps that already intercept the keys and drive monitors.
     private static var otherAppOwnsBrightness: Bool {
@@ -155,18 +175,21 @@ enum Displays {
     }()
 }
 
-/// Displays by id, built once each (a DDC read takes a moment) and shared by every touch thread.
+/// Displays by id, built once each and shared by every touch thread.
 private final class DisplayCache: @unchecked Sendable {
     private let lock = NSLock()
     private var displays: [CGDirectDisplayID: Display] = [:]
 
-    func display(for id: CGDirectDisplayID, make: (CGDirectDisplayID) -> Display) -> Display {
+    func display(for id: CGDirectDisplayID) -> Display? {
         lock.lock()
         defer { lock.unlock() }
-        if let display = displays[id] { return display }
-        let display = make(id)
-        displays[id] = display
-        return display
+        return displays[id]
+    }
+
+    func store(_ display: Display) {
+        lock.lock()
+        displays[display.id] = display
+        lock.unlock()
     }
 
     func clear() {
