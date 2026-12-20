@@ -23,6 +23,7 @@ final class DeviceSession: @unchecked Sendable {
     private var control: Control?
     /// Set when the slide drives a display directly instead of posting keys.
     private var display: Display?
+    private var dims = false
     private var mapper: StepMapper?
     private var level: Double?
     private var fine = false
@@ -165,7 +166,7 @@ final class DeviceSession: @unchecked Sendable {
         guard let steps = mapper?.steps(for: travel), steps != 0 else { return }
         let up = steps > 0
         let size = fine ? 1.0 / 64 : 1.0 / 16
-        let lowest = display.map { if case .gamma = $0.route { 0 } else { Display.floor } } ?? 0
+        let lowest = display.map { if case .gamma = $0.route { 0 } else { dims ? Display.floor : 0 } } ?? 0
         var moved = false
         for _ in 0 ..< abs(steps) {
             if let current = level {
@@ -192,9 +193,10 @@ final class DeviceSession: @unchecked Sendable {
         switch Displays.target(at: point) {
         case .keys:
             return Levels.brightness()
-        case .display(let target):
+        case .display(let target, let dims):
             display = target
-            return target.level
+            self.dims = dims
+            return dims ? target.level : max(target.level, 0)
         }
     }
 

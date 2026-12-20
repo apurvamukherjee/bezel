@@ -5,7 +5,8 @@ import CoreGraphics
 /// or a display Bezel drives itself.
 enum BrightnessTarget {
     case keys
-    case display(Display)
+    /// `dims` says whether the slide may go past zero, which takes the gamma table.
+    case display(Display, dims: Bool)
 }
 
 /// A display whose brightness Bezel sets itself: through DisplayServices
@@ -105,10 +106,15 @@ enum Displays {
         var id: CGDirectDisplayID = 0
         var count: UInt32 = 0
         guard CGGetDisplaysWithPoint(point, 1, &id, &count) == .success, count == 1,
-              CGDisplayIsBuiltin(id) == 0, !otherAppOwnsBrightness else { return .keys }
-        if let display = cache.display(for: id) { return .display(display) }
-        warm()
-        return .keys
+              CGDisplayIsBuiltin(id) == 0 else { return .keys }
+        let others = otherApps
+        guard !others.ownBrightness else { return .keys }
+        guard let display = cache.display(for: id) else {
+            warm()
+            return .keys
+        }
+        if case .gamma = display.route, others.ownGamma { return .keys }
+        return .display(display, dims: !others.ownGamma)
     }
 
     /// Builds every external display in the background: at launch and after the arrangement changes.
@@ -129,11 +135,13 @@ enum Displays {
         warm()
     }
 
-    /// Brightness apps that already intercept the keys and drive monitors.
-    private static var otherAppOwnsBrightness: Bool {
-        NSWorkspace.shared.runningApplications.contains {
-            $0.bundleIdentifier == "me.guillaumeb.MonitorControl" || $0.bundleIdentifier == "pro.betterdisplay.BetterDisplay"
-        }
+    /// Apps already running that Bezel steps aside for: brightness apps that
+    /// intercept the keys and drive monitors, and f.lux, whose gamma table and
+    /// Bezel's would cancel each other out.
+    private static var otherApps: (ownBrightness: Bool, ownGamma: Bool) {
+        let ids = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        return (ids.contains("me.guillaumeb.MonitorControl") || ids.contains("pro.betterdisplay.BetterDisplay"),
+                ids.contains("org.herf.Flux"))
     }
 
     private static func make(_ id: CGDirectDisplayID) -> Display {
