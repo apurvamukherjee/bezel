@@ -55,6 +55,7 @@ struct Trace {
     trace.touch(from: Vec2(140, 20), to: Vec2(140, 60), frames: 40)
     trace.lift()
     #expect(trace.kinds == ["armed", "began right", "moved", "ended right"])
+    #expect(trace.events.first == .armed(tappable: false))
     guard case .slideMoved(.right, let travel) = trace.events.dropLast().last else {
         Issue.record("no final move")
         return
@@ -132,6 +133,7 @@ struct Trace {
     trace.wait(0.12)
     trace.touch(from: Vec2(137, 81), to: Vec2(137, 81), frames: 8)
     trace.lift()
+    #expect(trace.events.first == .armed(tappable: true))
     #expect(trace.events.last == .doubleTap(.topRight))
 }
 

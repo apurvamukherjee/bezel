@@ -13,7 +13,8 @@ public struct Tuning: Sendable, Equatable {
 
 public enum GestureEvent: Equatable, Sendable {
     /// A finger came down where a gesture could start. The app records the pointer here.
-    case armed
+    /// `tappable` when it landed in a corner or tap strip, where tap-to-click would also click.
+    case armed(tappable: Bool)
     /// The finger moved along `edge` far enough to count: freeze the pointer, read the level.
     case slideBegan(Edge)
     /// Filtered travel along the edge since the slide began, in mm: up or rightward is positive.
@@ -141,7 +142,7 @@ public struct EdgeRecognizer: Sendable {
             return nil
         }
         phase = .armed(Arm(id: id, start: position, startTime: time, edges: edges, corner: corner, tapEdge: tapEdge))
-        return .armed
+        return .armed(tappable: corner != nil || tapEdge != nil)
     }
 
     private func claimedEdge(_ arm: Arm, _ offset: Vec2) -> Edge? {
