@@ -1,0 +1,27 @@
+included:
+  - Sources
+  - Tests
+
+disabled_rules:
+  # Trailing commas keep multi-line literals' diffs to one line.
+  - trailing_comma
+
+identifier_name:
+  excluded: [id, x, y, at, up, mt, a, b, t, on, dt, fn, ok]
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+
+# Swift's C function-pointer types make the binding tuples long.
+large_tuple:
+  warning: 4
+
+nesting:
+  type_level: 2
+
+# The recognizers and the corner actions are single switches over every
+# phase or case; splitting them would scatter one state machine.
+cyclomatic_complexity:
+  warning: 15

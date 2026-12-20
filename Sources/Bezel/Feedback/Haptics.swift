@@ -19,8 +19,8 @@ final class Actuator: @unchecked Sendable {
 
     deinit { _ = close?(actuator) }
 
-    /// One detent. The ids are waveforms the trackpad knows, from a light tap to a firm click.
     // shortcut: ids taken from other open projects and not yet felt by hand; tune on the built-in and a Magic Trackpad.
+    /// One detent. The ids are waveforms the trackpad knows, from a light tap to a firm click.
     func tick(_ strength: HapticStrength) {
         guard let id = Self.waveforms[strength] else { return }
         _ = actuate(actuator, id, 0, 0, 2)

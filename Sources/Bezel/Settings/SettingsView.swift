@@ -123,7 +123,8 @@ struct SettingsView: View {
                 }
                 Toggle(isOn: $windowGestures) {
                     Text("Snap windows")
-                    Text("Swipe two fingers on a title bar: up fills the screen, sideways takes a half, diagonally a quarter, down restores.")
+                    Text("Swipe two fingers on a title bar: up fills the screen, sideways takes a half, "
+                        + "diagonally a quarter, down restores.")
                 }
             }
         }

@@ -47,7 +47,8 @@ final class TouchEngine {
             var id: UInt64 = 0
             _ = mt.deviceID(device, &id)
             // The surface comes in hundredths of a millimetre.
-            let session = DeviceSession(device: device, surface: Vec2(Double(width) / 100, Double(height) / 100), deviceID: id, isMouse: isMouse)
+            let surface = Vec2(Double(width) / 100, Double(height) / 100)
+            let session = DeviceSession(device: device, surface: surface, deviceID: id, isMouse: isMouse)
             mt.register(device, frameCallback, Unmanaged.passUnretained(session).toOpaque())
             guard mt.start(device, 0) == 0 else {
                 mt.unregister(device, frameCallback)
@@ -113,7 +114,8 @@ final class TouchEngine {
         }
         for type in [kIOFirstMatchNotification, kIOTerminatedNotification] {
             var iterator: io_iterator_t = 0
-            if IOServiceAddMatchingNotification(port, type, IOServiceMatching("AppleMultitouchDevice"), changed, context, &iterator) == KERN_SUCCESS {
+            let matching = IOServiceMatching("AppleMultitouchDevice")
+            if IOServiceAddMatchingNotification(port, type, matching, changed, context, &iterator) == KERN_SUCCESS {
                 // Draining arms the notification; the devices already here are not news.
                 drainIterator(iterator)
             }

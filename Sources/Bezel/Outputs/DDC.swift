@@ -73,7 +73,7 @@ final class DDCPort: @unchecked Sendable {
             defer { IOObjectRelease(entry) }
             var nameBuffer = [CChar](repeating: 0, count: 128)
             IORegistryEntryGetName(entry, &nameBuffer)
-            let name = String(decoding: nameBuffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+            let name = String(bytes: nameBuffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, encoding: .utf8) ?? ""
             // A framebuffer comes just before its display's AV service.
             if name.hasPrefix("AppleCLCD2") || name.hasPrefix("IOMobileFramebufferShim") || name == "dispext0" {
                 identity = Self.identity(of: entry)
