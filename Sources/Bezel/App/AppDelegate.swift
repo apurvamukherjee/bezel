@@ -1,0 +1,84 @@
+import AppKit
+import ApplicationServices
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private var statusItem: NSStatusItem?
+    private var observers: [NSObjectProtocol] = []
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = SettingsStore.shared
+        makeStatusItem()
+        observers.append(NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { _ in SettingsStore.shared.reload() })
+        // macOS posts this when any app's Accessibility grant changes; the
+        // database is written a moment later.
+        observers.append(DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.accessibility.api"), object: nil, queue: .main
+        ) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                MainActor.assumeIsolated { Log.app.info("accessibility now \(AXIsProcessTrusted())") }
+            }
+        })
+        if !AXIsProcessTrusted() { Permissions.requestAccessibility() }
+        TouchEngine.shared.start()
+        if !TouchEngine.shared.isAvailable { Log.app.error("MultitouchSupport is unavailable on this macOS") }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        TouchEngine.shared.stop()
+    }
+
+    private func makeStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let image = NSImage(systemSymbolName: "square.dashed", accessibilityDescription: "Bezel")
+        image?.isTemplate = true
+        item.button?.image = image
+        let menu = NSMenu()
+        menu.delegate = self
+        item.menu = menu
+        statusItem = item
+    }
+
+    /// The menu is built when it opens, so nothing keeps it up to date in between.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let settings = SettingsStore.shared.snapshot.settings
+        let toggle = NSMenuItem(title: "Edges and corners on", action: #selector(toggleEnabled), keyEquivalent: "")
+        toggle.state = settings.enabled ? .on : .off
+        toggle.target = self
+        menu.addItem(toggle)
+        if !AXIsProcessTrusted() {
+            let grant = NSMenuItem(title: "Allow Accessibility…", action: #selector(grantAccessibility), keyEquivalent: "")
+            grant.target = self
+            menu.addItem(grant)
+        }
+        if TouchEngine.shared.deviceCount == 0 {
+            menu.addItem(NSMenuItem(title: "No trackpad found", action: nil, keyEquivalent: ""))
+        }
+        menu.addItem(.separator())
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: "Quit Bezel", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    @objc private func toggleEnabled() {
+        let key = Settings.Key.enabled.rawValue
+        UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: key), forKey: key)
+    }
+
+    @objc private func grantAccessibility() { Permissions.requestAccessibility() }
+
+    @objc private func openSettings() { SettingsWindow.show() }
+}
+
+enum Permissions {
+    static func requestAccessibility() {
+        // The value of kAXTrustedCheckOptionPrompt, which Swift 6 won't read as a global.
+        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
+    }
+}
