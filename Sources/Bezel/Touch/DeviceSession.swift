@@ -166,6 +166,7 @@ final class DeviceSession: @unchecked Sendable {
         let up = steps > 0
         let size = fine ? 1.0 / 64 : 1.0 / 16
         let lowest = display.map { if case .gamma = $0.route { 0 } else { Display.floor } } ?? 0
+        var moved = false
         for _ in 0 ..< abs(steps) {
             if let current = level {
                 let next = min(max(current + (up ? size : -size), lowest), 1)
@@ -178,8 +179,10 @@ final class DeviceSession: @unchecked Sendable {
             } else {
                 key(for: control, up: up).post(fine: fine)
             }
-            actuator?.tick(settings.haptics)
+            moved = true
         }
+        // One tick per frame: back-to-back actuations in a fast slide blur into a buzz.
+        if moved { actuator?.tick(settings.haptics) }
         if let display, let level { showHUD(display, level) }
     }
 

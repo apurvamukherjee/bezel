@@ -6,6 +6,7 @@ final class Actuator: @unchecked Sendable {
     // Only touched from its device's touch thread, after init.
     private let actuator: CFTypeRef
     private let actuate: @convention(c) (CFTypeRef, Int32, UInt32, Float, Float) -> Int32
+    private let open: @convention(c) (CFTypeRef) -> Int32
     private let close: (@convention(c) (CFTypeRef) -> Int32)?
 
     init?(deviceID: UInt64) {
@@ -14,17 +15,22 @@ final class Actuator: @unchecked Sendable {
               open(actuator) == 0 else { return nil }
         self.actuator = actuator
         self.actuate = actuate
+        self.open = open
         close = mt.actuatorClose
     }
 
     deinit { _ = close?(actuator) }
 
-    // shortcut: ids taken from other open projects and not yet felt by hand; tune on the built-in and a Magic Trackpad.
-    /// One detent. The ids are waveforms the trackpad knows, from a light tap to a firm click.
+    // shortcut: ids from MatMercer/mactic's map, not yet felt by hand; tune on the built-in and a Magic Trackpad.
+    /// One detent. The trailing arguments shape the waveform; zeros give the stock one.
     func tick(_ strength: HapticStrength) {
         guard let id = Self.waveforms[strength] else { return }
-        _ = actuate(actuator, id, 0, 0, 2)
+        if actuate(actuator, id, 0, 0, 0) == 0 { return }
+        // The engine can drop its connection across sleep or a Bluetooth reconnect.
+        _ = close?(actuator)
+        if open(actuator) == 0 { _ = actuate(actuator, id, 0, 0, 0) }
     }
 
-    private static let waveforms: [HapticStrength: Int32] = [.light: 3, .medium: 4, .strong: 6]
+    /// The tap family: 4 light, 5 medium, 6 strong. 3 is a buzz, which reads as an alert.
+    private static let waveforms: [HapticStrength: Int32] = [.light: 4, .medium: 5, .strong: 6]
 }
