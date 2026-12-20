@@ -42,12 +42,28 @@ final class LevelHUD {
         fill.frame.size.width = Self.barWidth * clamped
         CATransaction.commit()
 
+        if !panel.isVisible || panel.alphaValue < 1 { pop(panel) }
         panel.alphaValue = 1
         panel.orderFrontRegardless()
         hide?.cancel()
         let work = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.fadeOut() } }
         hide = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.visibleFor, execute: work)
+    }
+
+    /// A small spring as the HUD appears; the window server runs it, so it costs bezel nothing.
+    private func pop(_ panel: NSPanel) {
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, let layer = panel.contentView?.layer else { return }
+        let spring = CASpringAnimation(perceptualDuration: 0.32, bounce: 0.18)
+        spring.keyPath = "transform"
+        // AppKit anchors a view's layer at its corner, so scale about the centre by hand.
+        let centre = CGPoint(x: layer.bounds.midX, y: layer.bounds.midY)
+        var start = CATransform3DMakeTranslation(centre.x, centre.y, 0)
+        start = CATransform3DScale(start, 0.9, 0.9, 1)
+        start = CATransform3DTranslate(start, -centre.x, -centre.y, 0)
+        spring.fromValue = NSValue(caTransform3D: start)
+        spring.toValue = NSValue(caTransform3D: CATransform3DIdentity)
+        layer.add(spring, forKey: "pop")
     }
 
     private func fadeOut() {
