@@ -12,7 +12,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         makeStatusItem()
         observers.append(NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
-        ) { _ in SettingsStore.shared.reload() })
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                SettingsStore.shared.reload()
+                // Dimmed while the edges are off, as the system dims a disabled extra.
+                self?.statusItem?.button?.appearsDisabled = !SettingsStore.shared.snapshot.settings.enabled
+            }
+        })
         // macOS posts this when any app's Accessibility grant changes; the
         // database is written a moment later.
         observers.append(DistributedNotificationCenter.default().addObserver(
@@ -66,9 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func makeStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "square.dashed", accessibilityDescription: "Bezel")
-        image?.isTemplate = true
-        item.button?.image = image
+        item.button?.image = MenuBarMark.image()
+        item.button?.appearsDisabled = !SettingsStore.shared.snapshot.settings.enabled
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu

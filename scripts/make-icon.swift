@@ -1,4 +1,4 @@
-// Draws Bezel's app icon: a glass slab whose top and right edges light up, on an electric gradient.
+// Draws Bezel's app icon: a lowercase b built from a bezel, white on graphite.
 //   swift scripts/make-icon.swift    writes Resources/AppIcon.icns and Resources/AppIcon.png
 import AppKit
 
@@ -49,68 +49,43 @@ func draw(_ size: Double) -> Data {
         let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
         let tilePath = squircle(tile, radius: 150)
         cg.saveGState()
-        cg.setShadow(offset: CGSize(width: 0, height: -14), blur: 30, color: color(0x000000, 0.4))
+        cg.setShadow(offset: CGSize(width: 0, height: -14), blur: 30, color: color(0x000000, 0.45))
         cg.addPath(tilePath)
-        cg.setFillColor(color(0x1a0b4a))
+        cg.setFillColor(color(0x0b0b0c))
         cg.fillPath()
         cg.restoreGState()
 
         cg.saveGState()
         cg.addPath(tilePath)
         cg.clip()
-        // Electric violet to deep blue, lit from the top right where the edges glow.
-        cg.drawLinearGradient(gradient([(0x7b3cff, 1, 0), (0x3a1fd1, 1, 0.45), (0x0b1a6e, 1, 1)]),
+        // Graphite, lit softly from the top left like brushed glass.
+        cg.drawLinearGradient(gradient([(0x2c2c2e, 1, 0), (0x161617, 1, 0.55), (0x050505, 1, 1)]),
                               start: CGPoint(x: tile.minX, y: tile.maxY), end: CGPoint(x: tile.maxX, y: tile.minY), options: [])
-        cg.drawRadialGradient(gradient([(0x37e4ff, 0.55, 0), (0x37e4ff, 0, 1)]),
-                              startCenter: CGPoint(x: 790, y: 800), startRadius: 0,
-                              endCenter: CGPoint(x: 790, y: 800), endRadius: 520, options: [])
-        cg.drawRadialGradient(gradient([(0xff4fd8, 0.35, 0), (0xff4fd8, 0, 1)]),
-                              startCenter: CGPoint(x: 180, y: 170), startRadius: 0,
-                              endCenter: CGPoint(x: 180, y: 170), endRadius: 460, options: [])
-
-        // The slab: frosted glass, not a picture of a trackpad.
-        let slab = CGRect(x: 222, y: 252, width: 580, height: 500)
-        let slabPath = squircle(slab, radius: 78)
-        cg.saveGState()
-        cg.setShadow(offset: CGSize(width: 0, height: -18), blur: 40, color: color(0x050018, 0.45))
-        cg.addPath(slabPath)
-        cg.setFillColor(color(0xffffff, 0.16))
-        cg.fillPath()
+        cg.drawRadialGradient(gradient([(0xffffff, 0.10, 0), (0xffffff, 0, 1)]),
+                              startCenter: CGPoint(x: 260, y: 860), startRadius: 0,
+                              endCenter: CGPoint(x: 260, y: 860), endRadius: 560, options: [])
         cg.restoreGState()
-        cg.saveGState()
-        cg.addPath(slabPath)
-        cg.clip()
-        cg.drawLinearGradient(gradient([(0xffffff, 0.22, 0), (0xffffff, 0.03, 1)]),
-                              start: CGPoint(x: 0, y: slab.maxY), end: CGPoint(x: 0, y: slab.minY), options: [])
-        cg.restoreGState()
-        cg.addPath(slabPath)
-        cg.setStrokeColor(color(0xffffff, 0.45))
-        cg.setLineWidth(6)
+        cg.addPath(squircle(tile.insetBy(dx: 2, dy: 2), radius: 148))
+        cg.setStrokeColor(color(0xffffff, 0.10))
+        cg.setLineWidth(4)
         cg.strokePath()
 
-        // The lit edges: one bold bracket along the top and down the right side.
-        let inset = 46.0
-        let bracket = CGMutablePath()
-        bracket.move(to: CGPoint(x: slab.minX + 110, y: slab.maxY - inset))
-        bracket.addLine(to: CGPoint(x: slab.maxX - inset - 60, y: slab.maxY - inset))
-        bracket.addQuadCurve(to: CGPoint(x: slab.maxX - inset, y: slab.maxY - inset - 60),
-                             control: CGPoint(x: slab.maxX - inset, y: slab.maxY - inset))
-        bracket.addLine(to: CGPoint(x: slab.maxX - inset, y: slab.minY + 110))
+        // The mark: a lowercase b whose bowl is a bezel, a rounded frame, and whose
+        // stem is that frame's left edge carried up.
+        let weight = 74.0
+        let bowl = CGRect(x: 318, y: 262, width: 400, height: 360)
+        let mark = CGMutablePath()
+        mark.addPath(squircle(bowl, radius: 108))
+        mark.move(to: CGPoint(x: bowl.minX, y: bowl.minY + 150))
+        mark.addLine(to: CGPoint(x: bowl.minX, y: 780))
         cg.saveGState()
-        cg.setShadow(offset: .zero, blur: 40, color: color(0x5cf2ff, 0.85))
-        cg.addPath(bracket)
-        cg.setLineWidth(58)
+        cg.setShadow(offset: CGSize(width: 0, height: -8), blur: 24, color: color(0x000000, 0.6))
+        cg.addPath(mark)
+        cg.setLineWidth(weight)
         cg.setLineCap(.round)
         cg.setLineJoin(.round)
-        cg.setStrokeColor(color(0x8ff6ff))
+        cg.setStrokeColor(color(0xffffff))
         cg.strokePath()
-        cg.restoreGState()
-        cg.addPath(bracket)
-        cg.setLineWidth(30)
-        cg.setLineCap(.round)
-        cg.setStrokeColor(color(0xffffff, 0.9))
-        cg.strokePath()
-
         cg.restoreGState()
         return true
     }
