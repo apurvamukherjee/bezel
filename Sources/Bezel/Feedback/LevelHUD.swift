@@ -1,0 +1,111 @@
+import AppKit
+import QuartzCore
+
+/// Bezel's own level display, for the controls macOS draws no HUD for:
+/// external monitors, dimming below zero and the microphone.
+///
+/// One panel, built on first use and reused. The bar is a layer whose width
+/// is set with animations off, so it follows the finger exactly; only the
+/// fade-out is animated, by the window server.
+@MainActor
+final class LevelHUD {
+    static let shared = LevelHUD()
+
+    private var panel: NSPanel?
+    private let fill = CALayer()
+    private let track = CALayer()
+    private let icon = NSImageView()
+    private let label = NSTextField(labelWithString: "")
+    private var hide: DispatchWorkItem?
+
+    private static let size = NSSize(width: 252, height: 50)
+    private static let barWidth: CGFloat = 150
+    private static let visibleFor: TimeInterval = 1.3
+
+    private init() {}
+
+    /// Shows `level` (0…1) with `symbol` on `screen`; `text` replaces the percentage.
+    func show(_ level: Double, symbol: String, on screen: NSScreen?, text: String? = nil) {
+        let panel = panel ?? makePanel()
+        let screen = screen ?? NSScreen.main
+        if let frame = screen?.visibleFrame {
+            panel.setFrameOrigin(NSPoint(x: frame.maxX - Self.size.width - 12, y: frame.maxY - Self.size.height - 10))
+        }
+        if icon.image?.name() != symbol {
+            icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            icon.image?.setName(symbol)
+        }
+        let clamped = min(max(level, 0), 1)
+        label.stringValue = text ?? "\(Int((clamped * 100).rounded())) %"
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        fill.frame.size.width = Self.barWidth * clamped
+        CATransaction.commit()
+
+        panel.alphaValue = 1
+        panel.orderFrontRegardless()
+        hide?.cancel()
+        let work = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.fadeOut() } }
+        hide = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.visibleFor, execute: work)
+    }
+
+    private func fadeOut() {
+        guard let panel else { return }
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.3
+            panel.animator().alphaValue = 0
+        }, completionHandler: {
+            MainActor.assumeIsolated { if panel.alphaValue == 0 { panel.orderOut(nil) } }
+        })
+    }
+
+    private func makePanel() -> NSPanel {
+        let panel = NSPanel(
+            contentRect: NSRect(origin: .zero, size: Self.size),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: true
+        )
+        panel.level = .statusBar
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.ignoresMouseEvents = true
+        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+
+        let background = NSVisualEffectView(frame: NSRect(origin: .zero, size: Self.size))
+        background.material = .hudWindow
+        background.blendingMode = .behindWindow
+        background.state = .active
+        background.wantsLayer = true
+        background.layer?.cornerRadius = Self.size.height / 2
+        background.layer?.cornerCurve = .continuous
+        background.layer?.masksToBounds = true
+
+        icon.frame = NSRect(x: 16, y: 13, width: 24, height: 24)
+        icon.symbolConfiguration = .init(pointSize: 17, weight: .medium)
+        icon.contentTintColor = .labelColor
+
+        let bar = NSView(frame: NSRect(x: 50, y: (Self.size.height - 6) / 2, width: Self.barWidth, height: 6))
+        bar.wantsLayer = true
+        track.frame = bar.bounds
+        track.cornerRadius = 3
+        track.backgroundColor = NSColor.labelColor.withAlphaComponent(0.18).cgColor
+        fill.frame = NSRect(x: 0, y: 0, width: 0, height: 6)
+        fill.cornerRadius = 3
+        fill.backgroundColor = NSColor.labelColor.cgColor
+        bar.layer?.addSublayer(track)
+        bar.layer?.addSublayer(fill)
+
+        label.frame = NSRect(x: 50 + Self.barWidth + 6, y: 15, width: 40, height: 18)
+        label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        label.alignment = .right
+        label.textColor = .secondaryLabelColor
+
+        for view in [icon, bar, label] as [NSView] { background.addSubview(view) }
+        panel.contentView = background
+        self.panel = panel
+        return panel
+    }
+}
