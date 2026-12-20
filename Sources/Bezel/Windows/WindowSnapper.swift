@@ -13,7 +13,17 @@ final class WindowSnapper: @unchecked Sendable {
     private let queue = DispatchQueue(label: "bezel.windows", qos: .userInitiated)
     private var window: AXUIElement?
     private var screen: CGRect = .zero
+    /// Every display's visible frame, taken once when a swipe begins.
+    private var screens: [CGRect] = []
     private var previous: [CGWindowID: CGRect] = [:]
+    /// Where bezel last put each window, so the same swipe again steps to the next size.
+    private var placed: [CGWindowID: Placement] = [:]
+
+    private struct Placement {
+        let target: SnapTarget
+        let step: Int
+        var frame: CGRect
+    }
     private let systemWide = AXUIElementCreateSystemWide()
 
     /// How far below a window's top edge still counts as its title bar, when the app reports no toolbar.
@@ -81,22 +91,56 @@ final class WindowSnapper: @unchecked Sendable {
     }
 
     private func preview(for target: SnapTarget) -> CGRect? {
-        if let frame = SnapLayout.frame(for: target, in: screen) { return frame }
-        guard let window, let id = windowID(window) else { return nil }
-        return previous[id]
+        guard let window, let id = windowID(window), let current = frame(of: window) else { return nil }
+        return plan(target, id: id, current: current)?.frame
+    }
+
+    /// Where `target` puts the window now: a repeat steps the size, a throw finds the next display.
+    private func plan(_ target: SnapTarget, id: CGWindowID, current: CGRect) -> Placement? {
+        switch target {
+        case .restore:
+            return previous[id].map { Placement(target: .restore, step: 0, frame: $0) }
+        case .throwLeft, .throwRight:
+            let toRight = target == .throwRight
+            guard let next = SnapLayout.neighbour(of: screen, toRight: toRight, among: screens) else {
+                return plan(toRight ? .right : .left, id: id, current: current)
+            }
+            // It lands on the side it came in from, so it reads as sliding across.
+            let side: SnapTarget = toRight ? .left : .right
+            return SnapLayout.frame(for: side, in: next).map { Placement(target: side, step: 0, frame: $0) }
+        default:
+            var step = 0
+            if let last = placed[id], last.target == target, Self.close(last.frame, current) {
+                step = (last.step + 1) % SnapLayout.steps(for: target)
+            }
+            return SnapLayout.frame(for: target, in: screen, step: step).map { Placement(target: target, step: step, frame: $0) }
+        }
     }
 
     private func snap(_ window: AXUIElement, to target: SnapTarget) {
-        guard let id = windowID(window), let current = frame(of: window) else { return }
-        let goal: CGRect?
+        guard let id = windowID(window), let current = frame(of: window),
+              var placement = plan(target, id: id, current: current) else { return }
         if target == .restore {
-            goal = previous.removeValue(forKey: id)
-        } else {
-            if previous[id] == nil { previous[id] = current }
-            goal = SnapLayout.frame(for: target, in: screen)
+            previous[id] = nil
+            placed[id] = nil
+        } else if previous[id] == nil {
+            previous[id] = current
         }
-        guard let goal else { return }
-        set(window, frame: goal)
+        set(window, frame: placement.frame)
+        if !screen.intersects(placement.frame) {
+            // Moving to another display can leave the size short; Loop checks again a moment later.
+            usleep(25_000)
+            if let landed = frame(of: window), !Self.close(landed, placement.frame) { set(window, frame: placement.frame) }
+        }
+        guard target != .restore else { return }
+        // Apps round sizes to their own steps, so remember where the window really went.
+        placement.frame = frame(of: window) ?? placement.frame
+        placed[id] = placement
+    }
+
+    private static func close(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
+        abs(lhs.minX - rhs.minX) <= 2 && abs(lhs.minY - rhs.minY) <= 2
+            && abs(lhs.width - rhs.width) <= 2 && abs(lhs.height - rhs.height) <= 2
     }
 
     /// Size, then position, then size again: a window that couldn't grow in place
@@ -106,6 +150,8 @@ final class WindowSnapper: @unchecked Sendable {
         var pid: pid_t = 0
         AXUIElementGetPid(window, &pid)
         let app = AXUIElementCreateApplication(pid)
+        // The timeout is per element: without it a hung app holds the queue for six seconds.
+        AXUIElementSetMessagingTimeout(app, 0.25)
         let enhanced = bool(app, "AXEnhancedUserInterface")
         if enhanced { AXUIElementSetAttributeValue(app, "AXEnhancedUserInterface" as CFString, kCFBooleanFalse) }
         defer { if enhanced { AXUIElementSetAttributeValue(app, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue) } }
@@ -119,11 +165,13 @@ final class WindowSnapper: @unchecked Sendable {
     /// The visible frame of the screen holding most of `frame`, in Accessibility's top-left coordinates.
     private func visibleFrame(containing frame: CGRect) -> CGRect {
         let screens = DispatchQueue.main.sync { NSScreen.screens.map { ($0.frame, $0.visibleFrame) } }
-        guard let primaryHeight = screens.first?.0.height else { return frame }
+        // Accessibility's origin is the primary display's top-left corner.
+        guard let primaryTop = screens.first?.0.maxY else { return frame }
         let flipped = screens.map { full, visible in
-            (CGRect(x: full.minX, y: primaryHeight - full.maxY, width: full.width, height: full.height),
-             CGRect(x: visible.minX, y: primaryHeight - visible.maxY, width: visible.width, height: visible.height))
+            (CGRect(x: full.minX, y: primaryTop - full.maxY, width: full.width, height: full.height),
+             CGRect(x: visible.minX, y: primaryTop - visible.maxY, width: visible.width, height: visible.height))
         }
+        self.screens = flipped.map(\.1)
         let best = flipped.max { lhs, rhs in
             let a = lhs.0.intersection(frame), b = rhs.0.intersection(frame)
             return a.width * a.height < b.width * b.height

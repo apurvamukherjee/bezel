@@ -215,7 +215,8 @@ struct MorePane: View {
                 Toggle(isOn: $windowGestures) {
                     Text("Snap windows")
                     Text("Swipe two fingers on a title bar: up fills the screen, sideways takes a half, "
-                        + "diagonally a quarter, down restores.")
+                        + "diagonally a quarter, down restores. Swipe the same way again for ⅔ and ⅓; "
+                        + "swipe further sideways to throw the window to the next display.")
                 }
                 if windowGestures, Self.systemTilingOn {
                     LabeledContent {

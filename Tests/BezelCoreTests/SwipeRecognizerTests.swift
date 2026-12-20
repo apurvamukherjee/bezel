@@ -44,3 +44,9 @@ private func swipe(_ offset: Vec2, fingers: Int = 2, liftOneFirst: Bool = false)
 @Test func twoStillFingersNeverBegin() {
     #expect(swipe(Vec2(0, 2)).isEmpty)
 }
+
+@Test func aLongSidewaysSwipeThrows() {
+    #expect(swipe(Vec2(32, 0)) == [.began, .changed(.right), .changed(.throwRight), .ended(.throwRight)])
+    #expect(swipe(Vec2(-32, 0)).last == .ended(.throwLeft))
+    #expect(swipe(Vec2(0, 32)).last == .ended(.fill))
+}

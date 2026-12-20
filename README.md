@@ -66,8 +66,8 @@ bezel lives in the menu bar as a small **b**. Settings is in its menu.
 | Top edge | Slide sideways | Keyboard backlight, or the app's own job: tabs in browsers, zoom in Figma, Preview and Sketch, seeking in IINA |
 | Bottom edge | Swipe sideways | Next or previous track |
 | Bottom edge | Tap (optional) | Left third: previous. Middle: play or pause. Right third: next |
-| Corners | Double-tap | Mute, mute microphone, play/pause, next track, Mission Control, app windows, show desktop, Spotlight, screenshot, lock screen, sleep display, a shortcut, an app or a link |
-| Title bar | Two-finger swipe (optional) | Up fills the screen, sideways takes a half, diagonally a quarter, down restores |
+| Corners | Double-tap | Mute, mute microphone, switch sound output, play/pause, next track, Mission Control, app windows, show desktop, Spotlight, screenshot, lock screen, sleep display, a shortcut, an app or a link |
+| Title bar | Two-finger swipe (optional) | Up fills the screen, sideways takes a half, diagonally a quarter, down restores. Again for ⅔ and ⅓; further sideways throws it to the next display |
 | Magic Mouse | Slide a side (optional) | Volume and brightness |
 
 - **Feels native.** Volume, brightness and the keyboard light go through the same keys your keyboard sends, so macOS shows its own HUD and moves in its own steps. Each step ticks the trackpad's haptic engine.
