@@ -1,0 +1,32 @@
+ok   1440 right edge v=16
+ok   1440 left edge b=16
+ok   1440 top edge k=10
+ok   1440 bottom edge Sixteen Steps
+ok   1440 top-left double tap 
+ok   1440 top-right double tap 
+ok   1440 middle and inward swipes ignored 
+ok   keyboard slider 2 of 16
+ok   keyboard corner 
+ok   tabs move Trains
+snap left: Left half.
+snap left again: Left again: two thirds.
+snap up: Fills the screen.
+snap throw: Thrown to the next display.
+ok   sound button 
+release: Version 0.3.0, 1.5 MB, Dec 20, 2026 https://github.com/apurvamukherjee/bezel/releases/download/v0.3.0/Bezel-0.3.0.dmg
+ok   390 touch volume 
+ok   390 touch brightness 
+ok   390 touch keys 
+ok   390 touch tracks 
+ok   1280x720 pad clear of headline {"headline":6,"laptop":175}
+ok   1440x789 pad clear of headline {"headline":24,"laptop":212}
+ok   1470x834 pad clear of headline {"headline":20,"laptop":196}
+ok   1512x860 pad clear of headline {"headline":24,"laptop":214}
+ok   1024x768 pad clear of headline {"headline":46,"laptop":-2}
+ok   900x700 pad clear of headline {"headline":30,"laptop":21}
+ok   1366x650 pad clear of headline {"headline":22,"laptop":273}
+ok   no sideways scroll at 320 {"s":320,"c":320,"over":[]}
+ok   no sideways scroll at 390 {"s":390,"c":390,"over":[]}
+ok   no sideways scroll at 768 {"s":768,"c":768,"over":[]}
+ok   no sideways scroll at 900 {"s":900,"c":900,"over":[]}
+ok   no sideways scroll at 1440 {"s":1440,"c":1440,"over":[]}
