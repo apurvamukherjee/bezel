@@ -14,7 +14,7 @@ Slide them for volume, brightness and the keyboard light. Double-tap a corner fo
   <img src="https://img.shields.io/badge/license-MIT-111111?style=for-the-badge" alt="MIT">
 </p>
 
-<p align="center"><img src="docs/promo.gif" width="680" alt="The bezel film: the trackpad's four edges light up, then sliding the right edge raises the volume on a Mac display and sliding the left edge brightens it"></p>
+<p align="center"><img src="docs/film.gif" width="98%" alt="The bezel film, in 3D: a laptop's trackpad reads 'Your trackpad has edges.' as its four edges light up, then a finger slides up the right edge and the volume rises, and up the left edge and the screen brightens"></p>
 
 <p align="center"><a href="https://github.com/apurvamukherjee/bezel/releases/latest/download/bezel-film.mp4"><b>▶ Watch the full film, with sound</b></a> · <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>⬇ Download for Mac</b></a></p>
 
@@ -23,12 +23,20 @@ Slide them for volume, brightness and the keyboard light. Double-tap a corner fo
 ---
 
 ### slide.
-<p align="center"><img src="docs/slide.svg" width="680" alt="A finger slides up the right edge and the volume bar fills in steps"></p>
+<p align="center">
+  <img src="docs/edge-volume.jpg" width="49%" alt="Right edge: a finger slides up it and the volume rises">
+  <img src="docs/edge-brightness.jpg" width="49%" alt="Left edge: a finger slides up it and the screen brightens">
+  <img src="docs/edge-keyboard.jpg" width="49%" alt="Top edge: a finger slides along it and the keys light up">
+  <img src="docs/edge-tracks.jpg" width="49%" alt="Bottom edge: a finger swipes along it and the next track comes in">
+</p>
 
 <p align="center">Volume, brightness and the keyboard light move in the Mac's own steps, with a tick on each.</p>
 
 ### double-tap.
-<p align="center"><img src="docs/corners.svg" width="680" alt="Double-tapping the top-left corner opens Mission Control; the top-right corner mutes"></p>
+<p align="center">
+  <img src="docs/corner-mission-control.jpg" width="49%" alt="Double-tapping the top-left corner opens Mission Control">
+  <img src="docs/corner-mute.jpg" width="49%" alt="Double-tapping the top-right corner mutes the sound">
+</p>
 
 <p align="center">Mission Control, mute, an app, a link and more.</p>
 
@@ -118,7 +126,7 @@ swift test                 # the gesture logic and the budget
 scripts/build-app.sh       # build/Bezel.app, ad-hoc signed
 scripts/make-dmg.sh        # build/Bezel-<version>.dmg
 swift scripts/make-icon.swift    # the icon
-swift scripts/make-promo.swift   # the flat film and the GIF at the top of this page (needs ffmpeg)
+swift scripts/make-promo.swift   # the flat film and docs/promo.gif (needs ffmpeg)
 open build/Bezel.app
 ```
 
@@ -139,7 +147,7 @@ The reverse-engineered touch record follows [OpenMultitouchSupport](https://gith
 
 ## The film
 
-Both films are made in code. `scripts/make-promo.swift` draws the flat one and the GIF at the top of this page. `film/` holds the 60-second 3D one: a laptop modelled in Python and rendered in Blender's Cycles, the screen and trackpad drawn live on every frame, and a song and sound effects synthesised from scratch. Nothing in it uses Apple's logo, lettering, footage or 3D files, and nothing was made by an image, video or music generator.
+Both films are made in code. `scripts/make-promo.swift` draws the flat one and `docs/promo.gif`. `film/` holds the 60-second 3D one: a laptop modelled in Python and rendered in Blender's Cycles, the screen and trackpad drawn live on every frame, and a song and sound effects synthesised from scratch. The GIF and stills on this page are cut from it. Nothing in it uses Apple's logo, lettering, footage or 3D files, and nothing was made by an image, video or music generator.
 
 - **One clock.** `film/timeline.py` holds the tempo, the scenes and every gesture curve. Picture and sound both read it, so each haptic tick is heard on the frame where the level moves.
 - **Rendered once, lit later.** `film/renderkeys.py` renders the laptop at about 450 moments, one picture per light. `film/core.py` and `film/comp.py` blend the two nearest renders for every frame and play the lights, so a change to the lighting, colour, screens or song needs no new render.
