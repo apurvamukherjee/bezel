@@ -148,7 +148,7 @@ i { font-style: normal; }
 }
 /* The next sleeve waits on the right, the one playing leans out from behind the laptop. */
 .sleeves .left { transform: translate(-72vw, 16vh) rotate(-14deg); }
-.sleeves .here { transform: translate(-2vw, 17vh) rotate(-8deg) scale(.86); }
+.sleeves .here { transform: translate(7vw, 15vh) rotate(-8deg) scale(.86); }
 .sleeves .right { transform: translate(44vw, -8vh) rotate(12deg); }
 .tracks .back, .tracks.back .word:not(.back) { display: none; }
 .tracks.back .back { display: block; }
@@ -161,8 +161,8 @@ i { font-style: normal; }
 .spread .panes i:nth-child(1) { transform: translate(-32vw, -36svh); }
 .spread .panes i:nth-child(2) { transform: translate(-2vw, -41svh); }
 .spread .panes i:nth-child(3) { transform: translate(31vw, -34svh); }
-.spread .panes i:nth-child(4) { transform: translate(2vw, 1svh); }
-.spread .panes i:nth-child(5) { transform: translate(-1vw, 36svh); }
+.spread .panes i:nth-child(4) { transform: translate(5vw, 1svh); }
+.spread .panes i:nth-child(5) { transform: translate(6vw, 36svh); }
 .spread .panes i:nth-child(6) { transform: translate(38vw, 14svh); }
 
 /* ------------------------------------------------------------ the laptop: a render with a live screen and trackpad */
@@ -390,7 +390,7 @@ input:focus-visible + span { outline: 3px solid; outline-offset: 3px; border-rad
 .front { grid-column: 2; grid-row: 2 / span 3; position: relative; aspect-ratio: 1.6; background: #f3f3f5; color: var(--ink); border-radius: 16px; overflow: hidden; }
 .front > header { height: 40px; padding: 0 16px; gap: 7px; background: #dedee3; font-size: 14px; }
 .front > header i, .snapwin header i { width: 11px; height: 11px; }
-.front .title { flex: 1; text-align: center; padding-right: 50px; }
+.front .title { flex: 1; text-align: center; padding-right: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .job { position: absolute; inset: 40px 0 0; visibility: hidden; overflow: hidden; }
 .front[data-front=tabs] .job.tabs, .front[data-front=zoom] .job.zoom, .front[data-front=seek] .job.seek, .front[data-front=backlight] .job.backlight { visibility: visible; }
 .job.tabs ol { display: flex; background: #dedee3; gap: 3px; padding: 0 10px; }

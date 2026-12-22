@@ -17,7 +17,11 @@ export function nothing() {
     const { width, height } = canvas;
     const step = width / ticks.length;
     const middle = height * 0.62;
+    const thick = 4 * devicePixelRatio;
     context.clearRect(0, 0, width, height);
+    context.fillStyle = context.strokeStyle = "#0a0a0b";
+    // Safari draws nothing for a stroke that is perfectly flat.
+    if (!ticks.some(Boolean)) return context.fillRect(0, middle - thick / 2, width, thick);
     context.beginPath();
     context.moveTo(0, middle);
     ticks.forEach((tick, index) => {
@@ -27,9 +31,8 @@ export function nothing() {
       context.lineTo(x + step * 0.6, middle + tick * height * 0.24);
       context.lineTo(x + step, middle);
     });
-    context.lineWidth = 4 * devicePixelRatio;
+    context.lineWidth = thick;
     context.lineJoin = "round";
-    context.strokeStyle = "#0a0a0b";
     context.stroke();
   };
   const fit = () => {
