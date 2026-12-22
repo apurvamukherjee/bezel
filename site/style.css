@@ -570,13 +570,14 @@ footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 
   .corners .big, .snap .big { font-size: min(calc(var(--wide) / var(--em)), 9rem); }
   .snap .copy { order: 0; }
   .displays { aspect-ratio: 1.24; }
-  .nothing dl { grid-template-columns: 1fr 1fr; }
+  .nothing dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .film .big { font-size: min(calc(var(--wide) / var(--em)), 9rem); }
   .reel picture { width: 84vw; } .reel-nav { display: none; }
   .install ol { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .feel dl { grid-template-columns: 1fr; }
+  .nothing dt { font-size: 1.6rem; } .nothing dl { gap: 26px 14px; }
   .grab { flex-direction: column; align-items: flex-start; }
   .job.tabs li:nth-child(n + 6) { display: none; }
   .pitch { grid-template-columns: 1fr; justify-items: start; }

@@ -4,7 +4,8 @@
 import { EdgeRecognizer, SURFACE, StepMapper, SWIPE_DISTANCE } from "./recognizer.js";
 
 const EDGES = ["left", "right", "top", "bottom"];
-// A page is not a trackpad's millimetre-exact glass: bands get at least this many pixels.
+// A pointer on a page is coarser than a finger on glass, so the bands are a little wider
+// than the app's 6 mm, and never thinner than this many pixels.
 const BAND_PX = { mouse: 26, touch: 40 };
 const CORNER_PX = { mouse: 48, touch: 56 };
 
@@ -14,7 +15,7 @@ const CORNER_PX = { mouse: 48, touch: 56 };
  * on.begin(edge) on.end(edge) on.tap(corner) on.doubleTap(corner)
  * on.point(x, y) on.leave()    the finger, 0..1 from the top left
  */
-export function wirePad(el, { edges = EDGES, corners = [], swipes = [], counts = {}, band = 6, on }) {
+export function wirePad(el, { edges = EDGES, corners = [], swipes = [], counts = {}, band = 8.5, on }) {
   const recognizer = new EdgeRecognizer({ edges, corners });
   let mapper = null;
   let fine = false;
