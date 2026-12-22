@@ -1,0 +1,67 @@
+ok   1440 right edge v=16
+ok   1440 left edge b=16
+ok   1440 top edge k=10
+ok   1440 bottom edge Sixteen Steps
+ok   1440 top-left double tap 
+ok   1440 top-right double tap 
+ok   1440 middle and inward swipes ignored 
+ok   keyboard slider 2 of 16
+ok   keyboard corner 
+ok   tabs move Trains
+snap left: Left half.
+snap left again: Left again: two thirds.
+snap up: Fills the screen.
+snap throw: Thrown to the next display.
+ok   sound button 
+release: Version 0.3.0, 1.5 MB, Dec 20, 2026 https://github.com/apurvamukherjee/bezel/releases/download/v0.3.0/Bezel-0.3.0.dmg
+ok   1280 right edge v=16
+ok   1280 left edge b=16
+ok   1280 top edge k=10
+ok   1280 bottom edge Sixteen Steps
+ok   1280 top-left double tap 
+ok   1280 top-right double tap 
+ok   1280 middle and inward swipes ignored 
+ok   1920 right edge v=16
+ok   1920 left edge b=16
+ok   1920 top edge k=10
+ok   1920 bottom edge Sixteen Steps
+ok   1920 top-left double tap 
+ok   1920 top-right double tap 
+ok   1920 middle and inward swipes ignored 
+ok   390 touch volume 
+ok   390 touch brightness 
+ok   390 touch keys 
+ok   390 touch tracks 
+ok   390 real double tap mutes 
+ok   320 touch volume 
+ok   320 touch brightness 
+ok   320 touch keys 
+ok   320 touch tracks 
+ok   820 touch volume 
+ok   820 touch brightness 
+ok   820 touch keys 
+ok   820 touch tracks 
+ok   1280x720 pad clear of headline {"headline":7,"laptop":175}
+ok   1440x789 pad clear of headline {"headline":25,"laptop":212}
+ok   1470x834 pad clear of headline {"headline":21,"laptop":196}
+ok   1512x860 pad clear of headline {"headline":26,"laptop":214}
+ok   1024x768 pad clear of headline {"headline":46,"laptop":-2}
+ok   900x700 pad clear of headline {"headline":30,"laptop":21}
+ok   1366x650 pad clear of headline {"headline":22,"laptop":273}
+ok   no sideways scroll at 320 {"s":320,"c":320,"over":[]}
+ok   no sideways scroll at 360 {"s":360,"c":360,"over":[]}
+ok   no sideways scroll at 390 {"s":390,"c":390,"over":[]}
+ok   no sideways scroll at 430 {"s":430,"c":430,"over":[]}
+ok   no sideways scroll at 600 {"s":600,"c":600,"over":[]}
+ok   no sideways scroll at 768 {"s":768,"c":768,"over":[]}
+ok   no sideways scroll at 899 {"s":899,"c":899,"over":[]}
+ok   no sideways scroll at 900 {"s":900,"c":900,"over":[]}
+ok   no sideways scroll at 1024 {"s":1024,"c":1024,"over":[]}
+ok   no sideways scroll at 1280 {"s":1280,"c":1280,"over":[]}
+ok   no sideways scroll at 1440 {"s":1440,"c":1440,"over":[]}
+ok   no sideways scroll at 1728 {"s":1728,"c":1728,"over":[]}
+ok   no sideways scroll at 1920 {"s":1920,"c":1920,"over":[]}
+first load bytes 385603 requests 22
+demo at 6x slowdown {"frames":381,"median":16.699999999999818,"p95":66.59999999999945,"worst":116.69999999999982}
+ok   reduced motion: demo stays still 
+cast frames 972
