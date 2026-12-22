@@ -151,9 +151,9 @@ if (kind === "chromium") {
   check("reduced motion: demo stays still", (await scene(calm.page)) === "idle");
   await calm.context.close();
   { // the share picture
-    const { page, context } = await open(1200, 630, { dpr: 1, reduced: true });
-    await page.addStyleTag({ content: ".control,.bar{display:none!important}.stage{height:630px!important}.laptop{width:560px!important;right:60px!important;bottom:-34px!important}.word{top:44px!important;font-size:262px!important}" });
-    await page.evaluate(() => { const e = document.querySelector(".edge.right"); for (let i = 0; i < 5; i++) e.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    const { page, context } = await open(1200, 630, { dpr: 2, reduced: true });
+    await page.addStyleTag({ content: ".control,.bar{display:none!important}.stage{height:630px!important;max-height:none!important}.laptop{width:470px!important;right:34px!important;bottom:-52px!important}.volume .word{top:34px!important;left:44px!important;font-size:248px!important;font-weight:900!important}.tag{position:absolute;left:58px;bottom:52px;font-weight:850;font-size:47px;line-height:1.05;letter-spacing:-.045em;color:#0a0a0b}.tag svg{display:inline-block;width:38px;height:44px;vertical-align:-5px;margin-right:12px}.tag small{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;margin-top:8px}" });
+    await page.evaluate(() => { const e = document.querySelector(".edge.right"); for (let i = 0; i < 5; i++) e.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); document.querySelector(".stage").insertAdjacentHTML("beforeend", '<p class="tag"><svg><use href="#b"/></svg>bezel<small>your trackpad has edges.</small></p>'); });
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${out}/share.png` });
     await context.close();
