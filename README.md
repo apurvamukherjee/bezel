@@ -16,18 +16,26 @@ Slide them for volume, brightness and the keyboard light. Double-tap a corner fo
 
 <p align="center"><img src="docs/promo.gif" width="680" alt="The bezel film: the trackpad's four edges light up, then sliding the right edge raises the volume on a Mac display and sliding the left edge brightens it"></p>
 
-<p align="center"><a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>▶ Watch the full film, with sound</b></a> · <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>⬇ Download for Mac</b></a></p>
+<p align="center"><a href="https://github.com/apurvamukherjee/bezel/releases/latest/download/bezel-film.mp4"><b>▶ Watch the full film, with sound</b></a> · <a href="https://github.com/apurvamukherjee/bezel/releases/latest"><b>⬇ Download for Mac</b></a></p>
+
+<p align="center"><sub><a href="#install">Install</a> · <a href="#what-it-does">What it does</a> · <a href="#what-it-costs">What it costs</a> · <a href="#build">Build</a> · <a href="#how-it-works">How it works</a> · <a href="#the-film">The film</a></sub></p>
 
 ---
 
 ### slide.
 <p align="center"><img src="docs/slide.svg" width="680" alt="A finger slides up the right edge and the volume bar fills in steps"></p>
 
+<p align="center">Volume, brightness and the keyboard light move in the Mac's own steps, with a tick on each.</p>
+
 ### double-tap.
 <p align="center"><img src="docs/corners.svg" width="680" alt="Double-tapping the top-left corner opens Mission Control; the top-right corner mutes"></p>
 
+<p align="center">Mission Control, mute, an app, a link and more.</p>
+
 ### it follows your app.
 <p align="center"><img src="docs/apps.svg" width="680" alt="With a browser in front, sliding along the top edge moves through its tabs"></p>
+
+<p align="center">The top edge does the app's own job: tabs in browsers, seeking in IINA, zoom in Figma, Preview and Sketch.</p>
 
 ### and it costs nothing.
 
@@ -110,11 +118,13 @@ swift test                 # the gesture logic and the budget
 scripts/build-app.sh       # build/Bezel.app, ad-hoc signed
 scripts/make-dmg.sh        # build/Bezel-<version>.dmg
 swift scripts/make-icon.swift    # the icon
-swift scripts/make-promo.swift   # the film and the readme teaser (needs ffmpeg)
+swift scripts/make-promo.swift   # the flat film and the GIF at the top of this page (needs ffmpeg)
 open build/Bezel.app
 ```
 
 An ad-hoc signed build has to be allowed Accessibility again after every rebuild; a Developer ID build keeps the grant.
+
+The 3D film has its own build, in [The film](#the-film).
 
 ## Privacy
 
@@ -126,6 +136,25 @@ Bezel has no network code, no analytics and no account. It reads where your fing
 - `Sources/Bezel` is the app. It reads raw touches from the private MultitouchSupport framework, which BetterTouchTool and others have relied on for years, looked up at run time so a macOS that changes it fails softly.
 
 The reverse-engineered touch record follows [OpenMultitouchSupport](https://github.com/Kyome22/OpenMultitouchSupport), and the DDC timings follow [MonitorControl](https://github.com/MonitorControl/MonitorControl).
+
+## The film
+
+Both films are made in code. `scripts/make-promo.swift` draws the flat one and the GIF at the top of this page. `film/` holds the 60-second 3D one: a laptop modelled in Python and rendered in Blender's Cycles, the screen and trackpad drawn live on every frame, and a song and sound effects synthesised from scratch. Nothing in it uses Apple's logo, lettering, footage or 3D files, and nothing was made by an image, video or music generator.
+
+- **One clock.** `film/timeline.py` holds the tempo, the scenes and every gesture curve. Picture and sound both read it, so each haptic tick is heard on the frame where the level moves.
+- **Rendered once, lit later.** `film/renderkeys.py` renders the laptop at about 450 moments, one picture per light. `film/core.py` and `film/comp.py` blend the two nearest renders for every frame and play the lights, so a change to the lighting, colour, screens or song needs no new render.
+- **A real song.** `film/score.py` writes it at 100 BPM in A flat major around one four-note motif, with a note for each edge. `film/sound.py` mixes it with the effects and ducks it for a few hundredths of a second under every tick.
+
+To make it again, on Debian or Ubuntu:
+
+```sh
+cd film
+sudo apt-get install ffmpeg espeak-ng fluidsynth sonic-pi-samples musescore-general-soundfont fonts-noto-core fonts-jetbrains-mono fonts-inter libegl1
+python3.13 -m venv venv && venv/bin/pip install -r requirements.txt
+./make.sh        # about two hours on 4 CPU cores; stop and rerun it freely, finished parts are kept
+```
+
+The film lands in `film/build/bezel-film.mp4`. The renders are kept in `keys/` at the top of the repository, and both folders stay out of git. With the renders in place, a change to the screens, words, lighting, colour or song takes about 40 minutes. [film/README.md](film/README.md) explains every file and credits the samples, soundfont and fonts.
 
 ## License
 
