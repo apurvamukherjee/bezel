@@ -52,7 +52,7 @@
   <h1 class="sr">bezel: your trackpad has edges</h1>
 
   <div class="floods" aria-hidden="true">
-    <div class="flood idle"><div>
+    <div class="flood idle on"><div>
       <p class="word headline">your trackpad<br>has edges.</p>
     </div></div>
     <div class="flood volume"><div>
@@ -207,7 +207,7 @@
         <li class="row volume">
           <svg class="padicon to-mouse" viewBox="0 0 78 48" aria-hidden="true"><rect x="25" y="1.5" width="28" height="45" rx="14"/><path d="M48 32V16"/><circle cx="48" cy="16" r="4.6"/></svg>
           <h3>magic mouse.</h3>
-          <p><b>Slide its left or right side.</b> Volume and brightness, without a trackpad in reach. <em>Optional.</em></p>
+          <p><b>Slide its left or right side.</b> Volume on the right, brightness on the left. <em>Optional.</em></p>
         </li>
   </ul>
 </section>
@@ -320,7 +320,7 @@
     <div><dt>about 5 ns</dt><dd>per touch frame away from the edges</dd></div>
     <div><dt>about 30 ns</dt><dd>per touch frame while sliding</dd></div>
   </dl>
-  <p class="fine">Idle CPU and memory were measured over 60 seconds on an Apple silicon MacBook running macOS 26.7. The frame times come from the <a href="https://github.com/apurvamukherjee/bezel/blob/main/Tests/BezelCoreTests/BudgetTests.swift">benchmark</a> that runs on every push.</p>
+  <p class="fine">Idle CPU and memory were measured over 60 seconds on an Apple silicon MacBook running macOS 26.7, with about one wake-up every five seconds. The frame times come from the <a href="https://github.com/apurvamukherjee/bezel/blob/main/Tests/BezelCoreTests/BudgetTests.swift">benchmark</a> that runs on every push.</p>
 </section>
 
 <section class="film" id="film">

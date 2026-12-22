@@ -15,6 +15,7 @@ const LEVELS = {
   brightness: { edge: "left", key: "b", glyph: "sun", says: "slide the left edge" },
   keys: { edge: "top", key: "k", glyph: "keys", says: "slide the top edge" },
 };
+const EDGE_DOES = { right: "volume", left: "brightness", top: "the keyboard light", bottom: "the next track" };
 // Where each scene's colour comes in from: the edge or corner you touched.
 const FROM = {
   volume: [1, 0], brightness: [-1, 0], keys: [0, -1], tracks: [0, 1],
@@ -46,8 +47,6 @@ export function stage() {
   fit();
 
   // ---------------------------------------------------------------- scenes
-  floods.idle.classList.add("on");
-
   function show(scene) {
     if (scene === state.scene) return;
     const [x, y] = FROM[scene === "idle" ? state.scene : scene];
@@ -170,7 +169,6 @@ export function stage() {
     moveFinger(deckFinger, u, v, down);
   };
   let sliding = false;
-  const edgeName = { right: "volume", left: "brightness", top: "the keyboard light", bottom: "the next track" };
 
   wirePad(pad, {
     corners: ["top-left", "top-right"],
@@ -208,8 +206,8 @@ export function stage() {
         sound.tick();
       },
       point: (u, v, down) => {
+        own();
         point(u, v, down);
-        if (!owned) return;
         // Away from the edges the pad is still a trackpad. While an edge slides, the pointer stays put.
         if (!sliding && u > 0.14 && u < 0.86 && v > 0.2 && v < 0.8) {
           pointer.style.opacity = 1;
@@ -224,7 +222,8 @@ export function stage() {
   });
   pad.addEventListener("pointerover", (event) => {
     const edge = event.target.closest(".edge")?.dataset.edge;
-    if (edge && !owned) say(edge === "bottom" ? "swipe this edge" : "slide this edge", `for ${edgeName[edge]}`);
+    if (!edge || sliding || state.scene === SCENE_OF[edge]) return;
+    say(edge === "bottom" ? "swipe this edge" : "slide this edge", `for ${EDGE_DOES[edge]}`);
   });
 
   // ---------------------------------------------------------------- with nobody at the pad, a finger shows how

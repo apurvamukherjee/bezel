@@ -150,7 +150,39 @@ if (kind === "chromium") {
   await calm.page.waitForTimeout(3000);
   check("reduced motion: demo stays still", (await scene(calm.page)) === "idle");
   await calm.context.close();
-  // a clip
+  { // the share picture
+    const { page, context } = await open(1200, 630, { dpr: 1, reduced: true });
+    await page.addStyleTag({ content: ".control,.bar{display:none!important}.stage{height:630px!important}.laptop{width:560px!important;right:60px!important;bottom:-34px!important}.word{top:44px!important;font-size:262px!important}" });
+    await page.evaluate(() => { const e = document.querySelector(".edge.right"); for (let i = 0; i < 5; i++) e.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${out}/share.png` });
+    await context.close();
+  }
+  { // a person using it, frame by frame
+    const { page, context } = await open(1280, 720);
+    const cdp = await context.newCDPSession(page);
+    mkdirSync(`${out}/cast`, { recursive: true });
+    const times = []; let n = 0;
+    cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => { writeFileSync(`${out}/cast/${String(n++).padStart(4, "0")}.jpg`, Buffer.from(data, "base64")); times.push(metadata.timestamp); cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {}); });
+    const box = await page.locator("#pad").boundingBox();
+    const at = ([u, v]) => [box.x + u * box.width, box.y + v * box.height];
+    const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+    let here = [0.5, 0.5];
+    const go = async (to, ms) => { const from = here, t0 = Date.now(); for (;;) { const x = Math.min((Date.now() - t0) / ms, 1), k = ease(x); await page.mouse.move(...at([from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k])); if (x === 1) break; await page.waitForTimeout(12); } here = to; };
+    const wait = (ms) => page.waitForTimeout(ms);
+    await page.mouse.move(...at(here)); 
+    await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, everyNthFrame: 1 });
+    await wait(900); await go([0.93, 0.62], 500); await go([0.94, 0.85], 500); await wait(250); await go([0.94, 0.2], 1300); await wait(500);
+    await go([0.5, 0.5], 420); await go([0.07, 0.45], 420); await go([0.06, 0.86], 700); await wait(250); await go([0.06, 0.25], 1300); await wait(500);
+    await go([0.3, 0.5], 350); await go([0.24, 0.07], 350); await go([0.12, 0.07], 420); await go([0.86, 0.07], 1500); await wait(500);
+    await go([0.6, 0.5], 350); await go([0.24, 0.93], 450); await go([0.7, 0.93], 420); await wait(750); await go([0.5, 0.5], 300); await go([0.24, 0.93], 350); await go([0.7, 0.93], 420); await wait(700);
+    await go([0.5, 0.5], 300); await go([0.05, 0.08], 450); await page.mouse.dblclick(...at(here)); await wait(1500);
+    await go([0.95, 0.08], 700); await page.mouse.dblclick(...at(here)); await wait(1300);
+    await cdp.send("Page.stopScreencast"); await wait(200);
+    writeFileSync(`${out}/cast/times.json`, JSON.stringify(times)); log("cast frames", n);
+    await context.close();
+  }
+  // the demo on its own
   const clip = await open(1280, 720, { video: true });
   await clip.page.waitForTimeout(16500);
   await clip.context.close();
