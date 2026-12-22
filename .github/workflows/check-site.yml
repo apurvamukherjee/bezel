@@ -6,20 +6,20 @@ permissions:
   contents: write
 jobs:
   shots:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
-          mkdir -p /tmp/run/www && cp -r site /tmp/run/www/bezel && cp .check/shots.mjs /tmp/run/
+          mkdir -p /tmp/run/www /tmp/run/out && cp -r site /tmp/run/www/bezel && cp .check/shots.mjs /tmp/run/
           cd /tmp/run && npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null
-          if [ ${{ matrix.browser }} = webkit ]; then npx playwright install --with-deps webkit >/dev/null; else npx playwright install ${{ matrix.browser }} >/dev/null; fi
+          npx playwright install ${{ matrix.browser }} >/dev/null
           (cd www && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 1
-          timeout 420 node shots.mjs ${{ matrix.browser }}
+          node shots.mjs ${{ matrix.browser }}
       - if: always()
         run: |
           cd /tmp/run/out && git init -q -b shots && git add -A && git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Screenshots" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots:check/shots-${{ matrix.browser }}
@@ -27,7 +27,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 14
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           mkdir -p /tmp/run/www && cp -r site /tmp/run/www/bezel && cp .check/safari.mjs /tmp/run/
           cd /tmp/run && npm init -y >/dev/null && npm i selenium-webdriver >/dev/null
