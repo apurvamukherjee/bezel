@@ -253,7 +253,7 @@ i { font-style: normal; }
 .deck .finger { width: 40px; height: 40px; margin: -20px; background: #fff; box-shadow: 0 0 0 6px rgb(255 255 255 / .35); }
 
 /* ------------------------------------------------------------ the trackpad you use */
-.control { position: absolute; left: var(--gutter); bottom: max(3.5svh, 22px); width: var(--pad); display: grid; gap: 14px; }
+.control { position: absolute; left: var(--gutter); bottom: max(3.5svh, 22px); width: var(--pad); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .pad {
   position: relative; aspect-ratio: 142.7 / 85.1; border: clamp(3px, .28vw, 5px) solid; border-radius: 5.5% / 9.2%;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
@@ -321,6 +321,8 @@ i { font-style: normal; }
 .pitch { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 18px; }
 .pitch p { grid-column: 1 / -1; font-weight: 600; font-size: clamp(16px, 1.2vw, 20px); line-height: 1.35; text-wrap: pretty; }
 .pitch small, .grab p { font-size: 14px; font-weight: 600; line-height: 1.4; }
+/* Room for the version on one line, so the trackpad doesn't jump when GitHub answers. */
+@media (min-width: 1000px) { .pitch { width: max(100%, 470px); } .pitch small { white-space: nowrap; } }
 .get {
   display: inline-block; background: var(--fg, currentColor); border-radius: 14px; padding: 15px 24px 16px; font-weight: 750; font-size: 18px; letter-spacing: -.01em; line-height: 1.2; text-decoration: none; white-space: nowrap;
   transition: background-color .3s, border-radius .25s var(--out);

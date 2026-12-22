@@ -129,6 +129,14 @@ for (const [w, h] of phones) {
   await page.screenshot({ path: `${out}/${w}-full.jpg`, type: "jpeg", quality: 70, fullPage: true });
   await context.close();
 }
+// ---- common laptop windows: the trackpad stays clear of the headline and doesn't jump
+for (const [w, h] of [[1280, 720], [1440, 789], [1470, 834], [1512, 860], [1024, 768], [900, 700], [1366, 650]]) {
+  const { page, context } = await open(w, h);
+  const gap = await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector(".headline")); const lap = document.querySelector(".laptop").getBoundingClientRect(), small = document.querySelector(".pitch small").getBoundingClientRect(); return { headline: Math.round(document.querySelector("#pad").getBoundingClientRect().top - r.getBoundingClientRect().bottom), laptop: Math.round(lap.left - small.right) }; });
+  check(`${w}x${h} pad clear of headline`, gap.headline >= 0, JSON.stringify(gap));
+  await shot(page, `h-${w}x${h}`);
+  await context.close();
+}
 // ---- no sideways scroll
 for (const w of kind === "chromium" ? [320, 360, 390, 430, 600, 768, 899, 900, 1024, 1280, 1440, 1728, 1920] : [320, 390, 768, 900, 1440]) {
   const { page, context } = await open(w, 800);

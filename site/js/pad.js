@@ -79,6 +79,8 @@ export function wirePad(el, { edges = EDGES, corners = [], swipes = [], counts =
     if (recognizer.phase !== "idle" || recognizer.edgesAt(point).length) feed(event, point);
   };
 
+  // The page can move under a pointer that stays put.
+  for (const moved of ["scroll", "resize"]) addEventListener(moved, () => (box = null), { passive: true });
   el.addEventListener("pointerenter", (event) => measure(event.pointerType));
   el.addEventListener("pointerdown", (event) => {
     if (pressed !== null || event.button > 0) return;
@@ -90,8 +92,8 @@ export function wirePad(el, { edges = EDGES, corners = [], swipes = [], counts =
     feed(event, point);
   });
   el.addEventListener("pointermove", (event) => {
+    if (!box) measure(event.pointerType);
     if (event.pointerType !== "touch" && pressed === null) {
-      if (!box) measure(event.pointerType);
       glide(event);
     } else if (event.pointerId === pressed) {
       const point = at(event);
