@@ -23,3 +23,23 @@ jobs:
       - if: always()
         run: |
           cd /tmp/run/out && git init -q -b shots && git add -A && git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Screenshots" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots:check/shots-${{ matrix.browser }}
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/run/www && cp -r site /tmp/run/www/bezel && cp .check/safari.mjs /tmp/run/
+          cd /tmp/run && npm init -y >/dev/null && npm i selenium-webdriver >/dev/null
+          (cd www && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 1
+          sudo safaridriver --enable
+          mkdir -p out/mac
+          node safari.mjs || true
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];p=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' not in x['name'] and 'Plus' not in x['name'] and 'SE' not in x['name'] and 'e' != x['name'][-1]];print(p[-1]['udid'],p[-1]['name'],file=sys.stderr);print(p[-1]['udid'])")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null
+          xcrun simctl openurl $ID http://localhost:8123/bezel/ ; sleep 14
+          for i in 0 1 2 3 4 5 6 7; do xcrun simctl io $ID screenshot --type=jpeg out/mac/iphone-$i.jpg >/dev/null 2>&1; sleep 2; done
+          for s in gestures apps corners windows cost film feel install; do xcrun simctl openurl $ID "http://localhost:8123/bezel/?$s#$s"; sleep 4; xcrun simctl io $ID screenshot --type=jpeg out/mac/iphone-s-$s.jpg >/dev/null 2>&1; done
+      - if: always()
+        run: |
+          cd /tmp/run/out && git init -q -b shots && git add -A && git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Screenshots" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots:check/shots-mac
