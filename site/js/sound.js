@@ -17,6 +17,7 @@ let context = null;
 let volume = null;
 let ticks = null;
 let on = false;
+let near = true;
 let song = SONGS[0];
 let level = 0.5;
 let step = 0;
@@ -47,6 +48,10 @@ function schedule() {
   }
 }
 
+// Quiet while the tab is hidden or the trackpad that sets the volume is scrolled away.
+const settle = () => on && (near && !document.hidden ? context.resume() : context.suspend());
+document.addEventListener("visibilitychange", settle);
+
 export const sound = {
   toggle() {
     on = !on;
@@ -68,6 +73,10 @@ export const sound = {
       context.suspend();
     }
     return on;
+  },
+  near(value) {
+    near = value;
+    settle();
   },
   level(value) {
     level = value;
@@ -92,6 +101,3 @@ export const sound = {
     oscillator.stop(now + 0.014);
   },
 };
-document.addEventListener("visibilitychange", () => {
-  if (on) document.hidden ? context.suspend() : context.resume();
-});

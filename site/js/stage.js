@@ -240,6 +240,7 @@ export function stage() {
 
   whenSeen(root, (seen) => {
     root.classList.toggle("live", seen);
+    sound.near(seen);
     if (!reduced() && !owned) seen ? demo.start() : demo.pause();
   }, { threshold: 0.15 });
 
