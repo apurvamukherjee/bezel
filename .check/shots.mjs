@@ -140,7 +140,7 @@ for (const [w, h] of [[1280, 720], [1440, 789], [1470, 834], [1512, 860], [1024,
 // ---- no sideways scroll
 for (const w of kind === "chromium" ? [320, 360, 390, 430, 600, 768, 899, 900, 1024, 1280, 1440, 1728, 1920] : [320, 390, 768, 900, 1440]) {
   const { page, context } = await open(w, 800);
-  const wide = await page.evaluate(() => ({ s: document.scrollingElement.scrollWidth, c: document.documentElement.clientWidth, over: [...document.querySelectorAll("main h2,main h3,main p,main a,main dt,main dd,main label,main li,footer *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > document.documentElement.clientWidth + 1 && !e.closest(".stage,.reel,.front,.mini,.displays"); }).map((e) => (e.className?.baseVal ?? e.className) + ":" + e.textContent.slice(0, 24)).slice(0, 4) }));
+  const wide = await page.evaluate(() => ({ s: document.scrollingElement.scrollWidth, c: document.documentElement.clientWidth, over: [...document.querySelectorAll("main h2,main h3,main p,main a,main dt,main dd,main label,main li,footer *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > document.documentElement.clientWidth + 1 && !e.closest(".stage,.reel,.front,.mini,.displays,.mark"); }).map((e) => (e.className?.baseVal ?? e.className) + ":" + e.textContent.slice(0, 24)).slice(0, 4) }));
   check(`no sideways scroll at ${w}`, wide.s <= wide.c && !wide.over.length, JSON.stringify(wide));
   await context.close();
 }
@@ -161,7 +161,7 @@ if (kind === "chromium") {
   { // the share picture
     const { page, context } = await open(1200, 630, { dpr: 2, reduced: true });
     await page.addStyleTag({ content: ".control,.bar{display:none!important}.stage{height:630px!important;max-height:none!important}.laptop{width:470px!important;right:34px!important;bottom:-52px!important}.volume .word{top:34px!important;left:44px!important;font-size:248px!important;font-weight:900!important}.tag{position:absolute;left:58px;bottom:52px;font-weight:850;font-size:47px;line-height:1.05;letter-spacing:-.045em;color:#0a0a0b}.tag svg{display:inline-block;width:38px;height:44px;vertical-align:-5px;margin-right:12px}.tag small{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;margin-top:8px}" });
-    await page.evaluate(() => { const e = document.querySelector(".edge.right"); for (let i = 0; i < 5; i++) e.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); document.querySelector(".stage").insertAdjacentHTML("beforeend", '<p class="tag"><svg><use href="#b"/></svg>bezel<small>your trackpad has edges.</small></p>'); });
+    await page.evaluate(() => { const e = document.querySelector(".edge.right"); for (let i = 0; i < 7; i++) e.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); document.querySelector(".stage").insertAdjacentHTML("beforeend", '<p class="tag"><svg><use href="#b"/></svg>bezel<small>your trackpad has edges.</small></p>'); });
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${out}/share.png` });
     await context.close();

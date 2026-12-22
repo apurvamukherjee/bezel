@@ -322,7 +322,7 @@ i { font-style: normal; }
 .pitch p { grid-column: 1 / -1; font-weight: 600; font-size: clamp(16px, 1.2vw, 20px); line-height: 1.35; text-wrap: pretty; }
 .pitch small, .grab p { font-size: 14px; font-weight: 600; line-height: 1.4; }
 /* Room for the version on one line, so the trackpad doesn't jump when GitHub answers. */
-@media (min-width: 1000px) { .pitch { width: max(100%, 470px); } .pitch small { white-space: nowrap; } }
+@media (min-width: 1000px) { .pitch { width: max(100%, clamp(470px, 38vw, 560px)); } .pitch small { white-space: nowrap; } }
 .get {
   display: inline-block; background: var(--fg, currentColor); border-radius: 14px; padding: 15px 24px 16px; font-weight: 750; font-size: 18px; letter-spacing: -.01em; line-height: 1.2; text-decoration: none; white-space: nowrap;
   transition: background-color .3s, border-radius .25s var(--out);
@@ -592,6 +592,7 @@ footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 
   .pitch { grid-template-columns: 1fr; justify-items: start; }
 }
 @media (max-width: 380px) { .bar nav a:nth-child(3) { display: none; } .switches { font-size: 13px; } }
+@media (min-width: 900px) and (max-height: 800px) { .headline { font-size: min(calc(var(--wide) / var(--em)), 14.2svh); } }
 @media (min-width: 900px) and (max-height: 700px) { .pitch p { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
