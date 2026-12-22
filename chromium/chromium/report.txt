@@ -1,0 +1,59 @@
+ok   1440 right edge v=16
+ok   1440 left edge b=16
+ok   1440 top edge k=10
+ok   1440 bottom edge Sixteen Steps
+ok   1440 top-left double tap 
+ok   1440 top-right double tap 
+ok   1440 middle and inward swipes ignored 
+ok   keyboard slider 2 of 16
+ok   keyboard corner 
+ok   tabs move Train times
+snap left: Left half.
+snap left again: Left again: two thirds.
+snap up: Fills the screen.
+snap throw: Thrown to the next display.
+ok   sound button 
+release: Version 0.3.0, 1.5 MB, Dec 20, 2026 https://github.com/apurvamukherjee/bezel/releases/download/v0.3.0/Bezel-0.3.0.dmg
+ok   1280 right edge v=16
+ok   1280 left edge b=16
+ok   1280 top edge k=10
+ok   1280 bottom edge Sixteen Steps
+ok   1280 top-left double tap 
+ok   1280 top-right double tap 
+ok   1280 middle and inward swipes ignored 
+FAIL 1920 right edge v=3
+FAIL 1920 left edge b=12
+ok   1920 top edge k=10
+ok   1920 bottom edge Sixteen Steps
+ok   1920 top-left double tap 
+ok   1920 top-right double tap 
+ok   1920 middle and inward swipes ignored 
+ok   390 touch volume 
+ok   390 touch brightness 
+ok   390 touch keys 
+ok   390 touch tracks 
+ok   390 real double tap mutes 
+ok   320 touch volume 
+ok   320 touch brightness 
+ok   320 touch keys 
+ok   320 touch tracks 
+ok   820 touch volume 
+ok   820 touch brightness 
+ok   820 touch keys 
+ok   820 touch tracks 
+FAIL no sideways scroll at 320 {"s":354,"c":320,"over":[":11 MB",":of memory",":about 30 ns",":per touch frame while sl"]}
+ok   no sideways scroll at 360 {"s":360,"c":360,"over":[]}
+ok   no sideways scroll at 390 {"s":390,"c":390,"over":[]}
+ok   no sideways scroll at 430 {"s":430,"c":430,"over":[]}
+ok   no sideways scroll at 600 {"s":600,"c":600,"over":[]}
+ok   no sideways scroll at 768 {"s":768,"c":768,"over":[]}
+ok   no sideways scroll at 899 {"s":899,"c":899,"over":[]}
+ok   no sideways scroll at 900 {"s":900,"c":900,"over":[]}
+ok   no sideways scroll at 1024 {"s":1024,"c":1024,"over":[]}
+ok   no sideways scroll at 1280 {"s":1280,"c":1280,"over":[]}
+ok   no sideways scroll at 1440 {"s":1440,"c":1440,"over":[]}
+ok   no sideways scroll at 1728 {"s":1728,"c":1728,"over":[]}
+ok   no sideways scroll at 1920 {"s":1920,"c":1920,"over":[]}
+first load bytes 499475 requests 22
+demo at 6x slowdown {"frames":344,"median":16.699999999999932,"p95":83.30000000000018,"worst":166.69999999999982}
+ok   reduced motion: demo stays still 
