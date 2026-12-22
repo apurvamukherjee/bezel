@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1d24"/><stop offset="1" stop-color="#0c0d11"/></linearGradient>
+  </defs>
+  <rect width="960" height="220" rx="22" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-opacity=".08"><path d="M240 48 v124 M480 48 v124 M720 48 v124"/></g>
+  <g fill="#f4f6fa" font-size="64" font-weight="800" letter-spacing="-2" text-anchor="middle">
+    <text x="120" y="122">0.0%</text>
+    <text x="360" y="122">11 MB</text>
+    <text x="600" y="122">0</text>
+    <text x="840" y="122">~5 ns</text>
+  </g>
+  <g fill="#9aa0ac" font-size="17" text-anchor="middle">
+    <text x="120" y="160">CPU while idle</text>
+    <text x="360" y="160">of memory</text>
+    <text x="600" y="160">timers, 0 polling</text>
+    <text x="840" y="160">per touch frame</text>
+    <text x="840" y="182">off the edges</text>
+  </g>
+</svg>

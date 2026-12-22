@@ -53,9 +53,7 @@
 
 <h3 align="center">and it costs nothing.</h3>
 
-| **0.0 %** | **11 MB** | **0** | **~5 ns** |
-|:---:|:---:|:---:|:---:|
-| CPU while idle | of memory | timers, 0 polling | per touch frame off the edges |
+<p align="center"><img src="docs/costs.svg" width="100%" alt="0.0 % CPU while idle, 11 MB of memory, 0 timers and 0 polling, about 5 ns per touch frame off the edges"></p>
 
 <p align="center"><sub>Nothing runs between touches. The touch path is benchmarked in CI on every push.</sub></p>
 
