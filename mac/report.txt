@@ -1,0 +1,7 @@
+agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+1-volume volume v16 b12 k6
+2-brightness brightness v16 b16 k6
+3-keys keys v16 b16 k11
+4-tracks tracks v16 b16 k11
+double tap mission v16 b16 k11
+sideways 1425 of 1425
