@@ -1,0 +1,33 @@
+name: check site
+on:
+  push:
+    branches: [check/site]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/run/www && cp -r site /tmp/run/www/bezel && cp .check/shots.mjs /tmp/run/
+          cd /tmp/run && npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null && npx playwright install --with-deps ${{ matrix.browser }} >/dev/null
+          (cd www && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 1
+          node shots.mjs ${{ matrix.browser }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.browser }}", path: /tmp/run/out }
+  collect:
+    needs: [shots]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: got }
+      - run: |
+          cd got && git init -q -b shots && git add -A && git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Screenshots" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots:check/site-shots
