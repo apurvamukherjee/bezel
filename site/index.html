@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>bezel: your trackpad has edges</title>
+<meta name="description" content="A free, open source Mac menu-bar app. Slide the edges of your trackpad for volume, brightness, keyboard light and tracks. Double-tap a corner for anything.">
+<meta name="theme-color" content="#dcdde1">
+<link rel="canonical" href="https://apurvamukherjee.github.io/bezel/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="bezel: your trackpad has edges">
+<meta property="og:description" content="Slide the edges of your Mac's trackpad for volume, brightness, keyboard light and tracks. Free and open source.">
+<meta property="og:url" content="https://apurvamukherjee.github.io/bezel/">
+<meta property="og:image" content="https://apurvamukherjee.github.io/bezel/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The word volume in huge black letters on orange, behind a laptop whose trackpad's right edge is lit">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="touch-icon.png">
+<link rel="preload" href="font/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="b" viewBox="0 0 40 46"><path d="M5 27V3.6M5 26a10.5 10.5 0 0 1 10.5-10.5h9A10.5 10.5 0 0 1 35 26v6a10.5 10.5 0 0 1-10.5 10.5h-9A10.5 10.5 0 0 1 5 32z" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9.5h3.5L12 5v14l-5.5-4.5H3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/><path d="M15 9a4.5 4.5 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="speaker-off" viewBox="0 0 24 24"><path d="M3 9.5h3.5L12 5v14l-5.5-4.5H3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/><path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="2.5" y="9.5" width="19" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 16h8M6.5 12.8h.01M10.2 12.8h.01M13.9 12.8h.01M17.5 12.8h.01M12 5.8V3.5M7 6.3 5.8 4.4M17 6.3l1.2-1.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="mic-off" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="cover-0" viewBox="0 0 100 100"><path fill="#ff5a1f" d="M0 0h50v100H0z"/><path fill="#ffe3c9" d="M50 0h50v100H50z"/><circle cx="50" cy="50" r="34" fill="#2b2527"/><g fill="none" stroke="#4a4143" stroke-width=".8"><circle cx="50" cy="50" r="29"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="19"/></g><circle cx="50" cy="50" r="13" fill="#ffe3c9"/><circle cx="50" cy="50" r="3.500" fill="#2b2527"/></symbol>
+  <symbol id="cover-1" viewBox="0 0 100 100"><path fill="#d6f5e3" d="M0 0h100v100H0z"/><path fill="rgb(4,60,45)" d="M9.0 92v-6.0h4.300v6.0z"/><path fill="rgb(5,68,51)" d="M14.2 92v-10.9h4.300v10.9z"/><path fill="rgb(7,76,56)" d="M19.4 92v-15.8h4.300v15.8z"/><path fill="rgb(8,84,62)" d="M24.6 92v-20.7h4.300v20.7z"/><path fill="rgb(9,92,67)" d="M29.8 92v-25.6h4.300v25.6z"/><path fill="rgb(10,100,73)" d="M35.0 92v-30.5h4.300v30.5z"/><path fill="rgb(12,108,79)" d="M40.2 92v-35.4h4.300v35.4z"/><path fill="rgb(13,116,84)" d="M45.4 92v-40.3h4.300v40.3z"/><path fill="rgb(14,124,90)" d="M50.6 92v-45.2h4.300v45.2z"/><path fill="rgb(16,132,95)" d="M55.8 92v-50.1h4.300v50.1z"/><path fill="rgb(17,140,101)" d="M61.0 92v-55.0h4.300v55.0z"/><path fill="rgb(18,148,107)" d="M66.2 92v-59.9h4.300v59.9z"/><path fill="rgb(20,156,112)" d="M71.4 92v-64.8h4.300v64.8z"/><path fill="rgb(21,164,118)" d="M76.6 92v-69.7h4.300v69.7z"/><path fill="rgb(22,172,123)" d="M81.8 92v-74.6h4.300v74.6z"/><path fill="rgb(24,180,129)" d="M87.0 92v-79.5h4.300v79.5z"/></symbol>
+  <symbol id="cover-2" viewBox="0 0 100 100"><path fill="#14206e" d="M0 0h100v100H0z"/><rect x="8" y="8" width="130" height="130" rx="34" fill="#2b47c9"/><rect x="21" y="21" width="130" height="130" rx="30" fill="#ffc21c"/><rect x="34" y="34" width="130" height="130" rx="26" fill="#14206e"/><rect x="47" y="47" width="130" height="130" rx="22" fill="#ff5a1f"/><rect x="60" y="60" width="130" height="130" rx="18" fill="#d6f5e3"/><rect x="73" y="73" width="130" height="130" rx="14" fill="#14206e"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="bezel, top of the page"><svg viewBox="0 0 40 46"><use href="#b"/></svg>bezel</a>
+  <nav aria-label="Page">
+    <a href="#gestures">gestures</a>
+    <a href="#corners">corners</a>
+    <a href="#install">install</a>
+    <a href="https://github.com/apurvamukherjee/bezel">github</a>
+  </nav>
+</header>
+
+<main>
+<section class="stage" id="top" data-scene="idle" style="--v:9;--b:12;--k:6">
+  <h1 class="sr">bezel: your trackpad has edges</h1>
+
+  <div class="floods" aria-hidden="true">
+    <div class="flood idle on"><div>
+      <p class="word headline">your trackpad<br>has edges.</p>
+    </div></div>
+    <div class="flood volume"><div>
+      <div class="art bars"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
+      <p class="word">volume.</p>
+    </div></div>
+    <div class="flood brightness"><div>
+      <div class="art rings"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
+      <p class="word">brightness.</p>
+      <div class="night"></div>
+    </div></div>
+    <div class="flood keys"><div>
+      <div class="art tiles"><i style="--x:0;--y:0"></i><i style="--x:1;--y:0"></i><i style="--x:2;--y:0"></i><i style="--x:3;--y:0"></i><i style="--x:4;--y:0"></i><i style="--x:5;--y:0"></i><i style="--x:6;--y:0"></i><i style="--x:7;--y:0"></i><i style="--x:8;--y:0"></i><i style="--x:9;--y:0"></i><i style="--x:10;--y:0"></i><i style="--x:11;--y:0"></i><i style="--x:12;--y:0"></i><i style="--x:13;--y:0"></i><i style="--x:14;--y:0"></i><i style="--x:15;--y:0"></i><i style="--x:16;--y:0"></i><i style="--x:-0.5;--y:1"></i><i style="--x:0.5;--y:1"></i><i style="--x:1.5;--y:1"></i><i style="--x:2.5;--y:1"></i><i style="--x:3.5;--y:1"></i><i style="--x:4.5;--y:1"></i><i style="--x:5.5;--y:1"></i><i style="--x:6.5;--y:1"></i><i style="--x:7.5;--y:1"></i><i style="--x:8.5;--y:1"></i><i style="--x:9.5;--y:1"></i><i style="--x:10.5;--y:1"></i><i style="--x:11.5;--y:1"></i><i style="--x:12.5;--y:1"></i><i style="--x:13.5;--y:1"></i><i style="--x:14.5;--y:1"></i><i style="--x:15.5;--y:1"></i><i style="--x:0;--y:2"></i><i style="--x:1;--y:2"></i><i style="--x:2;--y:2"></i><i style="--x:3;--y:2"></i><i style="--x:4;--y:2"></i><i style="--x:5;--y:2"></i><i style="--x:6;--y:2"></i><i style="--x:7;--y:2"></i><i style="--x:8;--y:2"></i><i style="--x:9;--y:2"></i><i style="--x:10;--y:2"></i><i style="--x:11;--y:2"></i><i style="--x:12;--y:2"></i><i style="--x:13;--y:2"></i><i style="--x:14;--y:2"></i><i style="--x:15;--y:2"></i><i style="--x:16;--y:2"></i><i style="--x:-0.5;--y:3"></i><i style="--x:0.5;--y:3"></i><i style="--x:1.5;--y:3"></i><i style="--x:2.5;--y:3"></i><i style="--x:3.5;--y:3"></i><i style="--x:4.5;--y:3"></i><i style="--x:5.5;--y:3"></i><i style="--x:6.5;--y:3"></i><i style="--x:7.5;--y:3"></i><i style="--x:8.5;--y:3"></i><i style="--x:9.5;--y:3"></i><i style="--x:10.5;--y:3"></i><i style="--x:11.5;--y:3"></i><i style="--x:12.5;--y:3"></i><i style="--x:13.5;--y:3"></i><i style="--x:14.5;--y:3"></i><i style="--x:15.5;--y:3"></i><i style="--x:0;--y:4"></i><i style="--x:1;--y:4"></i><i style="--x:2;--y:4"></i><i style="--x:3;--y:4"></i><i style="--x:4;--y:4"></i><i style="--x:5;--y:4"></i><i style="--x:6;--y:4"></i><i style="--x:7;--y:4"></i><i style="--x:8;--y:4"></i><i style="--x:9;--y:4"></i><i style="--x:10;--y:4"></i><i style="--x:11;--y:4"></i><i style="--x:12;--y:4"></i><i style="--x:13;--y:4"></i><i style="--x:14;--y:4"></i><i style="--x:15;--y:4"></i><i style="--x:16;--y:4"></i><i style="--x:-0.5;--y:5"></i><i style="--x:0.5;--y:5"></i><i style="--x:1.5;--y:5"></i><i style="--x:2.5;--y:5"></i><i style="--x:3.5;--y:5"></i><i style="--x:4.5;--y:5"></i><i style="--x:5.5;--y:5"></i><i style="--x:6.5;--y:5"></i><i style="--x:7.5;--y:5"></i><i style="--x:8.5;--y:5"></i><i style="--x:9.5;--y:5"></i><i style="--x:10.5;--y:5"></i><i style="--x:11.5;--y:5"></i><i style="--x:12.5;--y:5"></i><i style="--x:13.5;--y:5"></i><i style="--x:14.5;--y:5"></i><i style="--x:15.5;--y:5"></i><i style="--x:0;--y:6"></i><i style="--x:1;--y:6"></i><i style="--x:2;--y:6"></i><i style="--x:3;--y:6"></i><i style="--x:4;--y:6"></i><i style="--x:5;--y:6"></i><i style="--x:6;--y:6"></i><i style="--x:7;--y:6"></i><i style="--x:8;--y:6"></i><i style="--x:9;--y:6"></i><i style="--x:10;--y:6"></i><i style="--x:11;--y:6"></i><i style="--x:12;--y:6"></i><i style="--x:13;--y:6"></i><i style="--x:14;--y:6"></i><i style="--x:15;--y:6"></i><i style="--x:16;--y:6"></i></div>
+      <p class="word lit"><span class="w"><b style="--i:0">k</b><b style="--i:1">e</b><b style="--i:2">y</b><b style="--i:3">b</b><b style="--i:4">o</b><b style="--i:5">a</b><b style="--i:6">r</b><b style="--i:7">d</b></span> <br class="narrow"><span class="w"><b style="--i:8">l</b><b style="--i:9">i</b><b style="--i:10">g</b><b style="--i:11">h</b><b style="--i:12">t</b><b style="--i:13">.</b></span></p>
+    </div></div>
+    <div class="flood tracks"><div>
+      <div class="art sleeves">
+        <svg viewBox="0 0 100 100"><use href="#cover-0"/></svg>
+        <svg viewBox="0 0 100 100"><use href="#cover-1"/></svg>
+        <svg viewBox="0 0 100 100"><use href="#cover-2"/></svg>
+      </div>
+      <p class="word">next <br class="narrow">track.</p>
+      <p class="word back">last <br class="narrow">track.</p>
+    </div></div>
+    <div class="flood mission"><div>
+      <div class="art panes"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div>
+      <p class="word">mission <br class="narrow">control.</p>
+    </div></div>
+    <div class="flood mute"><div>
+      <div class="art bars"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
+      <p class="word">mute.</p>
+    </div></div>
+  </div>
+
+  <div class="laptop" aria-hidden="true">
+    <picture>
+      <source type="image/avif" srcset="img/laptop-900.avif 900w, img/laptop.avif 1720w" sizes="(min-width: 900px) 48vw, 80vw">
+      <img src="img/laptop.webp" width="1720" height="1600" alt="" fetchpriority="high">
+    </picture>
+    <i class="tint"></i>
+    <i class="glow"></i>
+    <picture>
+      <source type="image/avif" srcset="img/keylight.avif">
+      <img class="keylight" src="img/keylight.webp" width="1720" height="1600" alt="">
+    </picture>
+    <div class="space">
+      <div class="screen">
+        <div class="view desktop">
+          <div class="paper"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div>
+          <div class="windows">
+                <div class="win code"><header><i></i><i></i><i></i><span>StepMapper.swift</span></header><pre><s>public mutating func</s> steps(<s>for</s> travel: Double) -> Int {
+  <s>let</s> position = travel / stepTravel
+  <s>let</s> threshold = <u>0.5</u> + hysteresis / <u>2</u>
+  <s>let</s> before = index</pre></div>
+                <div class="win page"><header><i></i><i></i><i></i><span>bezel</span></header><svg viewBox="0 0 40 46"><use href="#b"/></svg><strong>bezel</strong><small>your trackpad has edges.</small></div>
+                <div class="win tune"><header><i></i><i></i><i></i><span>Music</span></header><svg viewBox="0 0 100 100"><use href="#cover-0"/></svg><strong>Right Edge</strong><small>bezel sessions</small></div>
+          </div>
+        </div>
+        <div class="view player">
+          <svg class="cover" viewBox="0 0 100 100"><use href="#cover-0"/></svg>
+          <strong>Right Edge</strong><small>bezel sessions</small>
+          <div class="spectrum"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i></div>
+          <div class="progress"><i></i></div>
+          <div class="transport"><svg viewBox="0 0 90 20"><path d="M12 4v12L2 10zM22 4v12l-10-6zM40 3h4v14h-4zM48 3h4v14h-4zM68 4v12l10-6zM78 4v12l10-6z" fill="currentColor"/></svg></div>
+        </div>
+        <div class="view photo">
+          <svg viewBox="0 0 756 491" preserveAspectRatio="none"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3b4a86"/><stop offset=".3" stop-color="#c97a72"/><stop offset=".55" stop-color="#ffc37a"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h756v491H0z"/><circle cx="498" cy="196" r="34" fill="#fff3d6"/>
+<path fill="#f0a05c" d="M0 491L0 250L27 248L54 243L81 242L108 242L135 238L162 235L189 236L216 240L243 241L270 235L297 229L324 227L351 225L378 221L405 218L432 223L459 232L486 237L513 238L540 239L567 242L594 242L621 239L648 236L675 240L702 245L729 247L756 244L756 491z"/>
+<path fill="#d97a4e" d="M0 491L0 266L27 263L54 257L81 252L108 256L135 267L162 274L189 274L216 272L243 275L270 278L297 275L324 274L351 280L378 291L405 296L432 294L459 290L486 288L513 283L540 271L567 261L594 260L621 266L648 268L675 266L702 266L729 270L756 269L756 491z"/>
+<path fill="#b45a50" d="M0 491L0 290L27 291L54 291L81 292L108 303L135 320L162 329L189 326L216 322L243 324L270 327L297 323L324 321L351 328L378 338L405 339L432 329L459 318L486 313L513 305L540 292L567 285L594 291L621 303L648 309L675 308L702 309L729 314L756 315L756 491z"/>
+<path fill="#84414f" d="M0 491L0 341L27 332L54 330L81 327L108 324L135 331L162 348L189 357L216 353L243 347L270 350L297 356L324 357L351 358L378 370L405 387L432 394L459 385L486 374L513 367L540 359L567 343L594 331L621 334L648 345L675 349L702 343L729 339L756 341L756 491z"/>
+<path fill="#542f47" d="M0 491L0 374L27 370L54 375L81 398L108 422L135 431L162 428L189 426L216 426L243 416L270 399L297 389L324 397L351 406L378 402L405 391L432 386L459 383L486 370L513 352L540 348L567 364L594 383L621 392L648 400L675 413L702 424L729 419L756 404L756 491z"/>
+<path fill="#2c1e33" d="M0 491L0 455L27 425L54 408L81 410L108 416L135 413L162 411L189 420L216 428L243 419L270 402L297 399L324 415L351 431L378 440L405 453L432 475L459 489L486 480L513 459L540 447L567 446L594 440L621 429L648 428L675 439L702 443L729 428L756 406L756 491z"/></svg>
+          <i class="dim"></i>
+        </div>
+        <div class="view writer"><p>Lights off.<br>Keep typing.<i></i></p></div>
+        <div class="menubar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><svg viewBox="0 0 40 46"><use href="#b"/></svg><time>9:41</time></div>
+        <i class="notch"></i>
+        <div class="hud"><svg viewBox="0 0 24 24"><use href="#speaker"/></svg><i></i></div>
+        <svg class="pointer" viewBox="0 0 16 22"><path d="M1 1v17l4.500-4 3 7 3-1.300-3-6.700H15z" fill="#111" stroke="#fff" stroke-width="1.400" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="deck"><i class="rail right"></i><i class="rail left"></i><i class="rail top"></i><i class="rail bottom"></i><i class="finger"></i></div>
+    </div>
+  </div>
+
+  <div class="control">
+    <div class="pad" id="pad" role="group" aria-label="A working drawing of the trackpad">
+            <div class="edge right" data-edge="right" role="slider" tabindex="0" aria-label="Right edge: volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="16" aria-valuenow="9"><i class="rail"></i></div>
+            <div class="edge left" data-edge="left" role="slider" tabindex="0" aria-label="Left edge: brightness" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="16" aria-valuenow="12"><i class="rail"></i></div>
+            <div class="edge top" data-edge="top" role="slider" tabindex="0" aria-label="Top edge: keyboard light" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="16" aria-valuenow="6"><i class="rail"></i></div>
+            <div class="edge bottom" data-edge="bottom" role="slider" tabindex="0" aria-label="Bottom edge: track" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Right Edge"><i class="rail"></i></div>
+            <button class="corner top-left" data-corner="top-left" aria-label="Double-tap the top left corner: Mission Control"></button>
+            <button class="corner top-right" data-corner="top-right" aria-label="Double-tap the top right corner: mute"></button>
+            <p class="caption" aria-live="off"><b>slide along an edge</b><span>or double-tap a top corner</span></p>
+            <i class="finger" aria-hidden="true"></i>
+    </div>
+    <div class="switches">
+      <button class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#speaker-off"/></svg><span>play it with sound</span></button>
+      <button class="hold" hidden>pause the demo</button>
+    </div>
+    <div class="pitch">
+      <p>bezel turns the edges of your Mac’s trackpad into controls. It lives in the menu bar, and it’s free and open source.</p>
+      <a class="get" data-download href="https://github.com/apurvamukherjee/bezel/releases/latest">Download for Mac</a>
+      <small><span data-release>Latest release on GitHub</span><br>macOS 14 or later, Apple silicon</small>
+    </div>
+  </div>
+</section>
+
+<section class="gestures" id="gestures">
+  <h2 class="big" style="--em:7.45;--em-narrow:4.4">every <br class="narrow">gesture.</h2>
+  <ul>
+        <li class="row volume from-right">
+          <svg class="padicon to-right" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><path d="M70 34V14"/><circle cx="70" cy="14" r="4.6"/></svg>
+          <h3>volume.</h3>
+          <p><b>Slide the right edge.</b> Up is louder, down is quieter, in the same 16 steps as the keys.</p>
+        </li>
+        <li class="row brightness from-left">
+          <svg class="padicon to-left" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><path d="M8 34V14"/><circle cx="8" cy="14" r="4.6"/></svg>
+          <h3>brightness.</h3>
+          <p><b>Slide the left edge.</b> The screen under the pointer, external monitors included.</p>
+        </li>
+        <li class="row keys from-top">
+          <svg class="padicon to-top" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><path d="M20 8H58"/><circle cx="58" cy="8" r="4.6"/></svg>
+          <h3>keyboard light.</h3>
+          <p><b>Slide the top edge.</b> In some apps this edge does the app’s own job instead. More on that below.</p>
+        </li>
+        <li class="row tracks from-bottom">
+          <svg class="padicon to-bottom" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><path d="M20 40H58"/><circle cx="58" cy="40" r="4.6"/></svg>
+          <h3>next track.</h3>
+          <p><b>Swipe the bottom edge.</b> Swipe the other way for the previous one.</p>
+        </li>
+        <li class="row ink">
+          <svg class="padicon to-corner" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><circle class="ring" cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="4.6"/></svg>
+          <h3>anything.</h3>
+          <p><b>Double-tap a corner.</b> Mission Control and mute to start with. Every corner can have its own action.</p>
+        </li>
+        <li class="row tracks from-bottom">
+          <svg class="padicon to-bottom" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><path d="M20 40H58"/><circle cx="58" cy="40" r="4.6"/></svg>
+          <h3>switch apps.</h3>
+          <p><b>Slide the bottom edge.</b> Step through the app switcher and lift to switch. Slide back to where you started to stay put. <em>Optional.</em></p>
+        </li>
+        <li class="row tracks">
+          <svg class="padicon to-tap" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><circle cx="18" cy="39" r="4.6"/><circle cx="39" cy="39" r="4.6"/><circle cx="60" cy="39" r="4.6"/></svg>
+          <h3>play, pause.</h3>
+          <p><b>Tap the bottom edge.</b> Left third: previous. Middle: play or pause. Right third: next. <em>Optional.</em></p>
+        </li>
+        <li class="row ink">
+          <svg class="padicon to-window" viewBox="0 0 78 48" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="45" rx="7"/><path d="M2 14H76" class="thin"/><circle cx="34" cy="8" r="3.4"/><circle cx="44" cy="8" r="3.4"/></svg>
+          <h3>snap windows.</h3>
+          <p><b>Swipe two fingers on a title bar.</b> Up fills the screen, sideways takes a half, diagonally a quarter, down puts it back. <em>Optional.</em></p>
+        </li>
+        <li class="row volume">
+          <svg class="padicon to-mouse" viewBox="0 0 78 48" aria-hidden="true"><rect x="25" y="1.5" width="28" height="45" rx="14"/><path d="M48 32V16"/><circle cx="48" cy="16" r="4.6"/></svg>
+          <h3>magic mouse.</h3>
+          <p><b>Slide its left or right side.</b> Volume on the right, brightness on the left. <em>Optional.</em></p>
+        </li>
+  </ul>
+</section>
+
+<section class="follow" id="apps">
+  <div class="inner">
+    <h2 class="big" style="--em:9.5;--em-narrow:4.9">it follows <br class="narrow">your app.</h2>
+    <p class="lead">The top edge looks at the app in front. In most it’s the keyboard light. In a few it does that app’s own job.</p>
+    <fieldset class="fronts">
+      <legend class="sr">App in front</legend>
+      <label><input type="radio" name="front" value="tabs" checked><span>a browser</span></label>
+      <label><input type="radio" name="front" value="zoom"><span>Figma, Preview, Sketch</span></label>
+      <label><input type="radio" name="front" value="seek"><span>IINA</span></label>
+      <label><input type="radio" name="front" value="backlight"><span>anything else</span></label>
+    </fieldset>
+    <div class="front" data-front="tabs" aria-hidden="true">
+      <header><i></i><i></i><i></i><span class="title"></span></header>
+      <div class="job tabs"><ol><li>bezel</li><li>Releases</li><li>Recipes</li><li>Trains</li><li>Mail</li><li>Maps</li><li>Notes</li><li>Weather</li></ol><div class="sheet"><b></b><i></i><i></i><i></i></div></div>
+      <div class="job zoom"><div class="artboard"><svg viewBox="0 0 40 46"><use href="#b"/></svg></div><output>100%</output></div>
+      <div class="job seek"><img src="img/still-volume-800.webp" alt="" loading="lazy" width="800" height="450"><img src="img/still-keys-800.webp" alt="" loading="lazy" width="800" height="450"><img src="img/still-closeup-800.webp" alt="" loading="lazy" width="800" height="450"><img src="img/still-tracks-800.webp" alt="" loading="lazy" width="800" height="450"><div class="scrub"><i></i></div></div>
+      <div class="job backlight"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </div>
+  </div>
+  <div class="longpad" id="longpad">
+    <div class="edge top" data-edge="top" role="slider" tabindex="0" aria-label="Top edge" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"><i class="rail"></i></div>
+    <p><b>slide here</b><span data-says>previous and next tab</span></p>
+    <i class="finger" aria-hidden="true"></i>
+  </div>
+</section>
+
+<section class="corners" id="corners">
+  <div class="copy">
+    <h2 class="big" style="--em:5.9;--em-narrow:5.9">double-tap <br>a corner.</h2>
+    <p class="lead">Pick a corner, pick what it does, then double-tap it. A tap that lands on a corner never clicks what’s under the pointer.</p>
+    <fieldset class="actions">
+      <legend class="sr">What the chosen corner does</legend>
+            <label><input type="radio" name="action" value="missionControl" checked><span>Mission Control</span></label>
+            <label><input type="radio" name="action" value="mute"><span>Mute</span></label>
+            <label><input type="radio" name="action" value="muteMic"><span>Mute microphone</span></label>
+            <label><input type="radio" name="action" value="switchOutput"><span>Switch sound output</span></label>
+            <label><input type="radio" name="action" value="playPause"><span>Play or pause</span></label>
+            <label><input type="radio" name="action" value="nextTrack"><span>Next track</span></label>
+            <label><input type="radio" name="action" value="appWindows"><span>App windows</span></label>
+            <label><input type="radio" name="action" value="showDesktop"><span>Show desktop</span></label>
+            <label><input type="radio" name="action" value="spotlight"><span>Spotlight</span></label>
+            <label><input type="radio" name="action" value="screenshot"><span>Screenshot</span></label>
+            <label><input type="radio" name="action" value="lockScreen"><span>Lock screen</span></label>
+            <label><input type="radio" name="action" value="sleepDisplay"><span>Sleep display</span></label>
+            <label><input type="radio" name="action" value="shortcut"><span>Run a shortcut</span></label>
+            <label><input type="radio" name="action" value="openApp"><span>Open an app</span></label>
+            <label><input type="radio" name="action" value="openLink"><span>Open a link</span></label>
+    </fieldset>
+  </div>
+  <div class="rig">
+    <div class="mini" aria-hidden="true">
+      <div class="paper"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div>
+      <div class="windows">
+                <div class="win code"><header><i></i><i></i><i></i><span>StepMapper.swift</span></header><pre><s>public mutating func</s> steps(<s>for</s> travel: Double) -> Int {
+  <s>let</s> position = travel / stepTravel
+  <s>let</s> threshold = <u>0.5</u> + hysteresis / <u>2</u>
+  <s>let</s> before = index</pre></div>
+                <div class="win page"><header><i></i><i></i><i></i><span>bezel</span></header><svg viewBox="0 0 40 46"><use href="#b"/></svg><strong>bezel</strong><small>your trackpad has edges.</small></div>
+                <div class="win tune"><header><i></i><i></i><i></i><span>Music</span></header><svg viewBox="0 0 100 100"><use href="#cover-0"/></svg><strong>Right Edge</strong><small>bezel sessions</small></div>
+      </div>
+      <div class="menubar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><svg viewBox="0 0 40 46"><use href="#b"/></svg><time>9:41</time></div>
+      <div class="dock"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div>
+      <div class="hud"><svg viewBox="0 0 24 24"><use href="#speaker"/></svg><i></i><span></span></div>
+      <div class="spot">Spotlight<i></i></div>
+      <div class="shot"></div>
+      <div class="lock"><b>9:41</b><span>Locked</span></div>
+      <div class="asleep"></div>
+    </div>
+    <div class="pad small" id="cornerpad" role="group" aria-label="Corners">
+      <button class="corner top-left" data-corner="top-left" aria-pressed="true"><span>Mission Control</span></button>
+      <button class="corner top-right" data-corner="top-right" aria-pressed="false"><span>Mute</span></button>
+      <button class="corner bottom-left" data-corner="bottom-left" aria-pressed="false"><span>Nothing</span></button>
+      <button class="corner bottom-right" data-corner="bottom-right" aria-pressed="false"><span>Nothing</span></button>
+      <p class="caption"><b>double-tap</b></p>
+      <i class="finger" aria-hidden="true"></i>
+    </div>
+  </div>
+</section>
+
+<section class="snap" id="windows">
+  <div class="copy">
+    <h2 class="big" style="--em:7.75;--em-narrow:4.9">snap <br class="narrow">windows.</h2>
+    <p class="lead">Swipe two fingers on any title bar. The same swipe again steps from a half to two thirds to one third, and a long sideways swipe throws the window to the next display. It’s off until you turn it on.</p>
+    <div class="compass" role="group" aria-label="Swipe directions">
+      <button data-snap="topLeft" aria-label="Top left quarter"><svg viewBox="0 0 24 24" style="rotate:-45deg" aria-hidden="true"><use href="#arrow"/></svg></button><button data-snap="fill" aria-label="Fill the screen"><svg viewBox="0 0 24 24" style="rotate:0deg" aria-hidden="true"><use href="#arrow"/></svg></button><button data-snap="topRight" aria-label="Top right quarter"><svg viewBox="0 0 24 24" style="rotate:45deg" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button data-snap="left" aria-label="Left half"><svg viewBox="0 0 24 24" style="rotate:-90deg" aria-hidden="true"><use href="#arrow"/></svg></button><span></span><button data-snap="right" aria-label="Right half"><svg viewBox="0 0 24 24" style="rotate:90deg" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button data-snap="bottomLeft" aria-label="Bottom left quarter"><svg viewBox="0 0 24 24" style="rotate:-135deg" aria-hidden="true"><use href="#arrow"/></svg></button><button data-snap="restore" aria-label="Put it back"><svg viewBox="0 0 24 24" style="rotate:180deg" aria-hidden="true"><use href="#arrow"/></svg></button><button data-snap="bottomRight" aria-label="Bottom right quarter"><svg viewBox="0 0 24 24" style="rotate:135deg" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+  <div class="displays">
+    <div class="display one"></div>
+    <div class="display two"></div>
+    <div class="ghost"></div>
+    <div class="snapwin"><header><i></i><i></i><i></i><span>drag this title bar</span></header><svg viewBox="0 0 40 46" aria-hidden="true"><use href="#b"/></svg></div>
+    <p class="where" role="status">Drag the title bar in any direction.</p>
+  </div>
+</section>
+
+<section class="nothing" id="cost">
+  <h2 class="big" style="--em:8.2;--em-narrow:4.6">it costs <br class="narrow">nothing.</h2>
+  <p class="lead">A trackpad only sends frames while a finger is on it. No finger, no frames, so bezel has nothing to do. No timers, no polling. Draw along the line, then stop.</p>
+  <div class="scope"><canvas aria-hidden="true"></canvas><p><b data-frames>0</b> frames, <span data-quiet>and it’s quiet</span></p></div>
+  <dl>
+    <div><dt>0.0 %</dt><dd>CPU while idle</dd></div>
+    <div><dt>11 MB</dt><dd>of memory</dd></div>
+    <div><dt>about 5 ns</dt><dd>per touch frame away from the edges</dd></div>
+    <div><dt>about 30 ns</dt><dd>per touch frame while sliding</dd></div>
+  </dl>
+  <p class="fine">Idle CPU and memory were measured over 60 seconds on an Apple silicon MacBook running macOS 26.7, with about one wake-up every five seconds. The frame times come from the <a href="https://github.com/apurvamukherjee/bezel/blob/main/Tests/BezelCoreTests/BudgetTests.swift">benchmark</a> that runs on every push.</p>
+</section>
+
+<section class="film" id="film">
+  <header><h2 class="big" style="--em:7;--em-narrow:4.5">from <br class="narrow">the film.</h2>
+  <div class="reel-nav"><button data-reel="-1" aria-label="Previous still"><svg viewBox="0 0 24 24" style="rotate:-90deg" aria-hidden="true"><use href="#arrow"/></svg></button><button data-reel="1" aria-label="Next still"><svg viewBox="0 0 24 24" style="rotate:90deg" aria-hidden="true"><use href="#arrow"/></svg></button></div></header>
+  <div class="reel" tabindex="0" role="group" aria-label="Stills from the 3D film">
+    <picture><source type="image/avif" srcset="img/still-volume-960.avif 960w, img/still-volume.avif 1920w" sizes="(min-width: 900px) 70vw, 88vw"><img src="img/still-volume.webp" width="1920" height="1080" loading="lazy" alt="volume. Slide the right edge. A laptop plays music as its volume bar fills."></picture>
+    <picture><source type="image/avif" srcset="img/still-keys-960.avif 960w, img/still-keys.avif 1920w" sizes="(min-width: 900px) 70vw, 88vw"><img src="img/still-keys.webp" width="1920" height="1080" loading="lazy" alt="keyboard light. Slide the top edge. The laptop’s keys light up in a dark room."></picture>
+    <picture><source type="image/avif" srcset="img/still-closeup-960.avif 960w, img/still-closeup.avif 1920w" sizes="(min-width: 900px) 70vw, 88vw"><img src="img/still-closeup.webp" width="1920" height="1080" loading="lazy" alt="Close up: the key backlight follows a finger along the trackpad’s top edge."></picture>
+    <picture><source type="image/avif" srcset="img/still-tracks-960.avif 960w, img/still-tracks.avif 1920w" sizes="(min-width: 900px) 70vw, 88vw"><img src="img/still-tracks.webp" width="1920" height="1080" loading="lazy" alt="next track. Swipe the bottom edge. A new record slides onto the screen."></picture>
+  </div>
+</section>
+
+<section class="feel" id="feel">
+  <div class="copy">
+    <h2>It only answers when you mean it.</h2>
+    <dl>
+      <dt>Deliberate slides only</dt><dd>A slide has to start in the edge band and run along it. Fingers dragged onto the edge, inward swipes, two-finger gestures and touches right after typing are left alone.</dd>
+      <dt>The pointer stays put</dt><dd>It waits where you left it while you slide.</dd>
+      <dt>A tick on every step</dt><dd>From the trackpad’s own haptic engine, light, medium, strong or off, with a firmer bump at 0 and 100 %.</dd>
+      <dt>Quarter steps</dt><dd>Hold <kbd>⇧</kbd> <kbd>⌥</kbd> while you slide. It works on the trackpad at the top of this page too.</dd>
+      <dt>It rests in games</dt><dd>And in any app you add to the list.</dd>
+      <dt>Yours to set</dt><dd>Edge width from 3 to 12 mm, sensitivity, which edges work, swapped sides, a key to hold.</dd>
+    </dl>
+  </div>
+  <img src="img/settings.webp" width="1560" height="1280" loading="lazy" alt="bezel’s settings: a live drawing of the trackpad with its four edges and four corners lit, labelled Keyboard light, Brightness, Volume and Tracks">
+</section>
+
+<section class="install" id="install">
+  <h2 class="big" style="--em:3.5;--em-narrow:3.5">install.</h2>
+  <ol>
+    <li><b>Drag it in.</b> Download the DMG, open it and drag bezel to Applications.</li>
+    <li><b>Let it open.</b> This early build isn’t notarized yet, so macOS blocks it the first time. Open it, then go to System Settings, Privacy &amp; Security, and click Open Anyway.</li>
+    <li><b>Allow Accessibility.</b> macOS needs it before an app can press the volume and brightness keys or hold the pointer still. From macOS 27.3 it’s under Privacy &amp; Security, System &amp; App Protection Override.</li>
+  </ol>
+  <div class="grab">
+    <a class="get" data-download href="https://github.com/apurvamukherjee/bezel/releases/latest">Download for Mac</a>
+    <p><span data-release>Latest release on GitHub</span><br>macOS 14 or later, Apple silicon</p>
+  </div>
+  <p class="fine">bezel has no network code, no analytics and no account. This page asks GitHub for the latest version number and nothing else.</p>
+</section>
+</main>
+
+<footer>
+  <svg class="mark" viewBox="0 0 400 240" aria-hidden="true"><g><path class="e r" d="M388 206V34"/><path class="e l" d="M12 206V34"/><path class="e t" d="M34 12H366"/><path class="e b" d="M34 228H366"/></g><use class="full" href="#b" x="120" y="22" width="160" height="196"/></svg>
+  <p class="name">bezel</p>
+  <p class="by">by Apurva</p>
+  <nav aria-label="Links">
+    <a href="https://github.com/apurvamukherjee/bezel">Source</a>
+    <a href="https://github.com/apurvamukherjee/bezel/releases">Releases</a>
+    <a href="https://github.com/apurvamukherjee/bezel/issues">Report a problem</a>
+    <a href="https://github.com/apurvamukherjee/bezel/blob/main/LICENSE">MIT license</a>
+  </nav>
+</footer>
+</body>
+</html>
