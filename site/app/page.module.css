@@ -1,0 +1,47 @@
+.hero { background: var(--orange); color: var(--ink); min-height: 100svh; padding: clamp(1.25rem, 3vw, 2.5rem); display: grid; grid-template-rows: auto 1fr; gap: 2rem; }
+.nav { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.mark { display: flex; align-items: center; gap: 0.6rem; font-size: 1.5rem; font-weight: 900; letter-spacing: -0.04em; }
+.stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+
+.title, .heading { font-weight: 900; font-stretch: expanded; letter-spacing: -0.045em; line-height: 0.95; }
+.title { font-size: clamp(3rem, 6.2vw, 6.5rem); }
+.title span { display: block; white-space: nowrap; animation: heavier 0.9s var(--snap) both; }
+.title span:nth-child(2) { animation-delay: 0.12s; }
+.title span:nth-child(3) { animation-delay: 0.24s; }
+.lede { max-width: 32ch; margin: 1.5rem 0 2rem; font-size: 1.25rem; line-height: 1.4; }
+.needs { display: block; margin-top: 1rem; font-size: 0.9375rem; }
+.get { display: inline-block; padding: 0.9rem 1.5rem; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; transition: scale 0.25s var(--snap); }
+.get:hover { scale: 1.05; }
+.get:active { scale: 0.97; }
+
+.wall { display: grid; grid-template-columns: repeat(6, 1fr); }
+.stack { grid-column: 1 / -1; }
+
+.install { padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 6vw, 6rem); display: grid; grid-template-columns: 5fr 7fr; gap: 3rem clamp(2rem, 5vw, 5rem); }
+.install .get { background: var(--orange); color: var(--ink); }
+.install li { max-width: 60ch; margin-bottom: 1.25rem; padding-left: 0.5rem; }
+.install strong { color: #fff; }
+.heading { margin-bottom: 2rem; color: #fff; font-size: clamp(2.5rem, 5vw, 5rem); }
+.footer { padding: 2rem clamp(1.25rem, 6vw, 6rem); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+
+.progress { display: none; }
+
+@keyframes heavier { from { font-weight: 100; opacity: 0; } 20% { opacity: 1; } }
+@keyframes fill { from { background-size: 100% 0; } to { background-size: 100% 100%; } }
+
+/* Each window size slides over the last. A tile taller than the screen pins by its bottom edge. */
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .stack > * { position: sticky; top: min(0px, 100svh - 56.25vw); }
+}
+
+/* The page has a right edge too: it fills as you scroll. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+    .progress { display: block; position: fixed; z-index: 1; right: 6px; top: 25svh; height: 50svh; width: 6px; pointer-events: none; mix-blend-mode: difference; background: linear-gradient(#fff, #fff) no-repeat, #ffffff40; mask: radial-gradient(closest-side, #000 90%, #0000) 0 0 / 100% 6.25%; animation: fill linear both; animation-timeline: scroll(root); }
+    .heading { animation: heavier linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+  }
+}
+
+@media (max-width: 860px) {
+  .stage, .install { grid-template-columns: minmax(0, 1fr); }
+}
