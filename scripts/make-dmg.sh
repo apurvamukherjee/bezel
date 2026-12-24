@@ -42,6 +42,8 @@ trap 'hdiutil detach "$DEV" -force >/dev/null 2>&1 || true' EXIT
 # Bounds are {left, top, right, bottom} and include the 28 pt title bar, so the
 # content is 600 x 400, the size of the art.
 # Icon positions are centres, and must match the slots in dmg-background.swift.
+# Some versions of Finder settle an icon 35 pt below the position they're given
+# and others exactly on it, so this asks, looks where it landed, and asks again.
 osascript >/dev/null <<APPLESCRIPT
 tell application "Finder"
     set vol to disk "$STAGEVOL"
@@ -59,21 +61,29 @@ tell application "Finder"
     set text size of opts to 13
     set label position of opts to bottom
     set background picture of opts to bg
-    set position of item "Bezel.app" of vol to {150, 205}
-    set position of item "Applications" of vol to {450, 205}
-    close win
-    -- Reopening resets the chrome; Finder records the window it last closed.
-    open vol
-    set win to container window of vol
-    set toolbar visible of win to false
-    set statusbar visible of win to false
-    set the bounds of win to {200, 140, 800, 568}
-    update vol without registering applications
-    delay 2
-    set toolbar visible of win to false
-    set statusbar visible of win to false
-    set the bounds of win to {200, 140, 800, 568}
-    delay 1
+    set wanted to 240
+    set asked to wanted
+    repeat with attempt from 1 to 5
+        set position of item "Bezel.app" of vol to {150, asked}
+        set position of item "Applications" of vol to {450, asked}
+        close win
+        -- Reopening resets the chrome; Finder records the window it last closed.
+        open vol
+        set win to container window of vol
+        set toolbar visible of win to false
+        set statusbar visible of win to false
+        set the bounds of win to {200, 140, 800, 568}
+        update vol without registering applications
+        delay 2
+        set toolbar visible of win to false
+        set statusbar visible of win to false
+        set the bounds of win to {200, 140, 800, 568}
+        delay 1
+        set landed to item 2 of (get position of item "Bezel.app" of vol)
+        if landed > wanted - 2 and landed < wanted + 2 then exit repeat
+        if attempt is 5 then error "Finder put the icons at " & landed & ", not " & wanted
+        set asked to asked + wanted - landed
+    end repeat
     close win
 end tell
 APPLESCRIPT

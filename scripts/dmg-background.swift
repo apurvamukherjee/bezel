@@ -7,8 +7,8 @@ import AppKit
 import CoreText
 
 let size = CGSize(width: 600, height: 400)
-/// Where the icons' centres land, in points from the content's top left: measured
-/// from a built image, since Finder settles them 35 pt below the position it is given.
+/// Where the icons' centres are, in points from the content's top left. make-dmg.sh
+/// moves them until Finder has them here.
 let appSlot = CGPoint(x: 150, y: 240), applicationsSlot = CGPoint(x: 450, y: 240)
 /// The ink everything is drawn in.
 let ink: CGFloat = 0.07
