@@ -1,0 +1,120 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Xcode 16.4
+Build version 16F6
+swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+Target: x86_64-apple-macosx15.0
+Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+Macmini6,2
+4
+System Integrity Protection status: disabled.
+uid=501(runner) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),264(_webdeveloper),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+["M", "u", "l", "t", "i", "t", "o", "u", "c", "h", "S", "u", "p", "p", "o", "r", "t"] loaded MTDeviceCreateList=true MTActuatorActuate=true
+["D", "i", "s", "p", "l", "a", "y", "S", "e", "r", "v", "i", "c", "e", "s"] loaded DisplayServicesSetBrightness=true DisplayServicesGetBrightness=true DisplayServicesCanChangeBrightness=true
+["S", "k", "y", "L", "i", "g", "h", "t"] loaded SLSSetAppearanceThemeLegacy=true SLSGetAppearanceThemeLegacy=true
+["C", "o", "r", "e", "B", "r", "i", "g", "h", "t", "n", "e", "s", "s"] loaded 
+  KBC dealloc v16@0:8
+  KBC init @16@0:8
+  KBC isBacklightSaturatedOnKeyboard: c24@0:8Q16
+  KBC suspendIdleDimming:forKeyboard: c28@0:8c16Q20
+  KBC backlightLevelForKeyboard: f24@0:8Q16
+  KBC brightnessForKeyboard: f24@0:8Q16
+  KBC copyKeyboardBacklightIDs @16@0:8
+  KBC enableAutoBrightness:forKeyboard: c28@0:8c16Q20
+  KBC idleDimTimeForKeyboard: d24@0:8Q16
+  KBC isAmbientFeatureAvailableOnKeyboard: c24@0:8Q16
+  KBC isAutoBrightnessEnabledForKeyboard: c24@0:8Q16
+  KBC isBacklightDimmedOnKeyboard: c24@0:8Q16
+  KBC isBacklightSuppressedOnKeyboard: c24@0:8Q16
+  KBC isIdleDimmingSuspendedOnKeyboard: c24@0:8Q16
+  KBC isKeyboardBuiltIn: c24@0:8Q16
+  KBC registerNotificationForKeys:keyboardID:block: v40@0:8@16Q24@?32
+  KBC setBrightness:fadeSpeed:commit:forKeyboard: c36@0:8f16i20B24Q28
+  KBC setBrightness:forKeyboard: c28@0:8f16Q20
+  KBC setIdleDimTime:forKeyboard: c32@0:8d16Q24
+  KBC unregisterKeyboardNotificationBlock v16@0:8
+  ids (
+)
+screen (0.0, 0.0, 1920.0, 1080.0) (0.0, 85.0, 1920.0, 970.0) 1.0 0.0 Built-in Display
+audio devices 1
+trusted true screen true
+2026-12-24 10:05:29.890 system_profiler[1475:7858] Device PreExisted [00000001000002ea] Apple Paravirtual device
+Graphics/Displays:
+
+    Apple Paravirtualized Graphics Device:
+
+      Chipset Model: Apple Paravirtualized Graphics Device
+      Type: GPU
+      VRAM (Total): 64 MB
+      Vendor: Apple (0x106b)
+      Device ID: 0xeeee
+      Revision ID: 0x0000
+      Metal Support: Metal 2
+      Displays:
+        Display:
+          Resolution: 1920 x 1080 (1080p FHD - Full High Definition)
+          UI Looks like: 1920 x 1080 @ 30.00Hz
+          Framebuffer Depth: 24-Bit Color (ARGB8888)
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Connection Type: Internal
+
+Audio:
+
+    Devices:
+
+        Null Audio Device:
+
+          Default Input Device: Yes
+          Default Output Device: Yes
+          Default System Output Device: Yes
+          Input Channels: 2
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 44100
+          Transport: Virtual
+          Input Source: Data Source Item 0
+          Output Source: Data Source Item 0
+
+CREATE TABLE access (    service        TEXT        NOT NULL,     client         TEXT        NOT NULL,     client_type    INTEGER     NOT NULL,     auth_value     INTEGER     NOT NULL,     auth_reason    INTEGER     NOT NULL,     auth_version   INTEGER     NOT NULL,     csreq          BLOB,     policy_id      INTEGER,     indirect_object_identifier_type    INTEGER,     indirect_object_identifier         TEXT NOT NULL DEFAULT 'UNUSED',     indirect_object_code_identity      BLOB,     flags          INTEGER,     last_modified  INTEGER     NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)),     pid            INTEGER,     pid_version    INTEGER,     boot_uuid      TEXT NOT NULL DEFAULT 'UNUSED',     last_reminded  INTEGER     NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)),     PRIMARY KEY (service, client, client_type, indirect_object_identifier),    FOREIGN KEY (policy_id) REFERENCES policies(id) ON DELETE CASCADE ON UPDATE CASCADE);
+kTCCServiceDeveloperTool|com.apple.Terminal|0|0
+kTCCServiceAccessibility|/bin/bash|1|2
+kTCCServiceAccessibility|/opt/hca/hosted-compute-agent|1|2
+kTCCServiceAccessibility|/opt/hca/start_hca.sh|1|2
+kTCCServiceAccessibility|/usr/bin/osascript|1|2
+kTCCServiceAccessibility|/usr/libexec/sshd-keygen-wrapper|1|2
+kTCCServiceAccessibility|/usr/local/opt/runner/provisioner/provisioner|1|2
+kTCCServiceAccessibility|/usr/local/opt/runner/runprovisioner.sh|1|2
+kTCCServiceAccessibility|com.apple.Terminal|0|2
+kTCCServiceAccessibility|com.apple.dt.Xcode-Helper|0|2
+kTCCServiceAppleEvents|/bin/bash|1|2
+kTCCServiceAppleEvents|/opt/hca/hosted-compute-agent|1|2
+kTCCServiceAppleEvents|/usr/local/opt/runner/provisioner/provisioner|1|2
+kTCCServiceAppleEvents|com.apple.Terminal|0|2
+kTCCServiceAppleEvents|/usr/bin/osascript|1|2
+kTCCServiceAppleEvents|/usr/bin/osascript|1|2
+kTCCServiceAppleEvents|/bin/bash|1|2
+kTCCServiceAppleEvents|/opt/hca/hosted-compute-agent|1|2
+kTCCServiceBluetoothAlways|/opt/hca/hosted-compute-agent|1|2
+kTCCServiceBluetoothAlways|/usr/local/opt/runner/provisioner/provisioner|1|2
+kTCCServiceMicrophone|/opt/hca/hosted-compute-agent|1|2
+kTCCServiceMicrophone|/opt/hca/start_hca.sh|1|2
+kTCCServiceMicrophone|/usr/local/opt/runner/provisioner/provisioner|1|2
+kTCCServiceMicrophone|/usr/local/opt/runner/runprovisioner.sh|1|2
+kTCCServicePostEvent|/Library/Application Support/Veertu/Anka/addons/ankarund|1|2
+kTCCServicePostEvent|/opt/hca/start_hca.sh|1|2
+kTCCServicePostEvent|/usr/local/opt/runner/runprovisioner.sh|1|2
+kTCCServiceScreenCapture|/bin/bash|1|2
+kTCCServiceScreenCapture|/opt/hca/hosted-compute-agent|1|2
+kTCCServiceScreenCapture|/usr/local/opt/runner/provisioner/provisioner|1|2
+kTCCServiceSystemPolicyAllFiles|/bin/bash|1|2
+kTCCServiceSystemPolicyAllFiles|/opt/hca/start_hca.sh|1|2
+kTCCServiceSystemPolicyAllFiles|/usr/libexec/sshd-keygen-wrapper|1|0
+kTCCServiceSystemPolicyAllFiles|/usr/local/opt/runner/runprovisioner.sh|1|2
+kTCCServiceSystemPolicyAllFiles|com.apple.Terminal|0|2
+kTCCServiceSystemPolicyAllFiles|com.microsoft.wdav|0|2
+kTCCServiceSystemPolicyAllFiles|com.microsoft.wdav.epsext|0|2
+kTCCServiceSystemPolicyNetworkVolumes|/bin/bash|1|2
+kTCCServiceSystemPolicyNetworkVolumes|com.apple.Terminal|0|2

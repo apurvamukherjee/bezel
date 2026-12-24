@@ -1,0 +1,62 @@
+
+=== build (0 s)
+    |                                                                                                     `- warning: forming 'UnsafeRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+    |                                                                        `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+/Users/runner/work/bezel/bezel/Sources/Bezel/Outputs/AudioDevice.swift:123:72: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+/Users/runner/work/bezel/bezel/Sources/Bezel/Outputs/AudioDevice.swift:153:101: warning: forming 'UnsafeRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+built build/Bezel-replay.app (1.8M)
+
+=== lint and tests (68 s)
+tests exit 1
+154 |         if status != noErr { Log.actions.error("sound device refused a change: \(status)") }
+◇ Test run started.
+✘ Test aWanderingFingerIsNotAHold() recorded an issue at EdgeRecognizerTests.swift:217:5: Expectation failed: !((trace.kinds → ["armed", "held bottomLeft"]).contains("held bottomLeft") → true)
+✘ Test aWanderingFingerIsNotAHold() failed after 0.012 seconds with 1 issue.
+✘ Test run with 72 tests failed after 0.101 seconds with 1 issue.
+Sources/Bezel/Touch/DeviceSession.swift:95:13: error: Cyclomatic Complexity Violation: Function should have complexity 15 or less; currently complexity is 18 (cyclomatic_complexity)
+Sources/Bezel/Outputs/CornerActions.swift:6:16: error: Cyclomatic Complexity Violation: Function should have complexity 15 or less; currently complexity is 29 (cyclomatic_complexity)
+Sources/Bezel/Feedback/EdgeHUD.swift:271:19: error: Identifier Name Violation: Variable name 'u' should be between 3 and 40 characters long (identifier_name)
+Sources/Bezel/Feedback/EdgeHUD.swift:271:33: error: Identifier Name Violation: Variable name 'v' should be between 3 and 40 characters long (identifier_name)
+Sources/Bezel/Debug/Replay.swift:51:9: error: Cyclomatic Complexity Violation: Function should have complexity 15 or less; currently complexity is 18 (cyclomatic_complexity)
+granted
+
+=== settings window (1 s)
+false
+timed out: settings trackpad
+no window for dark-trackpad
+timed out: press right 20 52 0.4
+no window for dark-trackpad-live
+timed out: lift
+timed out: settings apps
+no window for dark-apps
+timed out: settings windows
+no window for dark-windows
+timed out: settings feel
+no window for dark-feel
+timed out: settings general
+no window for dark-general
+timed out: settings about
+no window for dark-about
+timed out: settings trackpad
+no window for light-trackpad
+timed out: settings apps
+no window for light-apps
+timed out: settings windows
+no window for light-windows
+timed out: settings feel
+no window for light-feel
+timed out: settings general
+no window for light-general
+timed out: settings about
+no window for light-about
+lab/lib.sh: line 11: /Users/runner/work/bezel/bezel/build/Bezel-replay.app/Contents/MacOS/Bezel: Bad CPU type in executable
+
+=== on screen (322 s)
+desktop 0,0,1920,1080
+0
+timed out: press right 20 50 0.5
+timed out: lift
+0
+timed out: press left 60 40 0.4
+lab/run.sh: line 30:  5264 Killed: 9               bash lab/after.sh $OUT
+exit 137 after 565 s
