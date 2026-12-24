@@ -26,7 +26,7 @@ pkill -9 -x Bezel; sleep 1
 /tmp/base/build/Bezel.app/Contents/MacOS/Bezel >/dev/null 2>&1 & A=$!
 $APP/Contents/MacOS/Bezel >/dev/null 2>&1 & B=$!
 snap() { for p in $A $B; do echo "$1 $([ $p = $A ] && echo main || echo branch) $(top -l 1 -pid $p -stats cpu,idlew,mem | tail -1) time $(ps -o time= -p $p)"; done; }
-sleep 20; snap early; sleep 60; snap late
+sleep 15; snap early; sleep 40; snap late
 for p in $A $B; do echo "--- $([ $p = $A ] && echo main || echo branch)"; footprint $p | sed -n 1,30p; done
 kill $A $B
 ls -l /tmp/base/build/Bezel.app/Contents/MacOS/Bezel $APP/Contents/MacOS/Bezel | awk '{print $5, $9}'

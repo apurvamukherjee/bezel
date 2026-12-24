@@ -1,5 +1,4 @@
 import BezelCore
-import Carbon.HIToolbox
 
 /// The names and symbols people see, kept in one place so a job is called the same in the
 /// menu, in Settings and on the drawing.
@@ -183,18 +182,9 @@ extension KeyCombo {
     var display: String { modifiers.symbols + (specialKeyName ?? Self.letter(on: key)) }
 
     private static func letter(on key: UInt16) -> String {
-        guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
-              let pointer = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return "Key \(key)" }
-        let data = Unmanaged<CFData>.fromOpaque(pointer).takeUnretainedValue() as Data
-        var dead = UInt32(0)
-        var length = 0
-        var characters = [UniChar](repeating: 0, count: 4)
-        let status = data.withUnsafeBytes { bytes -> OSStatus in
-            guard let layout = bytes.bindMemory(to: UCKeyboardLayout.self).baseAddress else { return OSStatus(paramErr) }
-            return UCKeyTranslate(layout, key, UInt16(kUCKeyActionDisplay), 0, UInt32(LMGetKbdType()),
-                                  OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, characters.count, &length, &characters)
-        }
-        guard status == noErr, length > 0 else { return "Key \(key)" }
-        return String(utf16CodeUnits: characters, count: length).uppercased()
+        // An event nobody posts, only to ask which letter the layout puts on this key.
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: true).flatMap(NSEvent.init(cgEvent:))
+        guard let letter = event?.charactersIgnoringModifiers, !letter.isEmpty else { return "Key \(key)" }
+        return letter.uppercased()
     }
 }
