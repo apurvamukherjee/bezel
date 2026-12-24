@@ -23,7 +23,7 @@ export function Follow() {
             <br />
             your app.
           </h2>
-          <p className="lead">The top edge looks at the app in front. In most it’s the keyboard light. In a few it does that app’s own job.</p>
+          <p className="lead">The top edge looks at the app in front. In most it’s the keyboard light. In a few it does that app’s own job, without being told.</p>
           <div className="fronts" role="group" aria-label="App in front">
             {JOBS.map((job) => (
               <button key={job} type="button" data-job={job} aria-pressed={job === 'tabs'}>

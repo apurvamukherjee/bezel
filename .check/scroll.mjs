@@ -26,13 +26,14 @@ const go = async (page, y, wait = 900) => { await page.evaluate((y) => scrollTo(
 const STOPS = [
   ["top", [0, 0.1, 0.16, 0.25, 0.33, 0.42, 0.55, 0.62, 0.72, 0.78, 0.88, 0.99]],
   ["statement", [0.35, 0.6]],
+  ["screen", [0, 0.1, 0.2, 0.42, 0.5, 0.7, 0.92, 0.99]],
   ["apps", [0.05, 0.2, 0.42, 0.68, 0.95]],
+  ["settings", [0, 0.14, 0.24, 0.36, 0.56, 0.78, 0.95]],
   ["corners", [0.1, 0.5, 0.9]],
   ["snap", [0, 0.12, 0.3, 0.44, 0.6, 0.74, 0.99]],
   ["cost", [0.3, 0.8]],
   ["film", [0.5]],
-  ["more", [0.12, 0.4, 0.66, 0.9]],
-  ["settings", [0.3, 0.6]],
+  ["more", [0.12, 0.35, 0.55, 0.75, 0.92]],
   ["install", [0.35, 0.75]],
   ["questions", [0.5]],
   ["ending", [0.9]],
@@ -47,7 +48,7 @@ async function tour(name, width, height, options) {
     const box = await page.evaluate((id) => {
       const el = document.getElementById(id) ?? document.querySelector(`.${id}`);
       const { top, height } = el.getBoundingClientRect();
-      return { top: top + scrollY, height, track: el.classList.contains("track") };
+      return { top: top + scrollY, height, track: el.classList.contains("track") && getComputedStyle(el.firstElementChild).position === "sticky" || el.classList.contains("track") && getComputedStyle(el.querySelector(".pin")).position === "sticky" };
     }, id);
     for (const at of stops) {
       const y = box.track ? box.top + at * (box.height - height) : box.top + at * box.height - height / 2;
@@ -90,6 +91,52 @@ if (part === "hand") {
   check("top right corner", (await scene()) === "mute");
   await page.locator(".stage .edge.right").focus(); await page.keyboard.press("Home"); await page.keyboard.press("ArrowUp");
   check("keyboard slider", (await v("--v")) === "1", await page.locator(".stage .edge.right").getAttribute("aria-valuetext"));
+
+  await page.screenshot({ path: `${out}/hand-stage.jpg`, type: "jpeg", quality: 88 });
+  const top = async (id) => { await page.evaluate((id) => { const t = document.querySelector(id); scrollTo({ top: t.getBoundingClientRect().top + scrollY + 4, behavior: "instant" }); }, id); await page.waitForTimeout(900); };
+  // the screen's edge
+  await top("#screen");
+  await pad(".display .pad", [0.95, 0.8], [0.95, 0.5]);
+  check("screen edge swells by hand", await page.evaluate(() => document.querySelector(".swell.right").classList.contains("out")), await page.textContent(".swell.right span"));
+  await page.screenshot({ path: `${out}/hand-swell.jpg`, type: "jpeg", quality: 88 });
+  await page.mouse.move(20, 400); await page.waitForTimeout(1500);
+  check("and goes back", await page.evaluate(() => !document.querySelector(".swell.out")));
+  await page.locator('.display .either label:nth-of-type(2)').click(); await page.waitForTimeout(500);
+  check("macOS style shows instead", await page.evaluate(() => document.querySelector(".display > .hud").classList.contains("on") && !document.querySelector(".swell.out")));
+  await page.screenshot({ path: `${out}/hand-macos.jpg`, type: "jpeg", quality: 88 });
+  await page.locator('.display .either label:nth-of-type(1)').click();
+  await pad(".display .pad", [0.3, 0.95], [0.6, 0.95]);
+  check("bottom edge names the track", (await page.textContent(".swell.bottom b")) === "Next track");
+  // any job, any edge
+  await top("#settings");
+  await page.locator('[data-pick="left"]').click();
+  await page.locator('.choices input[value="tabs"]').check({ force: true });
+  check("left edge takes tabs", (await page.textContent('[data-pick="left"] span')) === "switch tabs");
+  await pad(".jobs .pad", [0.05, 0.8], [0.05, 0.3]);
+  log("     left edge says", await page.textContent(".jobs .caption b"));
+  check("the new job runs", (await page.textContent(".jobs .caption span")) === "switch tabs");
+  await page.screenshot({ path: `${out}/hand-jobs.jpg`, type: "jpeg", quality: 88 });
+  await page.locator('.places input[value="safari"]').check({ force: true }); await page.waitForTimeout(300);
+  check("Safari has its own", (await page.textContent('[data-pick="left"] span')) === "undo and redo" && (await page.textContent('[data-pick="top"] span')) === "switch tabs");
+  await page.locator('.choices input[value="same"]').check({ force: true });
+  check("same as everywhere", (await page.textContent('[data-pick="left"] span')) === "switch tabs");
+  await page.locator('.alone input').check({ force: true }); await page.waitForTimeout(300);
+  check("left alone", await page.evaluate(() => document.querySelector(".jobs").classList.contains("rests")));
+  await page.screenshot({ path: `${out}/hand-alone.jpg`, type: "jpeg", quality: 88 });
+  // held corners
+  await page.locator(".corners .pad").scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
+  const c = await page.locator(".corners .pad").boundingBox();
+  await page.mouse.move(c.x + c.width - 18, c.y + c.height - 18); await page.mouse.down(); await page.waitForTimeout(700);
+  check("a held corner runs its own action", (await page.textContent(".corners .caption b")) === "Keep this Mac awake", await page.textContent(".corners .caption b"));
+  await page.screenshot({ path: `${out}/hand-hold.jpg`, type: "jpeg", quality: 88 });
+  await page.mouse.up();
+  await page.mouse.dblclick(c.x + 18, c.y + 18); await page.waitForTimeout(500);
+  check("double-tap still does the other", (await page.textContent(".corners .caption b")) === "Mission Control");
+  for (const [value, state] of [["emoji", ".mini.emoji"], ["leftHalf", ".half-left"], ["darkMode", ".mini.light"]]) {
+    await page.locator(`.actions input[value="${value}"]`).check({ force: true }); await page.waitForTimeout(600);
+    check(`corner: ${value}`, await page.evaluate((state) => Boolean(document.querySelector(state)), state));
+    await page.locator(".mini").screenshot({ path: `${out}/hand-corner-${value}.jpg`, type: "jpeg", quality: 88 });
+  }
 
   const click = async (selector) => { await page.locator(selector).click(); await page.waitForTimeout(1100); };
   await click('.fronts [data-job="seek"]');

@@ -7,7 +7,8 @@ export function nav(root: HTMLElement, signal: AbortSignal) {
   const button = $('.sound', root)
   const links = $$<HTMLAnchorElement>('nav a[href^="#"]', root)
   const sections = links.map((link) => $(link.hash).closest('section') as HTMLElement)
-  const stage = $('#top')
+  // The scenes that light the window's edges themselves.
+  const scenes = [$('#top'), $('#screen')]
   let frame = 0
   let shown = -1
 
@@ -16,12 +17,12 @@ export function nav(root: HTMLElement, signal: AbortSignal) {
     const { scrollHeight } = document.documentElement
     const at = Math.round((scrollY / (scrollHeight - innerHeight)) * 16)
     if (at !== shown) rail.style.setProperty('--at', String((shown = at)))
-    // The stage lights the window's edges itself.
-    root.classList.toggle('away', stage.getBoundingClientRect().bottom < innerHeight * 0.4)
-    const here = links.find((_, index) => {
-      const { top, bottom } = sections[index].getBoundingClientRect()
+    const holds = (section: HTMLElement) => {
+      const { top, bottom } = section.getBoundingClientRect()
       return top < innerHeight * 0.4 && bottom > innerHeight * 0.4
-    })
+    }
+    root.classList.toggle('away', !scenes.some(holds))
+    const here = links.find((_, index) => holds(sections[index]))
     for (const link of links) link.toggleAttribute('data-here', link === here)
   }
   addEventListener('scroll', () => (frame ||= requestAnimationFrame(look)), { passive: true, signal })

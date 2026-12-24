@@ -38,6 +38,14 @@ export function moveFinger(finger: HTMLElement, u: number, v: number, down = fal
   finger.classList.toggle('down', down)
 }
 
+/** The finger's way along each edge, 0 to 1, in the pad's own space. */
+export const PATH: Record<Edge, (along: number) => [u: number, v: number]> = {
+  right: (along) => [0.945, 0.86 - 0.72 * along],
+  left: (along) => [0.055, 0.86 - 0.72 * along],
+  top: (along) => [0.13 + 0.74 * along, 0.09],
+  bottom: (along) => [0.2 + 0.6 * along, 0.91],
+}
+
 /** A ring leaves the finger on each step, as it does in the film. */
 export function ring(finger: HTMLElement) {
   if (reduced()) return

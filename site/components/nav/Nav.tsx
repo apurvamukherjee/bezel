@@ -19,7 +19,9 @@ export function Nav() {
         </a>
         <nav aria-label="On this page">
           <a href="#edges">edges</a>
+          <a href="#screen">screen</a>
           <a href="#apps">apps</a>
+          <a href="#settings">settings</a>
           <a href="#corners">corners</a>
           <a href="#snap">windows</a>
           <a href="#film">film</a>

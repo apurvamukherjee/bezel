@@ -17,6 +17,8 @@
 .download:hover { background: #fff; }
 .page-edge { position: fixed; right: 12px; top: 14svh; bottom: 14svh; width: 6px; --dir: 180deg; --lit: #fff; opacity: 0; transition: opacity .3s; }
 .away .page-edge { opacity: .75; }
+/* Every link at once needs about a thousand pixels. */
+@media (min-width: 900px) and (max-width: 1119px) { .pill nav a { padding-inline: 7px; } .pill .code-link { display: none; } }
 @media (max-width: 899px) {
   .bar { inset: 10px 0 auto; }
   .pill { width: 100%; max-width: 520px; padding-left: 15px; } .pill nav, .code-link, .page-edge { display: none; }

@@ -18,7 +18,7 @@ export function Costs() {
         <p data-quiet="">it moves while you do</p>
       </div>
       <p className="lead">
-        <b>No finger, no work.</b> A trackpad only sends frames while something is touching it, so with your hands off it bezel has nothing to do. No timers, no polling.
+        <b>No finger, no work.</b> A trackpad only sends frames while something is touching it, so with your hands off it bezel has nothing to do. No polling, and no timer but the one that ends a pause.
       </p>
       <dl>
         <div className="rises">
@@ -35,7 +35,7 @@ export function Costs() {
         </div>
       </dl>
       <p className="fine">
-        CPU and memory were measured over 60 idle seconds on an Apple silicon MacBook running macOS 26.7. The time each touch may take is held down by a{' '}
+        CPU and memory were measured over 60 idle seconds on an Apple silicon MacBook running macOS 26.7, with version 0.3. Side by side on one Mac, 0.4 idles the same and holds 0.2 MB more. The time each touch may take is held down by a{' '}
         <a href={`${repo}/blob/main/Tests/BezelCoreTests/BudgetTests.swift`}>benchmark</a> that runs on every push.
       </p>
     </section>
