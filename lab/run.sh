@@ -2,11 +2,14 @@
 # $1: output folder. Steps after a failed build are skipped.
 OUT=$1; ROOT=$PWD
 . lab/lib.sh
+# Nothing here should take long; whatever is stuck after this is ended, and what there is gets sent.
+( sleep 330; echo "=== stopped after 330 s"; pkill -P $$; pkill -x osascript; pkill -x Bezel ) & DOG=$!
+trap 'kill $DOG 2>/dev/null' EXIT
 
 if [ ! -f /tmp/probed ]; then
   touch /tmp/probed
   { sw_vers; xcodebuild -version; swift --version; sysctl -n machdep.cpu.brand_string hw.model hw.ncpu; csrutil status; id
-    swiftc -O lab/windows.swift -o /tmp/windows; swiftc lab/probe.swift -o /tmp/probe && /tmp/probe
+    swiftc -O lab/windows.swift -o /tmp/windows; swiftc -O lab/tool.swift -o /tmp/tool; swiftc lab/probe.swift -o /tmp/probe && /tmp/probe
     system_profiler SPDisplaysDataType SPAudioDataType | head -60
     sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" ".schema access" "select service,client,client_type,auth_value from access" | head -70
   } > /tmp/probe.txt 2>&1
@@ -23,10 +26,10 @@ tail -1 /tmp/build.txt
 echo; publish built
 
 say lint and tests
-( command -v swiftlint >/dev/null || brew install -q swiftlint >/dev/null 2>&1; swiftlint lint --strict --quiet 2>&1 | sed "s#$ROOT/##" | head -60 ) > /tmp/lint.txt &
+( command -v swiftlint >/dev/null || brew install -q swiftlint >/dev/null 2>&1; swiftlint lint --strict --quiet 2>&1 | sed "s#$ROOT/##" | head -60 ) > /tmp/lint.txt & LINT=$!
 swift test -c release > /tmp/test.txt 2>&1; echo "tests exit $?"
 grep -E "✘|error|recorded an issue|Test run" /tmp/test.txt | head -40
-wait; cat /tmp/lint.txt
+wait $LINT; cat /tmp/lint.txt
 
 publish tested
 [ -f lab/after.sh ] && bash lab/after.sh $OUT

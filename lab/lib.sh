@@ -23,7 +23,7 @@ window() { # window <file>: the settings window, with its shadow
   [ -n "$id" ] && screencapture -x -l"$id" "$OUT/$1.png" || { echo "no window for $1"; /tmp/windows Bezel; }
 }
 area() { screencapture -x -R"$2" "$OUT/$1.png"; }
-dark() { osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $1" || echo "no appearance switch"; sleep 1; }
+dark() { /tmp/tool dark $1; sleep 1.2; }
 rules() { defaults write $ID appRules -dict com.apple.Safari '{left=undo;bottom=apps;}' com.apple.dt.Xcode '{top=tabs;bottom="keys:cmd+33,cmd+30";}' com.apple.Terminal '{rests=yes;}'; }
 publish() { # publish <stage>: pushes what there is so far
   echo "$1" > $OUT/stage; git rev-parse HEAD > $OUT/commit
