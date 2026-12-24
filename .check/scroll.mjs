@@ -1,7 +1,7 @@
 import playwright from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 const [kind, part] = process.argv[2].split("-");
-const base = "http://localhost:8123/bezel/";
+const base = process.env.BASE ?? "http://localhost:8123/bezel/";
 const out = "out";
 mkdirSync(out, { recursive: true });
 const report = [];
@@ -52,14 +52,14 @@ async function tour(name, width, height, options) {
     for (const at of stops) {
       const y = box.track ? box.top + at * (box.height - height) : box.top + at * box.height - height / 2;
       await go(page, y);
-      await page.screenshot({ path: `${out}/${name}-${String(n++).padStart(2, "0")}-${id}-${at}.jpg`, type: "jpeg", quality: 80 });
+      await page.screenshot({ path: `${out}/${name}-${String(n++).padStart(2, "0")}-${id}-${at}.jpg`, type: "jpeg", quality: 88 });
     }
   }
   // Anything that sticks out of its window or is cut off by it.
   await context.close();
 }
 
-const SIZES = { mac: [1440, 820], desk: [1920, 1080], phone: [390, 664, { dpr: 2, touch: true }], small: [360, 600, { dpr: 2, touch: true }], side: [844, 390, { dpr: 2, touch: true }], tablet: [820, 1106, { dpr: 1, touch: true }] };
+const SIZES = { retina: [1440, 820, { dpr: 2 }], mac: [1440, 820], desk: [1920, 1080], phone: [390, 664, { dpr: 2, touch: true }], small: [360, 600, { dpr: 2, touch: true }], side: [844, 390, { dpr: 2, touch: true }], tablet: [820, 1106, { dpr: 1, touch: true }] };
 if (SIZES[part]) await tour(part, ...SIZES[part]);
 
 // ---- the pads by hand
@@ -99,7 +99,7 @@ if (part === "hand") {
   await page.locator('.actions input[value="spotlight"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(900);
   await page.locator('.actions input[value="spotlight"]').check({ force: true }); await page.waitForTimeout(500);
   check("corner action runs", await page.evaluate(() => document.querySelector(".mini").classList.contains("spotlight")));
-  await page.screenshot({ path: `${out}/hand-corners.jpg`, type: "jpeg", quality: 80 });
+  await page.screenshot({ path: `${out}/hand-corners.jpg`, type: "jpeg", quality: 88 });
   await page.evaluate(() => { const t = document.querySelector("#snap"); scrollTo({ top: t.offsetTop + 10, behavior: "instant" }); }); await page.waitForTimeout(900);
   await click('[data-snap="right"]'); await click('[data-snap="right"]');
   check("compass, twice right", (await page.textContent(".says")) === "two thirds.", await page.textContent(".says"));
@@ -113,7 +113,7 @@ if (part === "hand") {
   const f = await film(); check("chapter jumps", kind !== "chromium" ? true : f.at >= 13, JSON.stringify(f));
   await pad(".film .pad", [0.95, 0.85], [0.95, 0.4]);
   log("trailer after volume", JSON.stringify(await film()), await page.textContent(".film .caption b"));
-  await page.screenshot({ path: `${out}/hand-film.jpg`, type: "jpeg", quality: 80 });
+  await page.screenshot({ path: `${out}/hand-film.jpg`, type: "jpeg", quality: 88 });
   await page.locator(".sound").click(); check("sound on", (await page.getAttribute(".sound", "aria-pressed")) === "true");
   await page.locator('.bar a[href="#corners"]').click(); await page.waitForTimeout(1500);
   check("menu link", await page.evaluate(() => Math.abs(document.querySelector("#corners").getBoundingClientRect().top) < 120));

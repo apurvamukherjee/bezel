@@ -8,46 +8,34 @@ concurrency:
   group: check-site-scroll-2
   cancel-in-progress: true
 jobs:
-  build:
+  live:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-      - run: npm ci && npm run build
-        working-directory: site
-      - run: mkdir -p bundle/www && cp -r site/out bundle/www/bezel && cp .check/scroll.mjs bundle/
-      - uses: actions/upload-artifact@v5
-        with: { name: bundle, path: bundle, retention-days: 1 }
-  scroll:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
-        run: [chromium-small, chromium-side, chromium-phone, webkit-mac, webkit-hand, chromium-hand]
+        run: [chromium-retina, webkit-phone, webkit-hand, reach]
     steps:
-      - uses: actions/download-artifact@v5
-        with: { name: bundle }
-      - run: |
+      - uses: actions/checkout@v7
+      - if: matrix.run == 'reach'
+        run: bash .check/reach.sh
+      - if: matrix.run != 'reach'
+        env:
+          BASE: https://bezel-liard.vercel.app/
+        run: |
+          mkdir w && cd w && cp ../.check/scroll.mjs .
           npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null
           npx playwright install --with-deps $(echo ${{ matrix.run }} | cut -d- -f1) >/dev/null
-          (npx -y serve@14.2.6 -L -l 8123 www >/dev/null 2>&1 &) ; sleep 6
-          node scroll.mjs ${{ matrix.run }}
-          if [ -d frames ]; then sudo apt-get install -y ffmpeg >/dev/null; ffmpeg -v error -f concat -i frames/list.txt -vf "fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2" -c:v libx264 -crf 22 -pix_fmt yuv420p -movflags +faststart out/scroll.mp4; fi
+          node scroll.mjs ${{ matrix.run }}; mv out ..
       - if: always()
         uses: actions/upload-artifact@v5
-        with: { name: "shots-${{ matrix.run }}", path: out, retention-days: 1 }
+        with: { name: "live-${{ matrix.run }}", path: out, retention-days: 1 }
   collect:
-    needs: scroll
+    needs: live
     if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
-        with: { pattern: shots-*, path: shots }
+        with: { pattern: live-*, path: shots }
       - run: |
           cd shots && git init -q -b shots && git add -A && git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Screenshots" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots:check/site-shots-scroll
