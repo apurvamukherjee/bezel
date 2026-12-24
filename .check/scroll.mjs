@@ -1,6 +1,6 @@
 import playwright from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
-const kind = process.argv[2];
+const [kind, part] = process.argv[2].split("-");
 const base = "http://localhost:8123/bezel/";
 const out = "out";
 mkdirSync(out, { recursive: true });
@@ -59,17 +59,11 @@ async function tour(name, width, height, options) {
   await context.close();
 }
 
-if (kind === "chromium") {
-  await tour("mac", 1440, 820);
-  await tour("phone", 390, 664, { dpr: 2, touch: true });
-  await tour("desk", 1920, 1080);
-} else {
-  await tour("mac", 1440, 820);
-  if (kind === "webkit") await tour("phone", 390, 664, { dpr: 2, touch: true });
-}
+const SIZES = { mac: [1440, 820], desk: [1920, 1080], phone: [390, 664, { dpr: 2, touch: true }], small: [360, 600, { dpr: 2, touch: true }], side: [844, 390, { dpr: 2, touch: true }], tablet: [820, 1106, { dpr: 1, touch: true }] };
+if (SIZES[part]) await tour(part, ...SIZES[part]);
 
 // ---- the pads by hand
-{
+if (part === "hand") {
   const { page, context } = await open(1440, 820);
   const pad = async (selector, from, to, steps = 26) => {
     const b = await page.locator(selector).boundingBox();
@@ -128,7 +122,7 @@ if (kind === "chromium") {
 }
 
 // ---- with less motion asked for
-{
+if (part === "hand") {
   const { page, context } = await open(1440, 820, { reduced: true });
   const y = await page.evaluate(() => { const t = document.querySelector("#top"); return 0.33 * (t.offsetHeight - innerHeight); });
   await go(page, y, 300);
@@ -136,7 +130,7 @@ if (kind === "chromium") {
   await context.close();
 }
 
-if (kind === "chromium") {
+if (part === "clip") {
   // ---- weight, and a steady scroll from top to bottom
   const { page, context } = await open(1440, 820);
   const weight = await page.evaluate(() => performance.getEntriesByType("resource").reduce((sum, r) => sum + r.transferSize, 0) + performance.getEntriesByType("navigation")[0].transferSize);
