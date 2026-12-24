@@ -1,0 +1,24 @@
+200 104549 https://bezel-liard.vercel.app/
+<title>bezel: your trackpad has edges
+  says 'has edges, too': 1
+  says 'any job': 3
+  says 'Slide the right edge': 2
+  says 'work straight away': 1
+  says 'work without it': 1
+  says 'Allow Accessibility': 0
+  says 'press the volume and brightness keys': 0
+og:image https://bezel-liard.vercel.app/opengraph-image.jpg?opengraph-image.1wum1m4m0bud5.jpg 200 image/jpeg 118424
+script /_next/static/immutable/chunks/0mejwleagkd4i.js 200
+200 104581 https://apurvamukherjee.github.io/bezel/
+<title>bezel: your trackpad has edges
+  says 'has edges, too': 1
+  says 'any job': 3
+  says 'Slide the right edge': 2
+  says 'work straight away': 1
+  says 'work without it': 1
+  says 'Allow Accessibility': 0
+  says 'press the volume and brightness keys': 0
+og:image https://apurvamukherjee.github.io/bezel/opengraph-image.jpg?opengraph-image.27hqk4519omx6.jpg 200 image/jpeg 118424
+script /bezel/_next/static/chunks/1w998bag4a2ul.js 200
+dmg 200 1631732
+03362b668e81858bfa9a5a3ad1514ee4d946a37228e5f008d09f1ad662a405ab  b.dmg

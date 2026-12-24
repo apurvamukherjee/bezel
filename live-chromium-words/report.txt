@@ -1,0 +1,4 @@
+ok   phone: caption clear of the names, 100 looks 
+ok   small: caption clear of the names, 100 looks 
+ok   tablet: caption clear of the names, 100 looks 
+ok   mac: caption clear of the names, 100 looks 

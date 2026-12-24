@@ -1,0 +1,2 @@
+first load 393 KB
+steady scroll {"frames":2451,"median":"16.7","p95":"33.3","worst":"83","long":[]} captured 2461
