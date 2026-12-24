@@ -1,13 +1,13 @@
 /* The window is the display, so the picture is the wallpaper and the window's edge is the glass's. */
-.display { --right: .3; --left: 1; --top: 0; background: #2c1e33; color: #fff; --lift: max(9svh, 84px); }
-.display > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wall { --right: .3; --left: 1; --top: 0; background: #2c1e33; color: #fff; --lift: max(9svh, 84px); }
+.wall > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .night { position: absolute; inset: 0; background: #05030a; opacity: calc((1 - var(--left)) * .84); }
-.display .big { --cap: min(15.5svh, 10rem); position: absolute; left: var(--gutter); top: max(17svh, 150px); }
+.wall .big { --cap: min(15.5svh, 10rem); position: absolute; left: var(--gutter); top: max(17svh, 150px); }
 .tell { position: absolute; left: var(--gutter); bottom: var(--lift); width: min(31em, 38vw); display: grid; gap: 22px; justify-items: start; }
-.display .lead { color: rgb(255 255 255 / .82); font-size: clamp(1.05rem, 1.3vw, 1.35rem); }
-.display .lead b { color: #fff; }
-.display .pad { --pad: min(33vw, 56svh); position: absolute; right: calc(var(--gutter) + clamp(20px, 5vw, 90px)); bottom: var(--lift); width: var(--pad); background: rgb(12 9 16 / .8); }
-.display .edge.right .rail { --at: calc(var(--right) * 16); } .display .edge.left .rail { --at: calc(var(--left) * 16); } .display .edge.top .rail { --at: calc(var(--top) * 16); }
+.wall .lead { color: rgb(255 255 255 / .82); font-size: clamp(1.05rem, 1.3vw, 1.35rem); }
+.wall .lead b { color: #fff; }
+.wall .pad { --pad: min(33vw, 56svh); position: absolute; right: calc(var(--gutter) + clamp(20px, 5vw, 90px)); bottom: var(--lift); width: var(--pad); background: rgb(12 9 16 / .8); }
+.wall .edge.right .rail { --at: calc(var(--right) * 16); } .wall .edge.left .rail { --at: calc(var(--left) * 16); } .wall .edge.top .rail { --at: calc(var(--top) * 16); }
 
 /* The border pushed inward: a slab that starts outside the window, with two ears that flare into its edge. */
 .swell { --depth: 78px; --ear: 24px; --spare: 30px; position: absolute; z-index: 3; display: flex; align-items: center; background: #000; visibility: hidden; transition: transform .22s ease-in, visibility 0s .22s; filter: drop-shadow(0 0 18px rgb(0 0 0 / .35)); }
@@ -39,30 +39,30 @@
 .swell.bottom:not(.out) { transform: translateY(calc(var(--depth) + 2px)) scaleX(.55); }
 .swell.bottom::before { --x: 0%; --y: 0%; right: calc(100% - .5px); bottom: var(--spare); } .swell.bottom::after { --x: 100%; --y: 0%; left: calc(100% - .5px); bottom: var(--spare); }
 
-.display > .hud { right: 26px; top: 22px; width: 300px; height: 58px; border-radius: 29px; padding: 0 26px 0 20px; gap: 16px; }
-.display > .hud svg { width: 30px; }
+.wall > .hud { right: 26px; top: 22px; width: 300px; height: 58px; border-radius: 29px; padding: 0 26px 0 20px; gap: 16px; }
+.wall > .hud svg { width: 30px; }
 
 @media (max-width: 899px) {
-  .display { --lift: 78px; }
-  .display::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 14%, rgb(20 11 28 / .8) 46%); }
-  .display > * { z-index: 2; } .display > svg, .display > .night { z-index: 0; } .display > .swell, .display > .hud { z-index: 3; }
-  .display .big { --cap: 10svh; top: 134px; }
-  .display .pad { --pad: min(calc(100vw - 2 * var(--gutter)), 43svh, 480px); right: 50%; translate: 50% 0; }
-  .display .caption span { font-size: 14px; }
+  .wall { --lift: 78px; }
+  .wall::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 14%, rgb(20 11 28 / .8) 46%); }
+  .wall > * { z-index: 2; } .wall > svg, .wall > .night { z-index: 0; } .wall > .swell, .wall > .hud { z-index: 3; }
+  .wall .big { --cap: 10svh; top: 134px; }
+  .wall .pad { --pad: min(calc(100vw - 2 * var(--gutter)), 43svh, 480px); right: 50%; translate: 50% 0; }
+  .wall .caption span { font-size: 14px; }
   .tell { width: auto; right: var(--gutter); bottom: calc(var(--lift) + 26px + min(calc(100vw - 2 * var(--gutter)), 43svh, 480px) * .597); gap: 14px; }
-  .display .lead { font-size: 1rem; }
+  .wall .lead { font-size: 1rem; }
   .swell { --depth: 60px; --ear: 18px; } .swell svg { width: 26px; } .swell span { font-size: 14px; }
   .swell.right, .swell.left { height: 280px; margin-top: -140px; border-radius: 26px 0 0 26px; gap: 14px; } .swell.left { border-radius: 0 26px 26px 0; }
   .swell.right > i, .swell.left > i { width: 9px; }
   .swell.top { --notch: 66px; --hangs: 48px; --long: 100vw; border-radius: 0; } .swell.top > i { height: 9px; }
   .swell.bottom { --depth: 58px; }
-  .display > .hud { right: 14px; top: 76px; width: 240px; height: 48px; }
+  .wall > .hud { right: 14px; top: 76px; width: 240px; height: 48px; }
 }
 @media (max-height: 520px) {
-  .display { min-height: 0; --lift: 22px; }
-  .display .big { top: 72px; --cap: 12svh; }
-  .display .pad { --pad: min(31vw, 58svh); right: calc(var(--gutter) + 70px); translate: none; }
-  .tell { right: auto; width: 48vw; bottom: 22px; } .display .lead { display: none; }
+  .wall { min-height: 0; --lift: 22px; }
+  .wall .big { top: 72px; --cap: 12svh; }
+  .wall .pad { --pad: min(31vw, 58svh); right: calc(var(--gutter) + 70px); translate: none; }
+  .tell { right: auto; width: 48vw; bottom: 22px; } .wall .lead { display: none; }
   .swell.right, .swell.left { height: 230px; margin-top: -115px; }
   .swell.bottom { --depth: 46px; }
 }

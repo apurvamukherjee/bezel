@@ -19,7 +19,7 @@ export function Display() {
   const track = useController(display)
   return (
     <section ref={track} className="track" id="screen" style={vars({ '--length': 4.8 })}>
-      <div className="display pin" data-style="edge">
+      <div className="wall pin" data-style="edge">
         <Dusk fills />
         <i className="night" />
         <h2 className="big" style={vars({ '--em': 7.6 })}>

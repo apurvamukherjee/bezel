@@ -14,7 +14,7 @@ const SAYS = { right: 'volume', left: 'brightness', top: 'keyboard light' }
 const LINGER = 800
 
 export function display(track: HTMLElement, signal: AbortSignal) {
-  const scene = $('.display', track)
+  const scene = $('.wall', track)
   const pad = $('.pad', scene)
   const finger = $('.finger', pad)
   const hud = $('.hud', scene)

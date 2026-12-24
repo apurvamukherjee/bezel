@@ -17,7 +17,7 @@ export function Jobs() {
     <section ref={track} className="track jobs-track" id="settings" style={vars({ '--length': 4.4 })}>
       <div className="jobs pin">
         <div className="copy">
-          <h2 className="big" style={vars({ '--em': 4.6 })}>
+          <h2 className="big" style={vars({ '--em': 5.15 })}>
             any job.
             <br />
             any edge.

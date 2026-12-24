@@ -72,7 +72,7 @@
 .pause { grid-column: span 7; }
 .pause .picture { place-content: center stretch; }
 .pause fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.pause .map { position: relative; flex: 0 0 100%; max-width: 400px; aspect-ratio: 1.68; margin-bottom: 12px; border-radius: 26px; background: linear-gradient(#3a3a40, #1d1d20); font-size: clamp(.84rem, 1vw, 1rem); font-weight: 700; transition: opacity .25s; }
+.pause .map { position: relative; flex: 0 0 min(100%, 400px); margin: 0 max(0px, 50% - 200px) 12px; aspect-ratio: 1.68; border-radius: 26px; background: linear-gradient(#3a3a40, #1d1d20); font-size: clamp(.84rem, 1vw, 1rem); font-weight: 700; transition: opacity .25s; }
 .pause .map::before { content: ""; position: absolute; inset: 9px; border-radius: 18px; background: linear-gradient(#fff, #fff) 50% 0 / 78% 4px, linear-gradient(#fff, #fff) 50% 100% / 78% 4px, linear-gradient(#fff, #fff) 0 50% / 4px 66%, linear-gradient(#fff, #fff) 100% 50% / 4px 66%; background-repeat: no-repeat; }
 .pause .map span { position: absolute; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .pause .map svg { width: 20px; }

@@ -96,16 +96,16 @@ if (part === "hand") {
   const top = async (id) => { await page.evaluate((id) => { const t = document.querySelector(id); scrollTo({ top: t.getBoundingClientRect().top + scrollY + 4, behavior: "instant" }); }, id); await page.waitForTimeout(900); };
   // the screen's edge
   await top("#screen");
-  await pad(".display .pad", [0.95, 0.8], [0.95, 0.5]);
+  await pad(".wall .pad", [0.95, 0.8], [0.95, 0.5]);
   check("screen edge swells by hand", await page.evaluate(() => document.querySelector(".swell.right").classList.contains("out")), await page.textContent(".swell.right span"));
   await page.screenshot({ path: `${out}/hand-swell.jpg`, type: "jpeg", quality: 88 });
   await page.mouse.move(20, 400); await page.waitForTimeout(1500);
   check("and goes back", await page.evaluate(() => !document.querySelector(".swell.out")));
-  await page.locator('.display .either label:nth-of-type(2)').click(); await page.waitForTimeout(500);
-  check("macOS style shows instead", await page.evaluate(() => document.querySelector(".display > .hud").classList.contains("on") && !document.querySelector(".swell.out")));
+  await page.locator('.wall .either label:nth-of-type(2)').click(); await page.waitForTimeout(500);
+  check("macOS style shows instead", await page.evaluate(() => document.querySelector(".wall > .hud").classList.contains("on") && !document.querySelector(".swell.out")));
   await page.screenshot({ path: `${out}/hand-macos.jpg`, type: "jpeg", quality: 88 });
-  await page.locator('.display .either label:nth-of-type(1)').click();
-  await pad(".display .pad", [0.3, 0.95], [0.6, 0.95]);
+  await page.locator('.wall .either label:nth-of-type(1)').click();
+  await pad(".wall .pad", [0.3, 0.95], [0.6, 0.95]);
   check("bottom edge names the track", (await page.textContent(".swell.bottom b")) === "Next track");
   // any job, any edge
   await top("#settings");

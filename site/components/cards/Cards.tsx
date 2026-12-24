@@ -173,7 +173,7 @@ export function Cards() {
         </Card>
         <Card
           name="pause"
-          title="Ask the b"
+          title="See it, pause it"
           picture={
             <fieldset>
               <legend className="sr">Pause bezel</legend>
