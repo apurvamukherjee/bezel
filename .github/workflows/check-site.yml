@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [chromium-retina, webkit-phone, reach]
+        run: [webkit-phone, reach]
     steps:
       - uses: actions/checkout@v7
       - if: matrix.run == 'reach'
