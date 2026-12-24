@@ -10,7 +10,7 @@
 .wall .edge.right .rail { --at: calc(var(--right) * 16); } .wall .edge.left .rail { --at: calc(var(--left) * 16); } .wall .edge.top .rail { --at: calc(var(--top) * 16); }
 
 /* The border pushed inward: a slab that starts outside the window, with two ears that flare into its edge. */
-.swell { --depth: 78px; --ear: 24px; --spare: 30px; position: absolute; z-index: 3; display: flex; align-items: center; background: #000; visibility: hidden; transition: transform .22s ease-in, visibility 0s .22s; filter: drop-shadow(0 0 18px rgb(0 0 0 / .35)); }
+.swell { --depth: min(78px, var(--gutter)); --ear: 24px; --spare: 30px; position: absolute; z-index: 3; display: flex; align-items: center; background: #000; visibility: hidden; transition: transform .22s ease-in, visibility 0s .22s; filter: drop-shadow(0 0 18px rgb(0 0 0 / .35)); }
 .swell::before, .swell::after { content: ""; position: absolute; width: var(--ear); height: var(--ear); background: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--ear) - .5px), #000 calc(var(--ear) + .5px)); }
 .swell.out { transform: none; visibility: visible; transition: transform .46s cubic-bezier(.3, 1.42, .5, 1), visibility 0s; }
 .swell svg { flex: none; width: 34px; }
@@ -61,9 +61,9 @@
 }
 @media (max-height: 520px) {
   .wall { min-height: 0; --lift: 22px; display: block; padding: 0; }
-  .wall .big { position: absolute; left: var(--gutter); top: 72px; --cap: 12svh; }
+  .wall .big { position: absolute; left: calc(var(--gutter) + 48px); top: 118px; --cap: 12svh; }
   .wall .pad { --pad: min(31vw, 58svh); position: absolute; right: calc(var(--gutter) + 70px); bottom: var(--lift); }
-  .tell { position: absolute; left: var(--gutter); width: 48vw; bottom: 22px; } .wall .lead { display: none; }
+  .tell { position: absolute; left: calc(var(--gutter) + 48px); width: 48vw; bottom: 22px; } .wall .lead { display: none; }
   .swell.right, .swell.left { top: 50%; bottom: auto; height: 230px; margin-top: -115px; }
   .swell.bottom { --depth: 46px; }
 }
