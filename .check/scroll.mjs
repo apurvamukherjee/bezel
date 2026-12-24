@@ -218,7 +218,7 @@ if (part === "clip") {
   await session.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: 1440, maxHeight: 820, everyNthFrame: 1 });
   const result = await page.evaluate(() => new Promise((done) => {
     const long = []; new PerformanceObserver((list) => long.push(...list.getEntries().map((e) => Math.round(e.duration)))).observe({ entryTypes: ["longtask"] });
-    const end = document.documentElement.scrollHeight - innerHeight; const from = performance.now(); const total = 34000; let last = from; const gaps = [];
+    const end = document.documentElement.scrollHeight - innerHeight; const from = performance.now(); const total = 44000; let last = from; const gaps = [];
     const step = (now) => { gaps.push(now - last); last = now; const t = Math.min((now - from) / total, 1); scrollTo({ top: t * end, behavior: "instant" }); if (t < 1) requestAnimationFrame(step); else setTimeout(() => { gaps.sort((a, b) => a - b); done({ frames: gaps.length, median: gaps[gaps.length >> 1].toFixed(1), p95: gaps[Math.floor(gaps.length * 0.95)].toFixed(1), worst: gaps.at(-1).toFixed(0), long }); }, 1500); };
     requestAnimationFrame(step);
   }));
