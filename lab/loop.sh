@@ -9,7 +9,7 @@ while :; do
   git fetch -q --depth 1 origin check/app || { sleep 10; continue; }
   head=$(git rev-parse FETCH_HEAD)
   if [ "$head" != "$last" ]; then
-    git checkout -q -f "$head"
+    git checkout -q -f "$head"; git clean -fdq
     OUT=/tmp/lab-out; rm -rf $OUT; mkdir -p $OUT
     start=$SECONDS
     bash lab/run.sh $OUT > $OUT/log.txt 2>&1

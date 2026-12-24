@@ -4,9 +4,11 @@ import BezelCore
 
 /// Plays touches on a trackpad that isn't there, so the whole app can be run, pictured and
 /// checked on a Mac without one, such as the build machine. Only in builds made with
-/// `-DREPLAY` (see scripts/replay.sh); the app people download has none of this.
+/// `REPLAY=1 scripts/build-app.sh`; the app people download has none of this.
 ///
-/// Reads one command a line from standard input. Positions are millimetres along the edge.
+///     echo 'slide right 20 60 0.6' | build/Bezel-replay.app/Contents/MacOS/Bezel --replay
+///
+/// Reads one command a line. Positions are millimetres along the edge.
 ///
 ///     slide right 20 60 0.6     one finger along an edge, from, to, seconds
 ///     press right 20 60 0.6     the same, leaving the finger down
