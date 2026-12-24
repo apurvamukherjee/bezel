@@ -1,7 +1,7 @@
 .bar { position: fixed; z-index: 20; inset: 14px 0 auto; display: grid; justify-items: center; padding: 0 14px; pointer-events: none; }
 .pill {
-  pointer-events: auto; display: flex; align-items: center; gap: 4px; height: 52px; padding: 5px 5px 5px 17px; border-radius: 18px; color: #fff; background: rgb(18 18 20 / .78); border: 1.5px solid rgb(255 255 255 / .1);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); font-size: 15px; font-weight: 650;
+  pointer-events: auto; display: flex; align-items: center; gap: 4px; height: 52px; padding: 5px 5px 5px 17px; border-radius: 18px; color: #fff; background: #121214; border: 1.5px solid rgb(255 255 255 / .1);
+  font-size: 15px; font-weight: 650;
 }
 .pill a { text-decoration: none; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; letter-spacing: -.03em; margin-right: 14px; }
@@ -15,7 +15,7 @@
 .sound svg { width: 21px; }
 .download { height: 100%; display: grid; place-items: center; padding: 0 18px; border-radius: 13px; background: var(--paper); color: var(--ink); font-weight: 750; transition: background-color .2s; }
 .download:hover { background: #fff; }
-.page-edge { position: fixed; right: 12px; top: 14svh; bottom: 14svh; width: 6px; --dir: 180deg; --lit: #fff; mix-blend-mode: difference; opacity: 0; transition: opacity .3s; }
+.page-edge { position: fixed; right: 12px; top: 14svh; bottom: 14svh; width: 6px; --dir: 180deg; --lit: #fff; opacity: 0; transition: opacity .3s; }
 .away .page-edge { opacity: .75; }
 @media (max-width: 899px) {
   .bar { inset: 10px 0 auto; }
