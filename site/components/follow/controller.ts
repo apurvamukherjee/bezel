@@ -36,7 +36,7 @@ export function follow(track: HTMLElement, signal: AbortSignal) {
       value = tabs[level].textContent ?? ''
       $('.sheet b', front).textContent = value
     } else if (next === 'zoom') {
-      const zoom = 2 ** ((level - 4) / 2)
+      const zoom = 2 ** ((level - 4) / 3)
       value = `${Math.round(zoom * 100)}%`
       $('.artboard', front).style.transform = `scale(${zoom})`
       $('.zoom output', front).textContent = value

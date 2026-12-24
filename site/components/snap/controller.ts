@@ -35,7 +35,7 @@ export function snap(track: HTMLElement, signal: AbortSignal) {
   const shadow = $('.ghost', root)
   const word = $('.says', root)
   const status = $('[role=status]', root)
-  const fingers = $('.two', win)
+  const fingers = $('.swipe', win)
   const bar = $('header', win)
   let last: Target | null = null
   let step = 0

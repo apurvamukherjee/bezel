@@ -66,5 +66,5 @@
   .corners .lead { margin: -20px 0 0; order: -2; }
   .rig { position: relative; top: auto; width: 100%; }
   .actions { margin: 0; gap: 8px; }
-  .actions span { padding: 13px; border-radius: 18px; font-size: .9rem; aspect-ratio: 1; }
+  .actions span { padding: 13px; border-radius: 18px; font-size: .84rem; aspect-ratio: 1; }
 }

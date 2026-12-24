@@ -14,4 +14,4 @@
 .chapters button:hover { color: #fff; }
 .chapters [aria-current=true] { background: #6f42ff; color: #fff; }
 @media (max-width: 1099px) { .film { grid-template-columns: minmax(0, 1fr); } .film .player-side { order: -1; max-width: 662px; } }
-@media (max-width: 899px) { .film .big { --cap: 7rem; } .film { padding-block: 60px; } }
+@media (max-width: 899px) { .film .pad { --pad: 320px; } .film .big { --cap: 7rem; } .film { padding-block: 60px; } }

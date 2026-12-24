@@ -56,7 +56,7 @@ export function Snap() {
               <span>drag this title bar</span>
             </header>
             <Mark />
-            <i className="two" aria-hidden="true" />
+            <i className="swipe" aria-hidden="true" />
           </div>
         </div>
         <p className="word says" aria-hidden="true" style={vars({ '--em': 7.6 })}>
