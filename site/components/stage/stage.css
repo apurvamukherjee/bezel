@@ -115,13 +115,14 @@
 .spread .panes i:nth-child(5) { transform: translate(6vw, 36svh); }
 .spread .panes i:nth-child(6) { transform: translate(38vw, 14svh); }
 
-/* ------------------------------------------------------------ the laptop: a render with a live screen and trackpad */
+/* ------------------------------------------------------------ the laptop: a render with a live screen and trackpad.
+   The screen stays off until the controller has fitted it to the render. */
 .laptop { position: absolute; z-index: 0; right: calc(var(--gutter) * .55); bottom: -2.2svh; width: min(47vw, 73svh, 860px); aspect-ratio: 1720 / 1600; }
 .laptop img, .laptop > i { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tint, .glow { -webkit-mask: url(./glow.webp) 0 0 / 100% 100%; mask: url(./glow.webp) 0 0 / 100% 100%; background: var(--glow, #fff); opacity: var(--glow-on, .5); transition: opacity .25s, background-color .3s; }
 .tint { -webkit-mask-image: url(./body.webp); mask-image: url(./body.webp); background: var(--around, transparent); opacity: .2; }
 .keylight { opacity: calc(var(--k) / 16); transition: opacity .18s; }
-.space { position: absolute; left: 0; top: 0; width: 860px; height: 800px; transform-origin: 0 0; transform: scale(var(--s, .8)); pointer-events: none; }
+.space { position: absolute; left: 0; top: 0; width: 860px; height: 800px; transform-origin: 0 0; opacity: 0; transition: opacity .35s; pointer-events: none; }
 .screen, .deck { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .screen { width: 756px; height: 491px; overflow: hidden; border-radius: 13px 13px 3px 3px; background: #000; color: #fff; font-size: 11px; line-height: 1.3; }
 .notch { position: absolute; left: 50%; top: -2px; width: 94px; height: 19px; margin-left: -47px; border-radius: 0 0 7px 7px; background: #000; }

@@ -8,34 +8,21 @@ concurrency:
   group: check-site-scroll-2
   cancel-in-progress: true
 jobs:
-  live:
+  phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        run: [chromium-retina, webkit-phone, webkit-hand, reach]
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v7
-      - if: matrix.run == 'reach'
-        run: bash .check/reach.sh
-      - if: matrix.run != 'reach'
-        env:
-          BASE: https://bezel-liard.vercel.app/
-        run: |
-          mkdir w && cd w && cp ../.check/scroll.mjs .
-          npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null
-          npx playwright install --with-deps $(echo ${{ matrix.run }} | cut -d- -f1) >/dev/null
-          node scroll.mjs ${{ matrix.run }}; mv out ..
-      - if: always()
-        uses: actions/upload-artifact@v5
-        with: { name: "live-${{ matrix.run }}", path: out, retention-days: 1 }
-  collect:
-    needs: live
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v5
-        with: { pattern: live-*, path: shots }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
       - run: |
-          cd shots && git init -q -b shots && git add -A && git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Screenshots" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots:check/site-shots-scroll
+          (cd site && npm ci >/dev/null && npm run build >/dev/null) &
+          mkdir -p w && cd w && cp ../.check/phone.mjs . && npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null && npx playwright install --with-deps webkit >/dev/null
+          wait
+          mkdir www && cp -r ../site/out www/bezel
+          (npx -y serve@14.2.6 -L -l 8123 www >/dev/null 2>&1 &) ; sleep 5
+          node phone.mjs
+          cd out && git init -q -b shots && git add -A && git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Screenshots" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots:check/site-shots-scroll
