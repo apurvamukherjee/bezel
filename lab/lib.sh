@@ -21,7 +21,7 @@ do_() { # one replay command, waited for
 }
 key() { defaults write $ID "$@"; }
 window() { # window <file>: the settings window, with its shadow
-  local id=$(/tmp/windows Bezel | awk '$2==0 && $5=="on" {print $1; exit}')
+  sleep 0.3; local id=$(/tmp/windows Bezel | awk '$2==0 && $5=="on" {print $1; exit}')
   [ -n "$id" ] && screencapture -x -l"$id" "$OUT/$1.png" || { echo "no window for $1"; /tmp/windows Bezel; }
 }
 area() { screencapture -x -R"$2" "$OUT/$1.png"; }

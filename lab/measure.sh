@@ -10,7 +10,7 @@ bench_build() { # bench_build <folder>
 idle() { # idle <name> <app>
   pkill -x Bezel; sleep 1; "$2/Contents/MacOS/Bezel" >/dev/null 2>&1 & sleep 8
   local pid=$(pgrep -x Bezel | head -1)
-  top -l 2 -s 45 -pid "$pid" -stats pid,cpu,idlew,power,mem | tail -1 | awk -v n="$1" '{print "idle " n ": cpu " $2 " %, wake-ups in 45 s " $3 ", power " $4 ", memory " $5}'
+  top -l 2 -s 30 -pid "$pid" -stats pid,cpu,idlew,power,mem | tail -1 | awk -v n="$1" '{print "idle " n ": cpu " $2 " %, wake-ups in 30 s " $3 ", power " $4 ", memory " $5}'
   echo "footprint $1: $(footprint "$pid" 2>/dev/null | grep -E 'phys_footprint:' | head -1 | xargs)"
   ps -o time= -p "$pid" | xargs echo "cpu time since launch $1:"
   kill "$pid"; sleep 1

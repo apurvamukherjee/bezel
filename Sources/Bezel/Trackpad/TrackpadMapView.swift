@@ -152,11 +152,13 @@ final class TrackpadMapView: NSView {
         let iconSize = icon?.size ?? .zero
         let clear = plan.settings.bandWidth * scale + (isMenu ? 7 : 10)
         if edge.isVertical {
-            // Symbol over name, both hugging the edge they belong to.
-            let height = iconSize.height + 3 + size.height, y = pad.midY - height / 2
+            // Symbol over name, both hugging the edge they belong to. Symbols differ in height, so each
+            // gets the same room, or the names on the two sides wouldn't line up.
+            let room: CGFloat = isMenu ? 14 : 18, y = pad.midY - (room + 3 + size.height) / 2
             let left = edge == .left
             text.draw(at: CGPoint(x: left ? pad.minX + clear : pad.maxX - clear - size.width, y: y))
-            icon?.draw(at: CGPoint(x: left ? pad.minX + clear : pad.maxX - clear - iconSize.width, y: y + size.height + 3),
+            icon?.draw(at: CGPoint(x: left ? pad.minX + clear : pad.maxX - clear - iconSize.width,
+                                   y: y + size.height + 3 + (room - iconSize.height) / 2),
                        from: .zero, operation: .sourceOver, fraction: 1)
         } else {
             let width = iconSize.width + 5 + size.width, height = max(iconSize.height, size.height)

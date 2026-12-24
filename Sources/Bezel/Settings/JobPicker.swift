@@ -3,11 +3,11 @@ import BezelCore
 import SwiftUI
 
 /// Chooses an edge's job, and records the keys when the job is the person's own.
-/// With `inherits`, the first choice is to do what the edge does everywhere.
+/// With `inherits`, the first choice is to have none, and it says what the edge does then.
 struct JobPicker: View {
     let title: String
     let edge: Edge
-    var inherits: EdgeJob?
+    var inherits: String?
     @Binding var job: EdgeJob?
 
     /// What the menu can show: recorded keys all count as the one choice "Your own keys".
@@ -17,7 +17,7 @@ struct JobPicker: View {
 
     var body: some View {
         Picker(selection: choice) {
-            if let inherits { Text("Same as everywhere (\(inherits.title.lowercased(with: .current)))").tag(Choice.inherit) }
+            if let inherits { Text(inherits).tag(Choice.inherit) }
             Label(EdgeJob.nothing.title, systemImage: EdgeJob.nothing.symbol).tag(Choice.job(.nothing))
             ForEach(EdgeJob.families, id: \.self) { family in
                 Divider()

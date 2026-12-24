@@ -28,7 +28,7 @@ do_ front com.apple.Safari; do_ slide right 20 40 0.3; sleep 0.3; v=$(out); ok "
 do_ slide left 20 40 0.3; sleep 0.3; v=$(out); ok "another job in one app" $(between $v 80 92) "$v"
 do_ front com.apple.Notes; do_ slide right 40 20 0.3; sleep 0.3; w=$(out); ok "everywhere else as usual" $(between $w 44 56) "$v to $w"
 
-fresh; key levelDisplay -int 1; key pausedUntil -float $(( $(date +%s) - 978307200 + 6 )); osascript -e 'set volume output volume 50'
+fresh; key levelDisplay -int 1; key pausedUntil -int $(( $(date +%s) - 978307200 + 7 )); osascript -e 'set volume output volume 50'
 start; do_ slide right 20 40 0.3; sleep 0.3; v=$(out); ok "a pause outlives a restart" $(between $v 49 51) "$v"
 sleep 6; do_ slide right 20 40 0.3; sleep 0.3; v=$(out); defaults read $ID pausedUntil 2>&1 | tail -1; ok "and ends by itself" $(between $v 80 92) "$v"
 

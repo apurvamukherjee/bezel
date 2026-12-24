@@ -82,42 +82,55 @@ struct AppsPane: View {
     }
 }
 
+/// An app and, once opened, its edges. Each is a row of the form's own.
 private struct RuleRow: View {
     let id: String
     let rule: AppRule
     @Binding var isOpen: Bool
 
     var body: some View {
-        DisclosureGroup(isExpanded: $isOpen) {
-            Toggle("Leave the trackpad alone", isOn: Binding { rule.rests } set: { on in AppRules.edit(id) { $0.rests = on } })
-            if !rule.rests {
-                ForEach([Edge.left, .right, .top, .bottom], id: \.self) { edge in
-                    JobPicker(title: edge.title, edge: edge, inherits: everywhere(edge),
-                              job: Binding { rule.jobs[edge] } set: { job in AppRules.edit(id) { $0.jobs[edge] = job } })
+        header
+        if isOpen {
+            Group {
+                Toggle("Leave the trackpad alone", isOn: Binding { rule.rests } set: { on in AppRules.edit(id) { $0.rests = on } })
+                if !rule.rests {
+                    ForEach([Edge.left, .right, .top, .bottom], id: \.self) { edge in
+                        JobPicker(title: edge.title, edge: edge, inherits: withoutRule(edge),
+                                  job: Binding { rule.jobs[edge] } set: { job in AppRules.edit(id) { $0.jobs[edge] = job } })
+                    }
                 }
+                Button("Remove \(AppRules.app(id).name)", role: .destructive) { AppRules.remove(id) }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            HStack {
-                Spacer()
-                Button("Remove", role: .destructive) { AppRules.remove(id) }
-            }
-        } label: {
-            HStack(spacing: 10) {
+            .padding(.leading, 40)
+        }
+    }
+
+    private var header: some View {
+        Button { withAnimation(.snappy(duration: 0.25)) { isOpen.toggle() } } label: {
+            HStack(spacing: 12) {
                 Image(nsImage: AppRules.app(id).icon).resizable().frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(AppRules.app(id).name).fontWeight(.medium)
                     Text(summary).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                 }
+                Spacer()
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(.tertiary)
+                    .rotationEffect(.degrees(isOpen ? 90 : 0))
             }
             .contentShape(Rectangle())
-            .onTapGesture { isOpen.toggle() }
         }
+        .buttonStyle(.plain)
+        .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
     }
 
-    /// What the edge would do here without this rule.
-    private func everywhere(_ edge: Edge) -> EdgeJob {
+    /// What the edge would do here without this rule, in words.
+    private func withoutRule(_ edge: Edge) -> String {
         var settings = PlanStore.shared.settings
         settings.apps = [:]
-        return Plan(settings: settings, app: FrontApp(bundleID: id)).job(for: edge)
+        let here = Plan(settings: settings, app: FrontApp(bundleID: id)).job(for: edge)
+        let isUsual = here == Plan(settings: settings).job(for: edge)
+        return "\(isUsual ? "Same as everywhere" : "Built in") (\(here.title.lowercased(with: .current)))"
     }
 
     private var summary: String {

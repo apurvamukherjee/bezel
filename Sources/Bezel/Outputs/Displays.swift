@@ -37,7 +37,8 @@ final class Display: @unchecked Sendable {
         self.id = id
         self.route = route
         self.level = level
-        send = LatestWins(label: "bezel.display.\(id)") { [unowned self] in apply($0) }
+        // Weak, because a display can be unplugged with a level still on its way to it.
+        send = LatestWins(label: "bezel.display.\(id)") { [weak self] in self?.apply($0) }
     }
 
     /// The level now. Displays that answer at once are asked, as the keys, Control Centre or
