@@ -17,5 +17,17 @@ for m in re.finditer(b'Ilocblob',d):
 P
   hdiutil detach -force "$V" >/dev/null
 }
-shot /tmp/old.dmg old
-shot /tmp/release/build/Bezel-0.4.0.dmg new
+( sleep 120; pkill osascript ) & W=$!
+VERSION=0.4.0 BUILD=7 scripts/make-dmg.sh > /tmp/dmg.txt 2>&1; echo "dmg exit $?"; tail -3 /tmp/dmg.txt; kill $W
+/tmp/tool dark 0; pkill -f "tool backdrop"
+shot build/Bezel-0.4.0.dmg new
+open build/Bezel-0.4.0.dmg; sleep 5
+for id in $(swift - 2>/dev/null <<'Q'
+import CoreGraphics
+import Foundation
+let l = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+for w in l where (w[kCGWindowOwnerName as String] as? String) == "Finder" && (w[kCGWindowLayer as String] as? Int) == 0 {
+    let b = w[kCGWindowBounds as String] as! [String: Double]; if b["Width"]! < 900 { print(w[kCGWindowNumber as String]!) }
+}
+Q
+); do screencapture -x -l$id $OUT/dmg-window.png; done
