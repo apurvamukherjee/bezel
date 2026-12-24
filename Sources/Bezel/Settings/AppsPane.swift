@@ -31,8 +31,8 @@ struct AppsPane: View {
                 if followsApps, !known.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(known, id: \.self) { id in
-                            Image(nsImage: AppRules.icon(of: id)).resizable().frame(width: 24, height: 24)
-                                .help("\(AppRules.name(of: id)): \((AppContext.presets[id] ?? .nothing).title.lowercased(with: .current))")
+                            Image(nsImage: AppRules.app(id).icon).resizable().frame(width: 24, height: 24)
+                                .help("\(AppRules.app(id).name): \((AppContext.presets[id] ?? .nothing).title.lowercased(with: .current))")
                         }
                         Text("on this Mac").font(.callout).foregroundStyle(.secondary)
                     }
@@ -50,10 +50,10 @@ struct AppsPane: View {
     }
 
     private var ids: [String] {
-        rules.keys.sorted { AppRules.name(of: $0).localizedStandardCompare(AppRules.name(of: $1)) == .orderedAscending }
+        rules.keys.sorted { AppRules.app($0).name.localizedStandardCompare(AppRules.app($1).name) == .orderedAscending }
     }
 
-    private var known: [String] { AppContext.presets.keys.filter { AppRules.url(of: $0) != nil }.sorted() }
+    private var known: [String] { AppContext.presets.keys.filter { AppRules.app($0).isInstalled }.sorted() }
 
     /// The apps that are open, since the one someone has in mind usually is, and any other by hand.
     private var addMenu: some View {
@@ -102,9 +102,9 @@ private struct RuleRow: View {
             }
         } label: {
             HStack(spacing: 10) {
-                Image(nsImage: AppRules.icon(of: id)).resizable().frame(width: 28, height: 28)
+                Image(nsImage: AppRules.app(id).icon).resizable().frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(AppRules.name(of: id)).fontWeight(.medium)
+                    Text(AppRules.app(id).name).fontWeight(.medium)
                     Text(summary).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                 }
             }

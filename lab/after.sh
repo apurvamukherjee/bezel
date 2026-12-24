@@ -1,6 +1,6 @@
 #!/bin/bash
 OUT=$1; . lab/lib.sh; . lab/desk.sh
-say settings window
+say settings window; for id in $(ps ax -o pid=,comm= | grep -i replay | cut -d" " -f1); do kill $id; done 2>/dev/null
 defaults delete $ID 2>/dev/null
 key onboarded -bool true; key welcomeDone -bool true; key newsRead -int 4; key windowGestures -bool true
 rules; key holdBottomRight keepAwake; key cornerBottomLeft switchOutput

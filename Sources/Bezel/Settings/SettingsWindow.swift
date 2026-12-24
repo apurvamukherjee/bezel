@@ -45,6 +45,7 @@ enum SettingsWindow {
         if let closeObserver { NotificationCenter.default.removeObserver(closeObserver) }
         closeObserver = nil
         LiveTrackpad.shared.close()
+        AppRules.forgetApps()
         // Drop the window after it finishes closing, not inside its own notification.
         DispatchQueue.main.async { MainActor.assumeIsolated { window = nil } }
     }

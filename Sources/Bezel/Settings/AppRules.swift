@@ -36,14 +36,26 @@ enum AppRules {
         PlanStore.shared.reload()
     }
 
-    /// An app as Finder shows it, or its identifier when it is no longer on this Mac.
-    static func name(of id: String) -> String {
-        url(of: id).map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } ?? id
+    /// An app as Finder shows it, or by its identifier when it is no longer on this Mac.
+    struct App {
+        let name: String
+        let icon: NSImage
+        let isInstalled: Bool
     }
 
-    static func icon(of id: String) -> NSImage {
-        url(of: id).map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSWorkspace.shared.icon(for: .applicationBundle)
+    /// Asking macOS about an app takes milliseconds and a pane asks on every redraw, so the
+    /// answers are kept until the settings window closes.
+    private static var known: [String: App] = [:]
+
+    static func app(_ id: String) -> App {
+        if let app = known[id] { return app }
+        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
+        let name = url.map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") }
+        let icon = url.map { NSWorkspace.shared.icon(forFile: $0.path) }
+        let app = App(name: name ?? id, icon: icon ?? NSWorkspace.shared.icon(for: .applicationBundle), isInstalled: url != nil)
+        known[id] = app
+        return app
     }
 
-    static func url(of id: String) -> URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) }
+    static func forgetApps() { known = [:] }
 }
