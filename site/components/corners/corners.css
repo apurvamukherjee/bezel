@@ -90,7 +90,7 @@
   .rig { position: relative; top: auto; width: 100%; }
   .gesture { margin: 0; justify-self: start; }
   .pad.small .caption { inset: 24% 15% 52%; font-size: 19px; } .pad.small .caption span { display: none; }
-  .pad.small .corner em { max-width: 136px; font-size: 12px; }
+  .pad.small .corner em { max-width: 172px; font-size: 12px; }
   .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -30px 0 0; gap: 8px; }
   .actions span { padding: 13px; border-radius: 18px; font-size: .84rem; aspect-ratio: 1; }
 }
