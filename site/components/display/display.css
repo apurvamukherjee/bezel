@@ -1,6 +1,8 @@
 /* The window is the display, so the picture is the wallpaper and the window's edge is the glass's. */
 .wall { --right: .3; --left: 1; --top: 0; background: #2c1e33; color: #fff; --lift: max(9svh, 84px); }
 .wall > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The sun stands clear of the words. */
+.wall > svg circle { transform-box: fill-box; transform-origin: center; transform: translateX(112px); }
 .dimmed { position: absolute; inset: 0; background: #05030a; opacity: calc((1 - var(--left)) * .84); }
 .wall .big { --cap: min(15.5svh, 10rem); position: absolute; left: var(--gutter); top: max(17svh, 150px); }
 .tell { position: absolute; left: var(--gutter); bottom: var(--lift); width: min(31em, 38vw); display: grid; gap: 22px; justify-items: start; }
@@ -43,17 +45,18 @@
 .wall > .hud svg { width: 30px; }
 
 @media (max-width: 899px) {
-  .wall { --lift: 78px; --wide: min(calc(100vw - 148px), 43svh, 480px); display: flex; flex-direction: column; gap: 14px; padding: clamp(92px, 16svh, 134px) var(--gutter) var(--lift); }
-  .wall::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 14%, rgb(20 11 28 / .8) 46%); }
+  .wall { --lift: 78px; --across: min(calc(100vw - 148px), 43svh, 480px); display: flex; flex-direction: column; gap: 14px; padding: clamp(92px, 16svh, 134px) var(--gutter) var(--lift); }
+  .wall::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 20%, rgb(20 11 28 / .78) 44%); }
+  .wall > svg circle { transform: translate(-45px, -30px) scale(.7); }
   .wall > * { z-index: 2; } .wall > svg, .wall > .dimmed { z-index: 0; } .wall > .swell, .wall > .hud { z-index: 3; }
   .wall .big { --cap: 10svh; position: relative; inset: auto; }
-  .wall .pad { --pad: var(--wide); position: relative; inset: auto; align-self: center; margin-top: 18px; }
+  .wall .pad { --pad: var(--across); position: relative; inset: auto; align-self: center; margin-top: 18px; }
   .wall .caption span { font-size: 14px; }
   .tell { position: relative; inset: auto; width: auto; margin-top: auto; gap: 14px; }
   .wall .lead { font-size: 1rem; }
   .swell { --depth: 60px; --ear: 18px; } .swell svg { width: 26px; } .swell span { font-size: 14px; }
   /* Beside the pad, which leaves room for it, so it never covers a word. */
-  .swell.right, .swell.left { top: auto; bottom: calc(var(--lift) + var(--wide) * .298 - 104px); height: 208px; margin-top: 0; border-radius: 26px 0 0 26px; gap: 14px; } .swell.left { border-radius: 0 26px 26px 0; }
+  .swell.right, .swell.left { top: auto; bottom: calc(var(--lift) + var(--across) * .298 - 104px); height: 208px; margin-top: 0; border-radius: 26px 0 0 26px; gap: 14px; } .swell.left { border-radius: 0 26px 26px 0; }
   .swell.right > i, .swell.left > i { width: 9px; }
   .swell.top { --notch: 66px; --hangs: 48px; --long: 100vw; border-radius: 0; } .swell.top > i { height: 9px; }
   .swell.bottom { --depth: 58px; }
@@ -61,6 +64,7 @@
 }
 @media (max-height: 520px) {
   .wall { min-height: 0; --lift: 22px; display: block; padding: 0; }
+  .wall > svg circle { transform: translate(60px, -20px); }
   .wall .big { position: absolute; left: calc(var(--gutter) + 48px); top: 118px; --cap: 12svh; }
   .wall .pad { --pad: min(31vw, 58svh); position: absolute; right: calc(var(--gutter) + 70px); bottom: var(--lift); }
   .tell { position: absolute; left: calc(var(--gutter) + 48px); width: 48vw; bottom: 22px; } .wall .lead { display: none; }
