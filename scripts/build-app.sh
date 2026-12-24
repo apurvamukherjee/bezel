@@ -2,20 +2,28 @@
 # Builds a release Bezel.app into build/.
 #   scripts/build-app.sh            ad-hoc signed, for this Mac
 #   SIGN_ID="Developer ID Application: …" scripts/build-app.sh
+#   REPLAY=1 scripts/build-app.sh   build/Bezel-replay.app, which plays touches from standard
+#                                   input (see Sources/Bezel/Debug/Replay.swift); never for release
 set -eu
 cd "$(dirname "$0")/.."
 
 VERSION="${VERSION:-0.1.0}"
 BUILD="${BUILD:-1}"
 APP=build/Bezel.app
+set -- -c release --arch arm64
+if [ -n "${REPLAY:-}" ]; then
+    APP=build/Bezel-replay.app
+    # A folder of its own, so a normal build never picks up objects made with the flag.
+    set -- "$@" -Xswiftc -DREPLAY --scratch-path .build/replay
+fi
 
-swift build -c release --arch arm64
-BIN="$(swift build -c release --arch arm64 --show-bin-path)/Bezel"
+swift build "$@"
+BIN="$(swift build "$@" --show-bin-path)/Bezel"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Bezel"
-strip -x "$APP/Contents/MacOS/Bezel"
+[ -n "${REPLAY:-}" ] || strip -x "$APP/Contents/MacOS/Bezel"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
