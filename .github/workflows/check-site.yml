@@ -5,7 +5,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: check-site-scroll
+  group: check-site-scroll-2
   cancel-in-progress: true
 jobs:
   build:
@@ -25,7 +25,7 @@ jobs:
   scroll:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 6
     strategy:
       fail-fast: false
       matrix:
