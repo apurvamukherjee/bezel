@@ -3,7 +3,8 @@ import Testing
 @testable import BezelCore
 
 @Test func keyCombosSurviveBeingSaved() {
-    for combo in [KeyCombo(6, .command), KeyCombo(124), KeyCombo(48, [.control, .shift]), KeyCombo(3, [.function, .control, .option, .shift, .command])] {
+    let everything: KeyCombo.Modifiers = [.function, .control, .option, .shift, .command]
+    for combo in [KeyCombo(6, .command), KeyCombo(124), KeyCombo(48, [.control, .shift]), KeyCombo(3, everything)] {
         #expect(KeyCombo(rawValue: combo.rawValue) == combo)
     }
     #expect(KeyCombo(6, [.shift, .command]).rawValue == "shift+cmd+6")
@@ -21,7 +22,8 @@ import Testing
 }
 
 @Test func jobsSurviveBeingSaved() {
-    let all = EdgeJob.ready + [.nothing, .keys(back: nil, forward: nil), .keys(back: KeyCombo(33, .command), forward: KeyCombo(30, .command))]
+    let own = EdgeJob.keys(back: KeyCombo(33, .command), forward: KeyCombo(30, .command))
+    let all = EdgeJob.ready + [.nothing, .keys(back: nil, forward: nil), own]
     for job in all { #expect(EdgeJob(rawValue: job.rawValue) == job) }
     #expect(EdgeJob(rawValue: "teleport") == nil)
 }

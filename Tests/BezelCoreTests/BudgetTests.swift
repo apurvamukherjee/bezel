@@ -45,7 +45,8 @@ private func nanosecondsPerFrame(frames: Int, _ body: (Int) -> Void) -> Double {
     var recognizer = EdgeRecognizer(layout: layout)
     let cost = nanosecondsPerFrame(frames: 200_000) { frame in
         // Lifts every tenth frame, so most frames are spent waiting to become a hold.
-        _ = recognizer.frame(time: Double(frame) * 0.008, touching: frame % 10 == 0 ? 0 : 1, id: 1, position: Vec2(138, 82), allowed: { true })
+        let down = frame % 10 == 0 ? 0 : 1
+        _ = recognizer.frame(time: Double(frame) * 0.008, touching: down, id: 1, position: Vec2(138, 82), allowed: { true })
     }
     #expect(cost < 2_000 * slack, "\(cost) ns per frame")
 }

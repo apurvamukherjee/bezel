@@ -1,0 +1,28 @@
+# Temporary: builds Bezel on a Mac, runs it and pictures it. Lives only on check/app.
+name: check app intel
+on:
+  push:
+    branches: [check/app]
+    paths: [lab/go-intel]
+permissions:
+  contents: write
+concurrency:
+  group: check-app-intel
+  cancel-in-progress: true
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - name: Build and picture each push, until it goes quiet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT_BRANCH: check/app-out-${{ matrix.os }}
+        run: bash lab/loop.sh

@@ -13,7 +13,8 @@ public struct KeyCombo: Hashable, Sendable {
 
         /// In the order macOS writes them.
         fileprivate static let named: [(modifier: Modifiers, name: String, symbol: String)] = [
-            (.function, "fn", "fn "), (.control, "ctrl", "⌃"), (.option, "opt", "⌥"), (.shift, "shift", "⇧"), (.command, "cmd", "⌘"),
+            (.function, "fn", "fn "), (.control, "ctrl", "⌃"), (.option, "opt", "⌥"),
+            (.shift, "shift", "⇧"), (.command, "cmd", "⌘"),
         ]
 
         public var symbols: String { Self.named.filter { contains($0.modifier) }.map(\.symbol).joined() }

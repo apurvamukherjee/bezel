@@ -49,7 +49,10 @@ struct AppsPane: View {
         }
     }
 
-    private var ids: [String] { rules.keys.sorted { AppRules.name(of: $0).localizedStandardCompare(AppRules.name(of: $1)) == .orderedAscending } }
+    private var ids: [String] {
+        rules.keys.sorted { AppRules.name(of: $0).localizedStandardCompare(AppRules.name(of: $1)) == .orderedAscending }
+    }
+
     private var known: [String] { AppContext.presets.keys.filter { AppRules.url(of: $0) != nil }.sorted() }
 
     /// The apps that are open, since the one someone has in mind usually is, and any other by hand.

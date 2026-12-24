@@ -193,7 +193,8 @@ final class TrackpadMapView: NSView {
             path.stroke()
         }
         guard let icon = symbol(action.symbol, points: isMenu ? 9 : 12, NSColor.white.withAlphaComponent(0.92 * alpha)) else { return }
-        icon.draw(at: CGPoint(x: centre.x - icon.size.width / 2, y: centre.y - icon.size.height / 2), from: .zero, operation: .sourceOver, fraction: 1)
+        let origin = CGPoint(x: centre.x - icon.size.width / 2, y: centre.y - icon.size.height / 2)
+        icon.draw(at: origin, from: .zero, operation: .sourceOver, fraction: 1)
     }
 
     /// A corner's square, moved a little inward so what is drawn in it clears the curve.

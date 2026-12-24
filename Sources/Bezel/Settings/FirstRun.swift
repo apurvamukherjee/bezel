@@ -119,7 +119,8 @@ private struct WhatsNew: View {
             line("rectangle.dashed", "Any job on any edge", "Click the drawing above. Corners can be held as well as double-tapped.")
             line("app.badge", "Rules for each app", "Undo on an edge in one app, tabs in another, nothing at all in a third.")
             HStack(alignment: .top) {
-                line("rectangle.righthalf.inset.filled", "Levels on the edge of the screen", "The display's own border swells beside your finger.")
+                line("rectangle.righthalf.inset.filled", "Levels on the edge of the screen",
+                     "The display's own border swells beside your finger.")
                 Button(display == .edge ? "Show It" : "Turn On") {
                     display = .edge
                     PlanStore.shared.reload()

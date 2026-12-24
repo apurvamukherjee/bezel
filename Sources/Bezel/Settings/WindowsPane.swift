@@ -15,7 +15,8 @@ struct WindowsPane: View {
             Section {
                 Toggle(isOn: $windowGestures) {
                     Text("Snap windows with a swipe")
-                    Text("Put the pointer on a window's title bar and swipe two fingers. A preview shows where it will land; lift to let go.")
+                    Text("Put the pointer on a window's title bar and swipe two fingers. "
+                        + "A preview shows where it will land; lift to let go.")
                 }
                 Grid(horizontalSpacing: 14, verticalSpacing: 14) {
                     GridRow {
@@ -47,7 +48,8 @@ struct WindowsPane: View {
                         }
                     } label: {
                         Label("macOS tiles windows dragged to an edge, too", systemImage: "exclamationmark.triangle")
-                        Text("Both can move the same window. Turn off “Drag windows to screen edges to tile” to leave snapping to bezel.")
+                        Text("Both can move the same window. Turn off “Drag windows to screen edges to tile” "
+                            + "to leave snapping to bezel.")
                     }
                 }
             }

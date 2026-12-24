@@ -66,9 +66,10 @@ final class EdgeHUD {
         label.stringValue = content.text
         label.isHidden = layout.label == nil
         if let rect = layout.label { label.frame = place(rect, layout) }
-        label.font = content.level == nil ? .systemFont(ofSize: 13, weight: .semibold) : .monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
-        label.textColor = content.level == nil ? .white : .white.withAlphaComponent(0.7)
-        label.alignment = content.level == nil ? .left : .center
+        let named = content.level == nil
+        label.font = named ? .systemFont(ofSize: 13, weight: .semibold) : .monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
+        label.textColor = named ? .white : .white.withAlphaComponent(0.7)
+        label.alignment = named ? .left : .center
         track.isHidden = layout.bar == nil
         if let bar = layout.bar, let level = content.level {
             track.frame = place(bar, layout)

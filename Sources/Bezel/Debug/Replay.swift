@@ -15,6 +15,9 @@ import BezelCore
 ///     lift
 ///     tap topRight 2            taps in a corner
 ///     hold topRight 0.7         a finger resting in a corner
+///     pointer 400 60            puts the pointer there, from the top left of the screen
+///     swipe 0 20                two fingers across the middle, by so many millimetres
+///     drag 0 20                 the same, leaving them down
 ///     front com.apple.Safari    as if that app came to the front
 ///     settings trackpad         opens the settings window on a pane
 ///     menu                      opens the menu
@@ -65,6 +68,11 @@ enum Replay {
                 guard words.count > 1, let corner = Corner(words[1]) else { return }
                 move(from: point(corner), to: point(corner), seconds: number(2, 0.7))
                 frame(nil)
+            case "pointer": CGWarpMouseCursorPosition(CGPoint(x: number(1, 0), y: number(2, 0)))
+            case "swipe", "drag":
+                let start = Vec2(surface.x / 2, surface.y / 2)
+                move(from: start, to: Vec2(start.x + number(1, 0), start.y + number(2, 0)), seconds: 0.4, fingers: 2)
+                if words[0] == "swipe" { frame(nil) }
             case "wait": Thread.sleep(forTimeInterval: number(1, 0.5))
             case "front": PlanStore.shared.set(app: FrontApp(bundleID: words.count > 1 ? words[1] : nil))
             case "settings":
@@ -76,26 +84,29 @@ enum Replay {
             }
         }
 
-        private func move(from start: Vec2, to end: Vec2, seconds: Double) {
+        private func move(from start: Vec2, to end: Vec2, seconds: Double, fingers: Int = 1) {
             let frames = max(Int(seconds * 125), 1)
             for step in 0 ... frames {
                 // Eases in and out, as a finger does.
                 let t = Double(step) / Double(frames), eased = t * t * (3 - 2 * t)
-                frame(Vec2(start.x + (end.x - start.x) * eased, start.y + (end.y - start.y) * eased))
+                frame(Vec2(start.x + (end.x - start.x) * eased, start.y + (end.y - start.y) * eased), fingers: fingers)
                 Thread.sleep(forTimeInterval: 0.008)
             }
         }
 
-        private func frame(_ point: Vec2?) {
+        private func frame(_ point: Vec2?, fingers: Int = 1) {
             time += 0.008
             guard let point else { return session.handle(touches: nil, count: 0, time: time) }
-            var touch = MTTouch(
-                frame: 0, timestamp: time, identifier: 1, state: 4, fingerID: 1, handID: 1,
-                x: Float(point.x / surface.x), y: Float(point.y / surface.y), velocityX: 0, velocityY: 0, total: 1, pressure: 0,
-                angle: 0, majorAxis: 9, minorAxis: 8, absoluteX: 0, absoluteY: 0, absoluteVelocityX: 0, absoluteVelocityY: 0,
-                field14: 0, field15: 0, density: 1
-            )
-            withUnsafeMutableBytes(of: &touch) { session.handle(touches: $0.baseAddress, count: 1, time: time) }
+            var touches = (0 ..< fingers).map { finger in
+                MTTouch(
+                    frame: 0, timestamp: time, identifier: Int32(finger + 1), state: 4, fingerID: 1, handID: 1,
+                    // Two fingers sit 20 mm apart.
+                    x: Float((point.x + Double(finger) * 20) / surface.x), y: Float(point.y / surface.y),
+                    velocityX: 0, velocityY: 0, total: 1, pressure: 0, angle: 0, majorAxis: 9, minorAxis: 8,
+                    absoluteX: 0, absoluteY: 0, absoluteVelocityX: 0, absoluteVelocityY: 0, field14: 0, field15: 0, density: 1
+                )
+            }
+            touches.withUnsafeMutableBytes { session.handle(touches: $0.baseAddress, count: Int32(fingers), time: time) }
         }
 
         private func point(_ edge: Edge, _ along: Double) -> Vec2 {

@@ -51,8 +51,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         return item
     }
 
+    /// A line to read, not to click.
+    private func note(_ text: String) -> NSMenuItem { NSMenuItem(title: text, action: nil, keyEquivalent: "") }
+
     private func addPermissionAndTrackpad(to menu: NSMenu) {
-        if TouchEngine.shared.deviceCount == 0 { menu.addItem(NSMenuItem(title: "No trackpad found", action: nil, keyEquivalent: "")) }
+        if TouchEngine.shared.deviceCount == 0 { menu.addItem(note("No trackpad found")) }
         if !AXIsProcessTrusted() {
             menu.addItem(ActionItem("Allow Accessibility…") { Permissions.requestAccessibility(openSettings: true) })
         }
@@ -60,9 +63,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     private func addPause(to menu: NSMenu) {
         if let end = Pause.end {
-            let sameDay = Calendar.current.isDateInToday(end)
             let time = end.formatted(date: .omitted, time: .shortened)
-            menu.addItem(NSMenuItem(title: sameDay ? "Paused until \(time)" : "Paused until tomorrow, \(time)", action: nil, keyEquivalent: ""))
+            menu.addItem(note(Calendar.current.isDateInToday(end) ? "Paused until \(time)" : "Paused until tomorrow, \(time)"))
             menu.addItem(ActionItem("Resume Now") { [weak self] in
                 Pause.cancel()
                 self?.refreshMark()
