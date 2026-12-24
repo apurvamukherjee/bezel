@@ -47,7 +47,7 @@
 @media (max-width: 899px) {
   .wall { --lift: 78px; --across: min(calc(100vw - 148px), 43svh, 480px); display: flex; flex-direction: column; gap: 10px; padding: clamp(92px, 18.4svh, 134px) var(--gutter) var(--lift); }
   .wall::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 20%, rgb(20 11 28 / .78) 44%); }
-  .wall > svg circle { transform: translate(-45px, -30px) scale(.7); }
+  .wall > svg circle { transform: translate(-42px, -24px) scale(.6); }
   .wall > * { z-index: 2; } .wall > svg, .wall > .dimmed { z-index: 0; } .wall > .swell, .wall > .hud { z-index: 3; }
   .wall .big { --cap: 10svh; position: relative; inset: auto; }
   .wall .pad { --pad: var(--across); position: relative; inset: auto; align-self: center; margin-top: 16px; }

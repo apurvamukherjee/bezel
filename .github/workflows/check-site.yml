@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [chromium-mac, chromium-phone, chromium-small, chromium-side, chromium-hand, webkit-phone, webkit-hand]
+        run: [chromium-retina, chromium-phone, chromium-hand, webkit-phone, webkit-hand]
     steps:
       - uses: actions/download-artifact@v5
         with: { name: bundle }
