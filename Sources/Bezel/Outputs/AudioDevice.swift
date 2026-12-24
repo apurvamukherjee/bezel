@@ -111,12 +111,15 @@ struct AudioDevice: Sendable, Equatable {
 
     // MARK: Properties
 
+    /// What a CoreAudio property can hold here: something with no references in it.
+    private typealias Number = ExpressibleByIntegerLiteral & BitwiseCopyable
+
     private static func address(_ selector: AudioObjectPropertySelector,
                                 _ scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> AudioObjectPropertyAddress {
         AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
     }
 
-    private static func get<T: ExpressibleByIntegerLiteral>(_ id: AudioObjectID, _ address: AudioObjectPropertyAddress) -> T? {
+    private static func get<T: Number>(_ id: AudioObjectID, _ address: AudioObjectPropertyAddress) -> T? {
         var address = address
         var value: T = 0
         var size = UInt32(MemoryLayout<T>.size)
@@ -134,7 +137,7 @@ struct AudioDevice: Sendable, Equatable {
                                           UInt32(MemoryLayout<AudioObjectID>.size), &id) == noErr
     }
 
-    private func read<T: ExpressibleByIntegerLiteral>(_ selector: AudioObjectPropertySelector) -> T? {
+    private func read<T: Number>(_ selector: AudioObjectPropertySelector) -> T? {
         Self.get(id, Self.address(selector, direction.scope))
     }
 
@@ -147,7 +150,7 @@ struct AudioDevice: Sendable, Equatable {
             && settable.boolValue
     }
 
-    private func write<T>(_ selector: AudioObjectPropertySelector, _ value: T) {
+    private func write<T: BitwiseCopyable>(_ selector: AudioObjectPropertySelector, _ value: T) {
         var address = Self.address(selector, direction.scope)
         var value = value
         let status = AudioObjectSetPropertyData(id, &address, 0, nil, UInt32(MemoryLayout<T>.size), &value)
