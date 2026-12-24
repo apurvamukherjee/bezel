@@ -18,8 +18,8 @@ do_ slide right 80 5 0.5; do_ slide right 80 5 0.5; sleep 0.4; v=$(out); ok "it 
 fresh; key levelDisplay -int 1; key jobLeft microphone; key reversedEdges -int 1; osascript -e 'set volume input volume 50'
 start; do_ slide left 40 20 0.4; sleep 0.4; v=$(in_); ok "microphone job, reversed: sliding down raises it" $(between $v 78 95) "50 to $v"
 fresh; key cornerTopRight muteMic; key levelDisplay -int 1; osascript -e 'set volume input volume 60'
-start; do_ tap topRight 2; sleep 0.5; v=$(in_); screencapture -x $OUT/hud-mic.png
-do_ tap topRight 2; sleep 0.5; w=$(in_); ok "mute microphone, and back" $([ "$v" != "$w" ] || osascript -e 'get volume settings' | grep -q "input volume:60" && echo yes || echo no) "$v then $w"
+start; do_ tap topRight 2; sleep 0.5; v=$(in_); muted=$(/tmp/tool muted); screencapture -x $OUT/hud-mic.png
+do_ tap topRight 2; sleep 0.5; w=$(in_); ok "mute microphone, and back" $([ "$v" = 60 ] && [ "$w" = 60 ] && [ "$muted" = 1 ] && [ "$(/tmp/tool muted)" = 0 ] && echo yes || echo no) "muted $muted, then $(/tmp/tool muted); level $w"
 
 fresh; key levelDisplay -int 1; defaults write $ID appRules -dict com.apple.Safari '{right=nothing;left=volume;}' com.apple.Terminal '{rests=yes;}'
 osascript -e 'set volume output volume 50'; start
@@ -30,7 +30,7 @@ do_ front com.apple.Notes; do_ slide right 40 20 0.3; sleep 0.3; w=$(out); ok "e
 
 fresh; key levelDisplay -int 1; key pausedUntil -float $(( $(date +%s) - 978307200 + 6 )); osascript -e 'set volume output volume 50'
 start; do_ slide right 20 40 0.3; sleep 0.3; v=$(out); ok "a pause outlives a restart" $(between $v 49 51) "$v"
-sleep 5; do_ slide right 20 40 0.3; sleep 0.3; v=$(out); ok "and ends by itself" $(between $v 80 92) "$v"
+sleep 6; do_ slide right 20 40 0.3; sleep 0.3; v=$(out); defaults read $ID pausedUntil 2>&1 | tail -1; ok "and ends by itself" $(between $v 80 92) "$v"
 
 fresh; key settingsVersion -int 0; key swapSides -bool true; key edgeTop -bool false; key bottomApps -bool true; key reverseSwipe -bool true; key excludedApps -array com.example.a
 start; r="$(defaults read $ID jobRight) $(defaults read $ID jobLeft) $(defaults read $ID jobTop) $(defaults read $ID jobBottom) $(defaults read $ID reversedEdges) $(defaults read $ID appRules | tr -d ' \n')"

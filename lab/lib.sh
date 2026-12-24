@@ -12,7 +12,7 @@ start() { # start [args]: runs the replay build with a pipe to it
   PID=$!; sent=0; sleep 2
   kill -0 $PID 2>/dev/null || { echo "crashed at launch"; head -c 1500 /tmp/replay.log; sleep 4; python3 lab/crash.py; publish crashed; exit 1; }
 }
-stop() { [ -n "${PID:-}" ] && kill $PID 2>/dev/null; pkill -x Bezel 2>/dev/null; sleep 0.6; PID=; }
+stop() { [ -n "${PID:-}" ] && kill -9 $PID 2>/dev/null; pkill -9 -x Bezel 2>/dev/null; sleep 0.6; PID=; }
 do_() { # one replay command, waited for
   echo "$*" >&3; sent=$((sent+1))
   for _ in $(seq 60); do [ "$(grep -c '^done' /tmp/replay.log)" -ge $sent ] && return; sleep 0.03; done
@@ -26,11 +26,16 @@ window() { # window <file>: the settings window, with its shadow
 }
 area() { screencapture -x -R"$2" "$OUT/$1.png"; }
 dark() { /tmp/tool dark $1; sleep 1.2; }
-rules() { defaults write $ID appRules -dict com.apple.Safari '{left=undo;bottom=apps;}' com.apple.dt.Xcode '{top=tabs;bottom="keys:cmd+33,cmd+30";}' com.apple.Terminal '{rests=yes;}'; }
+rules() { defaults write $ID appRules -dict com.apple.Safari '{left=undo;bottom=apps;}' com.apple.Preview '{right=zoom;bottom="keys:cmd+33,cmd+30";}' com.apple.Terminal '{rests=yes;}'; }
 publish() { # publish <stage>: pushes what there is so far
   echo "$1" > $OUT/stage; git rev-parse HEAD > $OUT/commit
   cp /tmp/build.txt /tmp/test.txt $OUT/ 2>/dev/null
   rm -rf /tmp/lab-part; mkdir /tmp/lab-part
   ( cd /tmp/lab-part && git init -q && cp -R $OUT/. . && git add -A && git -c user.name="Apurva Mukherjee" -c user.email="apurvan.337@gmail.com" commit -qm "check output" \
     && git push -qf "https://x-access-token:${GH_TOKEN:-}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/$OUT_BRANCH" )
+}
+
+click() { # click <x> <y>: a real click, from the settings window's top left
+  local at=$(/tmp/windows Bezel | awk '$2==0 && $5=="on" {print $4; exit}')
+  /tmp/tool click $(( ${at%,*} + $1 )) $(( ${at#*,} + $2 )); sleep 0.8
 }

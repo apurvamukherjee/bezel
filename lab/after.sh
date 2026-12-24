@@ -9,8 +9,12 @@ for mode in 1 0; do
   start
   do_ settings trackpad; sleep 1; window $n-trackpad
   [ $mode = 1 ] && { do_ press right 20 52 0.4; window $n-trackpad-live; do_ lift; }
-  for p in apps windows feel general about; do do_ settings $p; sleep 0.7; window $n-$p; done
+  click 322 103; window $n-corner
+  for p in apps windows feel general about; do do_ settings $p; sleep 0.7; window $n-$p; [ $p = apps ] && { click 237 142; window $n-apps-open; }; done
 done
+dark 1; key newsRead -int 0; start; do_ settings trackpad; sleep 1; window dark-news
+key welcomeDone -bool false; start; do_ settings trackpad; sleep 1; window dark-welcome
+key welcomeDone -bool true; key newsRead -int 4; do_ menu; sleep 1; screencapture -x $OUT/menu-dark.png; dark 0
 grep -v ^done /tmp/replay.log | head
 say on screen
 key levelDisplay -int 1; start

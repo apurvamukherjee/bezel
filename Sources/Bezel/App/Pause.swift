@@ -7,7 +7,7 @@ import BezelCore
 enum Pause {
     private static let key = "pausedUntil"
     /// The only timer Bezel ever sets, and only while paused.
-    private static var resume: DispatchWorkItem?
+    private static var resume: DispatchSourceTimer?
 
     static var end: Date? {
         let end = Date(timeIntervalSinceReferenceDate: UserDefaults.standard.double(forKey: key))
@@ -30,10 +30,12 @@ enum Pause {
         resume = nil
         PlanStore.shared.set(paused: end != nil)
         guard let end else { return }
-        let work = DispatchWorkItem { MainActor.assumeIsolated { cancel() } }
-        resume = work
-        // Wall-clock, so the pause ends on time across sleep.
-        DispatchQueue.main.asyncAfter(wallDeadline: .now() + end.timeIntervalSinceNow, execute: work)
+        // Strict, or App Nap holds it back, and by the clock on the wall, so the pause ends on time across sleep.
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
+        timer.setEventHandler { MainActor.assumeIsolated { cancel() } }
+        timer.schedule(wallDeadline: .now() + end.timeIntervalSinceNow, leeway: .seconds(1))
+        timer.activate()
+        resume = timer
     }
 
     /// Eight in the morning, today if it is still to come.

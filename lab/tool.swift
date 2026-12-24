@@ -1,4 +1,5 @@
 import AppKit
+import CoreAudio
 // Lab only.  dark 0|1   size   modes   hidpi <width>   wallpaper <file>
 let args = CommandLine.arguments
 func arg(_ i: Int) -> String { args.count > i ? args[i] : "" }
@@ -31,5 +32,18 @@ case "wallpaper":
     let url = URL(fileURLWithPath: arg(2))
     try! rep.representation(using: .png, properties: [:])!.write(to: url)
     for s in NSScreen.screens { try? NSWorkspace.shared.setDesktopImageURL(url, for: s, options: [:]) }
+case "muted":
+    var a = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultInputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: 0)
+    var id = AudioObjectID(0), n = UInt32(4)
+    AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &a, 0, nil, &n, &id)
+    var m = UInt32(9); n = 4
+    var b = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyMute, mScope: kAudioObjectPropertyScopeInput, mElement: 0)
+    AudioObjectGetPropertyData(id, &b, 0, nil, &n, &m); print(m)
+case "click":
+    let p = CGPoint(x: Double(arg(2))!, y: Double(arg(3))!)
+    for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+        CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap); usleep(80_000)
+    }
+    CGWarpMouseCursorPosition(CGPoint(x: 5, y: 700))
 default: break
 }

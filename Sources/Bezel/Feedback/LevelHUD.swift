@@ -22,6 +22,18 @@ final class LevelHUD {
     private static let size = NSSize(width: 252, height: 50)
     private static let barWidth: CGFloat = 150
 
+    /// A mask rather than a corner radius, because the window's shadow follows only a mask.
+    private static let outline: NSImage = {
+        let radius = size.height / 2
+        let image = NSImage(size: NSSize(width: size.height + 1, height: size.height), flipped: false) { rect in
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: 0, left: radius, bottom: 0, right: radius)
+        image.resizingMode = .stretch
+        return image
+    }()
+
     private init() {}
 
     /// Without a level, the pill is a name only, such as the sound output just picked.
@@ -54,6 +66,7 @@ final class LevelHUD {
         if !panel.isVisible || panel.alphaValue < 1 { pop(panel) }
         panel.alphaValue = 1
         panel.orderFrontRegardless()
+        panel.invalidateShadow()
         fade.after(content.visibleFor) { [weak self] in self?.fadeOut() }
     }
 
@@ -92,9 +105,7 @@ final class LevelHUD {
         background.blendingMode = .behindWindow
         background.state = .active
         background.wantsLayer = true
-        background.layer?.cornerRadius = Self.size.height / 2
-        background.layer?.cornerCurve = .continuous
-        background.layer?.masksToBounds = true
+        background.maskImage = Self.outline
 
         icon.frame = NSRect(x: 16, y: 13, width: 24, height: 24)
         icon.contentTintColor = .labelColor
