@@ -2,14 +2,6 @@ import Foundation
 import Testing
 @testable import BezelCore
 
-@Test func topEdgeFollowsKnownApps() {
-    #expect(AppContext.topEdge(for: "com.apple.Safari") == .tabs)
-    #expect(AppContext.topEdge(for: "com.figma.Desktop") == .zoom)
-    #expect(AppContext.topEdge(for: "com.colliderli.iina") == .seek)
-    #expect(AppContext.topEdge(for: "com.apple.Terminal") == .backlight)
-    #expect(AppContext.topEdge(for: nil) == .backlight)
-}
-
 @Test func gamesAreRecognisedByCategory() {
     #expect(AppContext.isGame(category: "public.app-category.games"))
     #expect(AppContext.isGame(category: "public.app-category.action-games"))

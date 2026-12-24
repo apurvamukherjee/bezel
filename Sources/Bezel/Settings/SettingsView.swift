@@ -2,42 +2,39 @@ import SwiftUI
 
 /// The panes of the settings window, in sidebar order.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, edges, feel, corners, apps, more, about
+    case trackpad, apps, windows, feel, general, about
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .edges: "Edges"
-        case .feel: "Feel"
-        case .corners: "Corners"
+        case .trackpad: "Trackpad"
         case .apps: "Apps"
-        case .more: "More"
+        case .windows: "Windows"
+        case .feel: "Feel"
+        case .general: "General"
         case .about: "About"
         }
     }
 
     var symbol: String {
         switch self {
-        case .general: "switch.2"
-        case .edges: "rectangle.dashed"
-        case .feel: "hand.tap"
-        case .corners: "square.grid.2x2"
+        case .trackpad: "rectangle.dashed"
         case .apps: "app.badge"
-        case .more: "ellipsis"
+        case .windows: "macwindow"
+        case .feel: "hand.tap"
+        case .general: "switch.2"
         case .about: "info"
         }
     }
 
     var blurb: String {
         switch self {
-        case .general: "Bezel at a glance, and what it may do."
-        case .edges: "Which edges work, and how they respond."
-        case .feel: "Ticks, steps and the pointer while you slide."
-        case .corners: "Double-tap a corner for an action."
-        case .apps: "The top edge follows the app in front."
-        case .more: "The media strip, Magic Mouse and windows."
+        case .trackpad: "Click an edge or a corner to choose what it does."
+        case .apps: "Different jobs for different apps, or none at all."
+        case .windows: "Two fingers on a title bar move the window."
+        case .feel: "What you see and feel while you slide."
+        case .general: "Starting up, permission and your settings file."
         case .about: "Made for Macs that run all day."
         }
     }
@@ -46,52 +43,89 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 /// The settings window: the brand and the panes on a graphite sidebar, the
 /// chosen pane beside it. Reopens on the pane last viewed.
 struct SettingsView: View {
-    @AppStorage("settingsPane") private var selection = SettingsPane.general
+    @AppStorage("settingsPane") private var selection = SettingsPane.trackpad
 
     var body: some View {
-        NavigationSplitView {
-            VStack(alignment: .leading, spacing: 0) {
-                BrandHeader().padding(.horizontal, 10)
-                List(SettingsPane.allCases, selection: $selection) { pane in
-                    Label {
-                        Text(pane.title).foregroundStyle(.white)
-                    } icon: {
-                        PaneIcon(pane: pane)
-                    }
-                    .tag(pane)
-                }
-                .scrollContentBackground(.hidden)
-                .listStyle(.sidebar)
-            }
-            .padding(.top, 30)
-            .background(BrandBackground().ignoresSafeArea())
-            .environment(\.colorScheme, .dark)
-            .navigationSplitViewColumnWidth(min: 220, ideal: 220, max: 220)
-            .toolbar(removing: .sidebarToggle)
-        } detail: {
+        HStack(spacing: 0) {
+            Sidebar(selection: $selection)
             VStack(spacing: 0) {
-                PaneHeader(pane: selection)
+                if selection != .about { PaneHeader(pane: selection) }
                 pane(selection)
                     .formStyle(.grouped)
                     .scrollContentBackground(.hidden)
             }
-            .frame(minWidth: 500)
-            .background(PaneBackground())
-            .navigationTitle(selection.title)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(PaneBackground().ignoresSafeArea())
         }
-        .frame(minWidth: 740, minHeight: 600)
+        // The window's size is fixed, and the panes run up under its title bar.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
     }
 
     @ViewBuilder
     private func pane(_ pane: SettingsPane) -> some View {
         switch pane {
-        case .general: GeneralPane()
-        case .edges: EdgesPane()
-        case .feel: FeelPane()
-        case .corners: CornersPane()
+        case .trackpad: TrackpadPane()
         case .apps: AppsPane()
-        case .more: MorePane()
+        case .windows: WindowsPane()
+        case .feel: FeelPane()
+        case .general: GeneralPane()
         case .about: AboutPane()
         }
+    }
+}
+
+/// The panes on graphite, in Light and Dark alike. The chosen one is lit like an edge of the
+/// trackpad, not tinted with the accent colour.
+private struct Sidebar: View {
+    @Binding var selection: SettingsPane
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            BrandHeader()
+            ForEach(SettingsPane.allCases) { pane in
+                Button { selection = pane } label: { row(pane) }
+                    .buttonStyle(.plain)
+                    .focusable(false)
+                    .accessibilityAddTraits(selection == pane ? .isSelected : [])
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 44)
+        .frame(width: 204)
+        .frame(maxHeight: .infinity)
+        .background(BrandBackground().ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .focusable()
+        .focusEffectDisabled()
+        .focused($focused)
+        .onMoveCommand { direction in
+            let panes = SettingsPane.allCases
+            guard let index = panes.firstIndex(of: selection) else { return }
+            if direction == .down { selection = panes[min(index + 1, panes.count - 1)] }
+            if direction == .up { selection = panes[max(index - 1, 0)] }
+        }
+        .onAppear { focused = true }
+    }
+
+    private func row(_ pane: SettingsPane) -> some View {
+        HStack(spacing: 9) {
+            PaneIcon(pane: pane)
+            Text(pane.title).fontWeight(selection == pane ? .semibold : .regular).foregroundStyle(.white)
+            Spacer()
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 34)
+        .background {
+            if selection == pane {
+                RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.white.opacity(0.14))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(.white).frame(width: 3, height: 16).shadow(color: .white.opacity(0.8), radius: 4)
+                    }
+            }
+        }
+        .contentShape(Rectangle())
     }
 }

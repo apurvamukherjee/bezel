@@ -1,31 +1,17 @@
 import Foundation
 
-/// What the top edge does, given the app in front.
-public enum TopEdgeMode: Sendable, Equatable {
-    /// Keyboard light, everywhere without a preset.
-    case backlight
-    /// Previous and next tab.
-    case tabs
-    /// Zoom out and in.
-    case zoom
-    /// Seek back and forward.
-    case seek
-}
-
-/// How the app in front changes the edges. Decided once per slide, never per frame.
+/// What Bezel knows about apps without being told.
 public enum AppContext {
-    // shortcut: a fixed table of well-known apps; make presets editable if people ask for their own.
-    private static let presets: [String: TopEdgeMode] = [
+    /// Apps whose top edge has an obvious job. A rule of the person's own wins over these.
+    public static let presets: [String: EdgeJob] = [
         "com.apple.Safari": .tabs, "com.google.Chrome": .tabs, "company.thebrowser.Browser": .tabs,
         "org.mozilla.firefox": .tabs, "com.microsoft.edgemac": .tabs, "com.brave.Browser": .tabs,
-        "com.vivaldi.Vivaldi": .tabs,
+        "com.vivaldi.Vivaldi": .tabs, "com.operasoftware.Opera": .tabs, "app.zen-browser.zen": .tabs,
         "com.figma.Desktop": .zoom, "com.apple.Preview": .zoom, "com.bohemiancoding.sketch3": .zoom,
-        "com.colliderli.iina": .seek,
+        "com.colliderli.iina": .arrows,
     ]
 
-    public static func topEdge(for bundleID: String?) -> TopEdgeMode {
-        bundleID.flatMap { presets[$0] } ?? .backlight
-    }
+    public static func topEdge(for bundleID: String?) -> EdgeJob? { bundleID.flatMap { presets[$0] } }
 
     /// Games carry `public.app-category.games` or one of its subcategories,
     /// such as `public.app-category.action-games`.

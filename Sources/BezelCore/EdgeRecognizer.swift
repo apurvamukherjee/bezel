@@ -7,6 +7,8 @@ public struct Tuning: Sendable, Equatable {
     public var tapMaxMovement = 1.5
     public var doubleTapGap = 0.3
     public var doubleTapDistance = 6.0
+    /// How long a still finger rests in a corner before it counts as held.
+    public var holdDuration = 0.45
 
     public init() {}
 }
@@ -23,6 +25,8 @@ public enum GestureEvent: Equatable, Sendable {
     /// A short tap in a tap-enabled edge band, `at` from 0 (left or bottom) to 1.
     case tap(Edge, at: Double)
     case doubleTap(Corner)
+    /// A finger came down in a corner and stayed there. Sent while it is still down.
+    case held(Corner)
     /// What the finger did can no longer become a gesture.
     case rejected
 }
@@ -113,6 +117,12 @@ public struct EdgeRecognizer: Sendable {
                 phase = .ignoring
                 return .rejected
             }
+            // Frames keep coming while a finger rests, so holding needs no timer.
+            if let corner = arm.corner, layout.holdCorners.contains(CornerSet(corner)),
+               time - arm.startTime >= tuning.holdDuration, arm.maxMove <= tuning.tapMaxMovement {
+                phase = .ignoring
+                return .held(corner)
+            }
             phase = .armed(arm)
             return nil
         case .sliding(var slide):
@@ -142,7 +152,9 @@ public struct EdgeRecognizer: Sendable {
             return nil
         }
         phase = .armed(Arm(id: id, start: position, startTime: time, edges: edges, corner: corner, tapEdge: tapEdge))
-        return .armed(tappable: corner != nil || tapEdge != nil)
+        // Only a tap that would also click needs guarding; a finger held down never clicks.
+        let taps = corner.map { layout.corners.contains(CornerSet($0)) } ?? false
+        return .armed(tappable: taps || tapEdge != nil)
     }
 
     private func claimedEdge(_ arm: Arm, _ offset: Vec2) -> Edge? {
@@ -157,7 +169,7 @@ public struct EdgeRecognizer: Sendable {
         guard time - arm.startTime <= tuning.tapMaxDuration, arm.maxMove <= tuning.tapMaxMovement else {
             return .rejected
         }
-        if let corner = arm.corner {
+        if let corner = arm.corner, layout.corners.contains(CornerSet(corner)) {
             if let last = lastTap, last.corner == corner,
                time - last.time <= tuning.doubleTapGap + tuning.tapMaxDuration,
                (arm.start - last.position).length <= tuning.doubleTapDistance {

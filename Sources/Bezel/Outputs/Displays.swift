@@ -1,12 +1,15 @@
 import AppKit
+import BezelCore
 import CoreGraphics
 
-/// Where a brightness slide goes: the keyboard keys for the built-in screen,
-/// or a display Bezel drives itself.
+/// Which screen a brightness slide is for.
 enum BrightnessTarget {
+    /// The Mac's own; nil until it has been built, or on a Mac that won't say its level.
+    case builtIn(Display?)
+    /// A display Bezel drives itself. `dims` says whether the slide may go past zero, which takes the gamma table.
+    case external(Display, dims: Bool)
+    /// One that is somebody else's to change, or not known yet: the keyboard's keys go wherever macOS sends them.
     case keys
-    /// `dims` says whether the slide may go past zero, which takes the gamma table.
-    case display(Display, dims: Bool)
 }
 
 /// A display whose brightness Bezel sets itself: through DisplayServices
@@ -21,36 +24,41 @@ final class Display: @unchecked Sendable {
 
     let id: CGDirectDisplayID
     let route: Route
-    /// From `floor` (dimmed past zero) to 1. Touched only on the touch thread that slides it.
-    var level: Double
     static let floor = -0.5
 
-    // `pending` and `writing` are only touched on `queue`.
-    private let queue: DispatchQueue
-    private var pending: Double?
-    private var writing = false
+    private let lock = NSLock()
+    /// From `floor` (dimmed past zero) to 1, as last read or set. Under `lock`.
+    private var level: Double
+    private var send: LatestWins<Double>?
+    // Only touched by the write in progress.
     private var original: (red: [CGGammaValue], green: [CGGammaValue], blue: [CGGammaValue])?
 
     init(id: CGDirectDisplayID, route: Route, level: Double) {
         self.id = id
         self.route = route
         self.level = level
-        queue = DispatchQueue(label: "bezel.display.\(id)", qos: .userInitiated)
+        // Weak, because a display can be unplugged with a level still on its way to it.
+        send = LatestWins(label: "bezel.display.\(id)") { [weak self] in self?.apply($0) }
     }
 
-    /// Sets the level. Writes run one at a time and only the newest waits,
-    /// so a fast slide over a slow DDC link never queues up a backlog.
+    /// The level now. Displays that answer at once are asked, as the keys, Control Centre or
+    /// the ambient light sensor may have changed them; the rest are taken to be where Bezel left them.
+    var current: Double? {
+        lock.lock()
+        defer { lock.unlock() }
+        if case .displayServices = route, level >= 0, let read = Displays.brightness(of: id) { level = read }
+        return level
+    }
+
+    /// The lowest level: gamma alone has nothing below zero left to give.
+    var lowest: Double { if case .gamma = route { 0 } else { Self.floor } }
+
+    /// Sets the level without waiting for the display.
     func set(_ value: Double) {
-        queue.async { [self] in
-            pending = value
-            guard !writing else { return }
-            writing = true
-            while let next = pending {
-                pending = nil
-                apply(next)
-            }
-            writing = false
-        }
+        lock.lock()
+        level = value
+        lock.unlock()
+        send?(value)
     }
 
     private func apply(_ value: Double) {
@@ -105,8 +113,8 @@ enum Displays {
     static func target(at point: CGPoint) -> BrightnessTarget {
         var id: CGDirectDisplayID = 0
         var count: UInt32 = 0
-        guard CGGetDisplaysWithPoint(point, 1, &id, &count) == .success, count == 1,
-              CGDisplayIsBuiltin(id) == 0 else { return .keys }
+        guard CGGetDisplaysWithPoint(point, 1, &id, &count) == .success, count == 1 else { return .keys }
+        if CGDisplayIsBuiltin(id) != 0 { return .builtIn(cache.display(for: id)) }
         let others = otherApps
         guard !others.ownBrightness else { return .keys }
         guard let display = cache.display(for: id) else {
@@ -114,17 +122,17 @@ enum Displays {
             return .keys
         }
         if case .gamma = display.route, others.ownGamma { return .keys }
-        return .display(display, dims: !others.ownGamma)
+        return .external(display, dims: !others.ownGamma)
     }
 
-    /// Builds every external display in the background: at launch and after the arrangement changes.
+    /// Builds every display in the background: at launch and after the arrangement changes.
     static func warm() {
         warmQueue.async {
             var ids = [CGDirectDisplayID](repeating: 0, count: 16)
             var count: UInt32 = 0
             CGGetOnlineDisplayList(16, &ids, &count)
-            for id in ids.prefix(Int(count)) where CGDisplayIsBuiltin(id) == 0 && cache.display(for: id) == nil {
-                cache.store(make(id))
+            for id in ids.prefix(Int(count)) where cache.display(for: id) == nil {
+                if let display = make(id) { cache.store(display) }
             }
         }
     }
@@ -144,10 +152,12 @@ enum Displays {
                 ids.contains("org.herf.Flux"))
     }
 
-    private static func make(_ id: CGDirectDisplayID) -> Display {
-        if canChange?(id) == true, let level = Levels.brightness(of: id) {
+    private static func make(_ id: CGDirectDisplayID) -> Display? {
+        if canChange?(id) == true, let level = brightness(of: id) {
             return Display(id: id, route: .displayServices, level: level)
         }
+        // The Mac's own screen has no monitor behind it to talk to; the keys still work.
+        guard CGDisplayIsBuiltin(id) == 0 else { return nil }
         let ports = DDCPort.externalPorts()
         let vendor = CGDisplayVendorNumber(id), model = CGDisplayModelNumber(id), serial = CGDisplaySerialNumber(id)
         let match = ports.first { $0.vendor == vendor && $0.model == model && (serial == 0 || $0.serial == serial) }
@@ -173,6 +183,18 @@ enum Displays {
     static let setDisplayServices: (@convention(c) (CGDirectDisplayID, Float) -> Int32)? = {
         dlsym(services, "DisplayServicesSetBrightness").map {
             unsafeBitCast($0, to: (@convention(c) (CGDirectDisplayID, Float) -> Int32).self)
+        }
+    }()
+
+    static func brightness(of id: CGDirectDisplayID) -> Double? {
+        var value = Float(0)
+        guard let get = getDisplayServices, get(id, &value) == 0 else { return nil }
+        return Double(value)
+    }
+
+    private static let getDisplayServices: (@convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32)? = {
+        dlsym(services, "DisplayServicesGetBrightness").map {
+            unsafeBitCast($0, to: (@convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32).self)
         }
     }()
 
