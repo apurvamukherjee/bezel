@@ -185,7 +185,7 @@ if (part === "words") {
     await page.waitForTimeout(900);
     const touching = () => page.evaluate(() => {
       const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
-      const names = [...document.querySelectorAll(".jobs .tag")].map((el) => [el.textContent, box(el)]);
+      const names = [...document.querySelectorAll(".jobs .tag > *")].map((el) => [`${el.parentElement.className} ${el.tagName} ${el.parentElement.textContent}`, el.getBoundingClientRect()]).filter(([, b]) => b.width);
       return [...document.querySelectorAll(".jobs .caption > *")].flatMap((el) => { const a = box(el); return names.filter(([, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(([name]) => `"${el.textContent}" on "${name}"`); });
     });
     const bad = new Set(); let seen = 0;

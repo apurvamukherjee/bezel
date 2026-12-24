@@ -12,8 +12,9 @@
 .jobs .edge.right, .jobs .edge.left { width: 8%; } .jobs .edge.top, .jobs .edge.bottom { height: 13%; }
 .jobs .edge .rail { --at: inherit; --lit: inherit; transition: background-color .2s; }
 .jobs .edge.right .rail { right: 32%; } .jobs .edge.left .rail { left: 32%; } .jobs .edge.top .rail { top: 32%; } .jobs .edge.bottom .rail { bottom: 32%; }
-.jobs .caption { inset: 30% 24%; }
-.jobs .caption b { font-size: 1.5em; font-weight: 850; letter-spacing: -.045em; line-height: 1; }
+/* Between the names on either side. */
+.jobs .caption { inset: 26% 30%; text-wrap: balance; }
+.jobs .caption b { font-size: 1.35em; font-weight: 850; letter-spacing: -.045em; line-height: 1; }
 .jobs .finger { z-index: 2; }
 
 /* What an edge does, on the edge it does it from. */
@@ -57,6 +58,10 @@
   .places { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; } .places span { text-align: center; }
   .jobs .edge.right, .jobs .edge.left { width: 13%; } .jobs .edge.top, .jobs .edge.bottom { height: 20%; }
   .tag { font-size: 12.5px; padding: 6px 7px; gap: 3px; border-radius: 10px; } .tag.right { right: 11%; } .tag.left { left: 11%; } .tag.top { top: 17%; } .tag.bottom { bottom: 17%; }
-  /* Between the names on either side, over two lines if it takes them. */
-  .jobs .caption { font-size: 17px; inset: 30% 34.5%; } .jobs .caption b { font-size: 1.25em; text-wrap: balance; } .jobs .caption span { font-size: 12px; line-height: 1.15; margin-top: .35em; text-wrap: balance; }
+  .jobs .caption { font-size: 17px; } .jobs .caption span { font-size: 12px; line-height: 1.2; margin-top: .3em; }
+}
+/* No room for four names around the reading: the sides keep their symbols, and the list below says the rest. */
+@media (max-width: 599px) {
+  .tag.left span, .tag.right span { display: none; } .tag.left, .tag.right { padding: 11px; } .tag.left svg, .tag.right svg { width: 22px; }
+  .jobs .caption { inset: 30% 23%; }
 }

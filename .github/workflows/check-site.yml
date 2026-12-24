@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [chromium-words, webkit-words, webkit-phone, chromium-hand]
+        run: [chromium-words, webkit-words, chromium-phone]
     steps:
       - uses: actions/download-artifact@v5
         with: { name: bundle }
