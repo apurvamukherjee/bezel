@@ -1,0 +1,10 @@
+Building for production...
+[0/5] Write sources
+[2/5] Write swift-version-7974D3F7F03D5E95.txt
+[4/6] Compiling BezelCore AppContext.swift
+[5/7] Compiling Bezel AppDelegate.swift
+[5/7] Write Objects.LinkFileList
+[6/7] Linking Bezel
+Build complete! (29.32s)
+build/Bezel-replay.app: replacing existing signature
+built build/Bezel-replay.app (2.9M)

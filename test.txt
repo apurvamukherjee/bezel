@@ -1,0 +1,164 @@
+Building for production...
+[0/10] /Users/runner/work/bezel/bezel/.build/arm64-apple-macosx/release/BezelPackageTests.derived/runner.swift
+[1/10] Write sources
+[5/10] Write swift-version-7974D3F7F03D5E95.txt
+[7/11] Compiling BezelCore AppContext.swift
+[8/13] Compiling BezelCoreTests AppContextTests.swift
+[9/14] Compiling BezelPackageTests runner.swift
+[9/14] Write Objects.LinkFileList
+[10/14] Linking BezelPackageTests
+[12/14] Compiling Bezel AppDelegate.swift
+[12/14] Write Objects.LinkFileList
+[13/14] Linking Bezel
+Build complete! (27.78s)
+Test Suite 'All tests' started at 2026-12-24 11:42:51.279.
+Test Suite 'All tests' passed at 2026-12-24 11:42:51.291.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.012) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test aFingerAwayFromTheEdgesCostsUnderTwoMicroseconds() started.
+◇ Test cornerSlideStillWorks() started.
+◇ Test slidingCostsUnderFiftyMicroseconds() started.
+◇ Test twoStillFingersNeverBegin() started.
+◇ Test settingsSurviveBeingSaved() started.
+◇ Test aDisplayCanGoBelowZero() started.
+◇ Test aLongPressIsNotATap() started.
+◇ Test aSmoothSlideTicksOnSixteenths() started.
+◇ Test theTopEdgeFollowsTheApp() started.
+◇ Test everyDirectionHasItsTarget() started.
+◇ Test keyCombosSurviveBeingSaved() started.
+◇ Test aCornerCanStillBeDoubleTappedWhenItCanBeHeld() started.
+◇ Test liftingOneFingerFirstStillCommits() started.
+◇ Test twoFingersFromTheRightEdgeAreLeftToTheSystem() started.
+◇ Test otherFilesAreNotSettings() started.
+◇ Test slowThingsGetOnlyTheNewestValue() started.
+◇ Test aRuleOfTheirOwnWins() started.
+◇ Test threeFingersAreNotASwipe() started.
+◇ Test untouchedPreferencesNeedNoMigration() started.
+◇ Test stepsCountWholeStepsAndKeepTheirSign() started.
+◇ Test aWanderingFingerIsNotAHold() started.
+◇ Test linksGetASchemeWhenTypedBare() started.
+◇ Test aFingerRestingInACornerCostsUnderTwoMicroseconds() started.
+◇ Test fillAgainCentresAColumn() started.
+◇ Test halvesCoverTheScreenWithoutAGap() started.
+◇ Test fillIsTheVisibleFrameAndRestoreIsNone() started.
+◇ Test theLayoutHasOnlyWhatWorks() started.
+◇ Test vendorCodes() started.
+◇ Test setBrightnessTo50() started.
+◇ Test fullScaleTravelGivesEveryStep() started.
+◇ Test slideAlongTheTopIsSideways() started.
+◇ Test holdingACornerFiresOnceWhileTheFingerIsDown() started.
+◇ Test aLongSidewaysSwipeThrows() started.
+◇ Test findsTheDisplayOnEachSide() started.
+◇ Test wholeStepsStayWhole() started.
+◇ Test nonsenseIsNotALink() started.
+◇ Test activeAreaLimitsWhereSideSlidesStart() started.
+◇ Test slideUpTheRightEdge() started.
+◇ Test fixedEdgesBecomeJobs() started.
+◇ Test whenTheTrackpadIsLeftAlone() started.
+◇ Test damagedPreferencesReadAsDefaults() started.
+◇ Test tapOnTheBottomStripReportsWhere() started.
+◇ Test aFingerRestingOnABoundaryDoesNotChatter() started.
+◇ Test twoSlowTapsAreNotADoubleTap() started.
+◇ Test parseAReply() started.
+◇ Test rejectAnUnsupportedControl() started.
+◇ Test slideDownTheLeftEdgeIsNegative() started.
+◇ Test aSlideOutOfAHoldCornerIsStillASlide() started.
+◇ Test filterSettlesOnAStillFinger() started.
+◇ Test anEdgeSwitchedOffStaysOffInEveryApp() started.
+◇ Test startsOverWhenTheCurrentOutputIsGone() started.
+◇ Test jobsSurviveBeingSaved() started.
+◇ Test anUnknownLevelNeverBlocks() started.
+◇ Test gamesAreRecognisedByCategory() started.
+◇ Test getBrightness() started.
+◇ Test rejectAReplyForAnotherControl() started.
+◇ Test doubleTapInACorner() started.
+◇ Test aBlockedLandingIsIgnoredUntilLift() started.
+◇ Test aLevelClimbsAndStopsAtTheTop() started.
+◇ Test aFingerDraggedOntoTheEdgeNeverArms() started.
+◇ Test namesDevicesWithTheRightSymbol() started.
+◇ Test aShortSwipePointsNowhere() started.
+◇ Test repeatedSideSwipesCycleHalfTwoThirdsThird() started.
+◇ Test quartersTileTheScreen() started.
+◇ Test cyclesAndWraps() started.
+◇ Test aHoldOnlyCornerLeavesTapsAlone() started.
+◇ Test swipeUpFills() started.
+◇ Test aLetterAloneIsNotAShortcut() started.
+◇ Test everyKeyIsWritten() started.
+◇ Test aSecondFingerEndsTheSlide() started.
+◇ Test aSettingsFileComesBackTheSame() started.
+◇ Test movingInwardFromTheEdgeIsNotASlide() started.
+✔ Test cornerSlideStillWorks() passed after 0.004 seconds.
+✔ Test twoStillFingersNeverBegin() passed after 0.004 seconds.
+✔ Test aFingerAwayFromTheEdgesCostsUnderTwoMicroseconds() passed after 0.005 seconds.
+✔ Test aDisplayCanGoBelowZero() passed after 0.005 seconds.
+✔ Test aLongPressIsNotATap() passed after 0.005 seconds.
+✔ Test aSmoothSlideTicksOnSixteenths() passed after 0.005 seconds.
+✔ Test settingsSurviveBeingSaved() passed after 0.005 seconds.
+✔ Test theTopEdgeFollowsTheApp() passed after 0.005 seconds.
+✔ Test everyDirectionHasItsTarget() passed after 0.005 seconds.
+✔ Test keyCombosSurviveBeingSaved() passed after 0.005 seconds.
+✔ Test aCornerCanStillBeDoubleTappedWhenItCanBeHeld() passed after 0.005 seconds.
+✔ Test twoFingersFromTheRightEdgeAreLeftToTheSystem() passed after 0.005 seconds.
+✔ Test liftingOneFingerFirstStillCommits() passed after 0.005 seconds.
+✔ Test aRuleOfTheirOwnWins() passed after 0.005 seconds.
+✔ Test threeFingersAreNotASwipe() passed after 0.005 seconds.
+✔ Test untouchedPreferencesNeedNoMigration() passed after 0.005 seconds.
+✔ Test stepsCountWholeStepsAndKeepTheirSign() passed after 0.005 seconds.
+✔ Test aWanderingFingerIsNotAHold() passed after 0.005 seconds.
+✔ Test otherFilesAreNotSettings() passed after 0.005 seconds.
+✔ Test linksGetASchemeWhenTypedBare() passed after 0.005 seconds.
+✔ Test fillAgainCentresAColumn() passed after 0.005 seconds.
+✔ Test halvesCoverTheScreenWithoutAGap() passed after 0.005 seconds.
+✔ Test fillIsTheVisibleFrameAndRestoreIsNone() passed after 0.005 seconds.
+✔ Test theLayoutHasOnlyWhatWorks() passed after 0.005 seconds.
+✔ Test vendorCodes() passed after 0.005 seconds.
+✔ Test setBrightnessTo50() passed after 0.005 seconds.
+✔ Test fullScaleTravelGivesEveryStep() passed after 0.005 seconds.
+✔ Test slideAlongTheTopIsSideways() passed after 0.005 seconds.
+✔ Test holdingACornerFiresOnceWhileTheFingerIsDown() passed after 0.005 seconds.
+✔ Test aLongSidewaysSwipeThrows() passed after 0.005 seconds.
+✔ Test findsTheDisplayOnEachSide() passed after 0.005 seconds.
+✔ Test wholeStepsStayWhole() passed after 0.005 seconds.
+✔ Test nonsenseIsNotALink() passed after 0.005 seconds.
+✔ Test activeAreaLimitsWhereSideSlidesStart() passed after 0.005 seconds.
+✔ Test slideUpTheRightEdge() passed after 0.005 seconds.
+✔ Test fixedEdgesBecomeJobs() passed after 0.005 seconds.
+✔ Test whenTheTrackpadIsLeftAlone() passed after 0.005 seconds.
+✔ Test tapOnTheBottomStripReportsWhere() passed after 0.005 seconds.
+✔ Test damagedPreferencesReadAsDefaults() passed after 0.005 seconds.
+✔ Test aFingerRestingOnABoundaryDoesNotChatter() passed after 0.005 seconds.
+✔ Test twoSlowTapsAreNotADoubleTap() passed after 0.005 seconds.
+✔ Test parseAReply() passed after 0.005 seconds.
+✔ Test rejectAnUnsupportedControl() passed after 0.005 seconds.
+✔ Test slideDownTheLeftEdgeIsNegative() passed after 0.005 seconds.
+✔ Test aSlideOutOfAHoldCornerIsStillASlide() passed after 0.005 seconds.
+✔ Test filterSettlesOnAStillFinger() passed after 0.005 seconds.
+✔ Test anEdgeSwitchedOffStaysOffInEveryApp() passed after 0.005 seconds.
+✔ Test startsOverWhenTheCurrentOutputIsGone() passed after 0.005 seconds.
+✔ Test jobsSurviveBeingSaved() passed after 0.005 seconds.
+✔ Test anUnknownLevelNeverBlocks() passed after 0.005 seconds.
+✔ Test gamesAreRecognisedByCategory() passed after 0.005 seconds.
+✔ Test getBrightness() passed after 0.005 seconds.
+✔ Test rejectAReplyForAnotherControl() passed after 0.005 seconds.
+✔ Test doubleTapInACorner() passed after 0.005 seconds.
+✔ Test aBlockedLandingIsIgnoredUntilLift() passed after 0.005 seconds.
+✔ Test aLevelClimbsAndStopsAtTheTop() passed after 0.005 seconds.
+✔ Test aFingerDraggedOntoTheEdgeNeverArms() passed after 0.005 seconds.
+✔ Test namesDevicesWithTheRightSymbol() passed after 0.005 seconds.
+✔ Test aShortSwipePointsNowhere() passed after 0.005 seconds.
+✔ Test repeatedSideSwipesCycleHalfTwoThirdsThird() passed after 0.005 seconds.
+✔ Test quartersTileTheScreen() passed after 0.005 seconds.
+✔ Test cyclesAndWraps() passed after 0.005 seconds.
+✔ Test aHoldOnlyCornerLeavesTapsAlone() passed after 0.005 seconds.
+✔ Test swipeUpFills() passed after 0.005 seconds.
+✔ Test aLetterAloneIsNotAShortcut() passed after 0.005 seconds.
+✔ Test aFingerRestingInACornerCostsUnderTwoMicroseconds() passed after 0.006 seconds.
+✔ Test everyKeyIsWritten() passed after 0.005 seconds.
+✔ Test aSecondFingerEndsTheSlide() passed after 0.005 seconds.
+✔ Test movingInwardFromTheEdgeIsNotASlide() passed after 0.005 seconds.
+✔ Test slidingCostsUnderFiftyMicroseconds() passed after 0.009 seconds.
+✔ Test aSettingsFileComesBackTheSame() passed after 0.010 seconds.
+✔ Test slowThingsGetOnlyTheNewestValue() passed after 0.100 seconds.
+✔ Test run with 72 tests in 0 suites passed after 0.101 seconds.

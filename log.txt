@@ -1,0 +1,39 @@
+
+=== release from 7049fcd0ac8964c530f093019d10d63d78192e4c (0 s)
+at 7049fcd0ac8964c530f093019d10d63d78192e4c fix(dmg): line the icons up with the arrow on every macOS
+lint exit 0
+tests exit 0
+◇ Test run started.
+✔ Test run with 72 tests in 0 suites passed after 0.272 seconds.
+dmg exit 0
+2 images written to build/dmg/Bezel.app/Contents/Resources/dmg-background.tiff.
+build/dmg/Bezel.app: replacing existing signature
+03362b668e81858bfa9a5a3ad1514ee4d946a37228e5f008d09f1ad662a405ab  build/Bezel-0.4.0.dmg
+lab/release.sh: line 16: 29134 Terminated: 15          ( sleep 150; pkill osascript )
+
+=== what is inside (72 s)
+/Volumes/Bezel 0.4.0
+.DS_Store
+Applications
+Bezel.app
+CFBundleShortVersionString 0.4.0
+CFBundleVersion 7
+CFBundleIdentifier com.apurvamukherjee.bezel
+LSMinimumSystemVersion 14.0
+NSHumanReadableCopyright Copyright \251 2026 Apurva Mukherjee
+/Volumes/Bezel 0.4.0/Bezel.app: valid on disk
+/Volumes/Bezel 0.4.0/Bezel.app: satisfies its Designated Requirement
+Identifier=com.apurvamukherjee.bezel
+CodeDirectory v=20500 size=2074 flags=0x10002(adhoc,runtime) hashes=58+3 location=embedded
+Signature=adhoc
+TeamIdentifier=not set
+arm64
+0
+
+=== installed and opened (72 s)
+30449 /private/tmp/inst/Bezel.app/Contents/MacOS/Bezel
+ 39712   0.0
+03362b668e81858bfa9a5a3ad1514ee4d946a37228e5f008d09f1ad662a405ab  build/Bezel-0.4.0.dmg
+1631732
+Applications, Bezel.app, 450, 240, 150, 240
+exit 0 after 85 s
