@@ -1,0 +1,11 @@
+.questions { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 40px clamp(30px, 6vw, 110px); align-items: start; }
+.questions .big { --em: 5.5; --cap: min(6.6vw, 8rem); position: sticky; top: 110px; }
+.questions details { border-bottom: 1.5px solid var(--line); }
+.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 0; font-size: clamp(1.15rem, 1.6vw, 1.6rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.2; cursor: pointer; list-style: none; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary i { flex: none; position: relative; width: 22px; height: 22px; transition: rotate .3s var(--out); }
+.questions summary i::before, .questions summary i::after { content: ""; position: absolute; left: 0; top: 9.5px; width: 22px; height: 3px; border-radius: 2px; background: var(--volume); }
+.questions summary i::after { rotate: 90deg; }
+.questions [open] summary i { rotate: 45deg; }
+.questions p { padding: 0 60px 28px 0; color: var(--quiet); font-size: 1.08rem; line-height: 1.5; max-width: 38em; text-wrap: pretty; }
+@media (max-width: 899px) { .questions { grid-template-columns: minmax(0, 1fr); } .questions .big { position: static; --cap: 6rem; } }

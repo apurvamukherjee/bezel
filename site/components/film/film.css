@@ -1,0 +1,17 @@
+.film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 662px); gap: 40px clamp(30px, 6vw, 110px); align-items: center; background: #170c36; border-radius: clamp(30px, 5vw, 80px); }
+.film .big { --cap: min(8vw, 9rem); }
+.film .lead { margin: 1.3em 0 clamp(24px, 3vw, 44px); color: #b8abd8; }
+.film .pad { --pad: 420px; width: min(100%, 440px); background: #221449; color: #e9e2ff; }
+.film .right .rail { --lit: #ff7a4a; } .film .left .rail { --lit: var(--brightness); } .film .top .rail { --lit: #9d86ff; }
+.film .edge.bottom { font-size: 14px; font-weight: 650; opacity: .8; display: grid; place-items: center; cursor: inherit; }
+.film .edge.bottom:hover { opacity: 1; }
+.film .frame { background: #221449; border-color: #3b2872; }
+/* The trailer is 1280 pixels wide, so it never stands wider than 640. */
+.film video { width: 100%; height: auto; aspect-ratio: 16 / 9; filter: brightness(calc(.12 + .88 * var(--b) / 16)); cursor: pointer; background: #000; }
+.film .hud { right: 50%; translate: 50%; top: auto; bottom: 22px; }
+.chapters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.chapters button { padding: 7px 13px 8px; border-radius: 12px; background: #221449; color: #b8abd8; font-size: 14px; font-weight: 650; line-height: 1.2; transition: background-color .2s, color .2s; }
+.chapters button:hover { color: #fff; }
+.chapters [aria-current=true] { background: #6f42ff; color: #fff; }
+@media (max-width: 1099px) { .film { grid-template-columns: minmax(0, 1fr); } .film .player-side { order: -1; max-width: 662px; } }
+@media (max-width: 899px) { .film .big { --cap: 7rem; } .film { padding-block: 60px; } }
