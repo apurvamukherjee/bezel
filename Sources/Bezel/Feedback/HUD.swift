@@ -11,6 +11,9 @@ enum HUD {
         /// 0…1, drawn as a bar.
         var level: Double?
         var text: String
+
+        /// Words take longer to read than a bar.
+        var visibleFor: TimeInterval { level == nil ? 1.8 : 1.2 }
     }
 
     /// A level as it moves. `display` is the one being changed, when it is a display.

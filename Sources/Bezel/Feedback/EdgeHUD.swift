@@ -26,7 +26,6 @@ final class EdgeHUD {
     private var body = Swell.Size(length: 0, depth: 0)
     private var isOut = false
 
-    private static let visibleFor: TimeInterval = 1.1
     private static let closing: TimeInterval = 0.22
     /// Room around the swell for its shadow.
     private static let margin: CGFloat = 36
@@ -52,7 +51,7 @@ final class EdgeHUD {
         CATransaction.commit()
         isOut = true
         panel.orderFrontRegardless()
-        fade.after(Self.visibleFor) { [weak self] in self?.retract() }
+        fade.after(content.visibleFor) { [weak self] in self?.retract() }
     }
 
     // MARK: Contents

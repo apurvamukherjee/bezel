@@ -21,7 +21,6 @@ final class LevelHUD {
 
     private static let size = NSSize(width: 252, height: 50)
     private static let barWidth: CGFloat = 150
-    private static let visibleFor: TimeInterval = 1.3
 
     private init() {}
 
@@ -55,7 +54,7 @@ final class LevelHUD {
         if !panel.isVisible || panel.alphaValue < 1 { pop(panel) }
         panel.alphaValue = 1
         panel.orderFrontRegardless()
-        fade.after(Self.visibleFor) { [weak self] in self?.fadeOut() }
+        fade.after(content.visibleFor) { [weak self] in self?.fadeOut() }
     }
 
     /// A small spring as the HUD appears; the window server runs it, so it costs bezel nothing.

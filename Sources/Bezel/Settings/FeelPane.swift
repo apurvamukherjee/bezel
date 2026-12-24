@@ -21,7 +21,7 @@ struct FeelPane: View {
                 }
                 .padding(.vertical, 6)
             } header: {
-                Text("Levels appear")
+                Text("Where levels appear")
             }
             Section("Sliding") {
                 LabeledContent("Sensitivity") {

@@ -184,8 +184,7 @@ private struct CornerInspector: View {
         } header: {
             Text(corner.title)
         } footer: {
-            Text("Hold for about half a second, without pressing the trackpad down. You'll feel a tick.")
-                .foregroundStyle(.secondary)
+            Footnote("Hold for about half a second, without pressing the trackpad down. You'll feel a tick.")
         }
     }
 }

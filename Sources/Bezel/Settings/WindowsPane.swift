@@ -35,8 +35,7 @@ struct WindowsPane: View {
                 .opacity(windowGestures ? 1 : 0.45)
                 .animation(.easeOut(duration: 0.2), value: windowGestures)
             } footer: {
-                Text("The same swipe again changes the size: a half becomes ⅔, then ⅓. A corner can move the window in front, too.")
-                    .foregroundStyle(.secondary)
+                Footnote("The same swipe again changes the size: a half becomes ⅔, then ⅓. A corner can move the window in front, too.")
             }
             if windowGestures, Self.systemTilingOn {
                 Section {

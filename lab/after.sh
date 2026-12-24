@@ -12,17 +12,17 @@ for mode in 1 0; do
   for p in apps windows feel general about; do do_ settings $p; sleep 0.7; window $n-$p; done
 done
 grep -v ^done /tmp/replay.log | head
-publish shot
 say on screen
 key levelDisplay -int 1; start
 vol() { osascript -e 'get volume settings'; }
 osascript -e 'set volume output volume 30'; vol
-do_ press right 20 40 0.5; sleep 0.3; screencapture -x $OUT/hud-right.png; vol; do_ lift
-key jobLeft microphone; sleep 0.3
-sleep 1.6; do_ press left 60 40 0.4; sleep 0.3; screencapture -x $OUT/hud-left.png; vol; do_ lift
-sleep 1.6; do_ slide bottom 40 70 0.3; sleep 0.3; screencapture -x $OUT/hud-bottom.png
-sleep 1.6; do_ hold bottomRight 0.7; sleep 0.4; screencapture -x $OUT/hud-top.png
+do_ press right 20 40 0.5; sleep 0.2; screencapture -x $OUT/hud-right.png; vol; do_ lift
+sleep 1.6; do_ press left 60 40 0.4; sleep 0.2; screencapture -x $OUT/hud-left.png; do_ lift
+sleep 1.6; do_ press bottom 40 70 0.4; screencapture -x $OUT/hud-bottom.png; do_ lift
+sleep 2.2; do_ hold bottomRight 0.6; sleep 0.2; screencapture -x $OUT/hud-top.png
 pmset -g assertions | grep -i "Kept awake"
-key levelDisplay -int 0; sleep 1.5; do_ hold bottomRight 0.7; sleep 0.5; screencapture -x $OUT/pill.png
+key levelDisplay -int 0; start; do_ hold bottomRight 0.6; sleep 0.2; screencapture -x $OUT/pill.png
 sleep 1; do_ menu; sleep 1; screencapture -x $OUT/menu.png
 stop
+publish shot
+bash lab/checks.sh $OUT

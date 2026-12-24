@@ -51,7 +51,6 @@ struct BrandHeader: View {
             Image(nsImage: Brand.icon)
                 .resizable()
                 .frame(width: 46, height: 46)
-                .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
             VStack(alignment: .leading, spacing: 0) {
                 Text("bezel").font(Brand.wordmark(26)).tracking(-0.8).foregroundStyle(.white).fixedSize()
                 Text("by Apurva").font(Brand.signature(14)).foregroundStyle(Brand.signatureInk).fixedSize()
@@ -98,6 +97,18 @@ struct PaneIcon: View {
                 in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
             )
             .overlay(RoundedRectangle(cornerRadius: size * 0.27, style: .continuous).strokeBorder(.white.opacity(0.12)))
+    }
+}
+
+/// A line under a section. Some versions of macOS set these flush right.
+struct Footnote: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
