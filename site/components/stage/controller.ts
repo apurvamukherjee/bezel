@@ -57,7 +57,14 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
 
   $('.screen', root).style.transform = quadMatrix(756, 491, SCREEN)
   $('.deck', root).style.transform = quadMatrix(650, 400, DECK)
-  whenResized(laptop, signal, () => laptop.style.setProperty('--s', String(laptop.clientWidth / 860)))
+  // Fitted right away, not only when it's resized: Safari can sit on that first callback for seconds.
+  const space = $('.space', laptop)
+  const fit = () => {
+    space.style.transform = `scale(${laptop.clientWidth / 860})`
+    space.style.opacity = '1'
+  }
+  fit()
+  whenResized(laptop, signal, fit)
 
   // ---------------------------------------------------------------- scenes
   function show(scene: Scene) {

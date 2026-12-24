@@ -232,7 +232,7 @@ const Pad = () => (
     <button type="button" className="corner top-right" data-corner="top-right" aria-label="Double-tap the top right corner: mute" />
     <p className="caption">
       <b>slide along an edge</b>
-      <span>or double-tap a top corner</span>
+      <span>or keep scrolling</span>
     </p>
     <i className="finger" aria-hidden="true" />
   </div>
