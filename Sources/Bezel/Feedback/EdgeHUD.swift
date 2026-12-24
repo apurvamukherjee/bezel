@@ -48,8 +48,8 @@ final class EdgeHUD {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         arrange(content, layout)
-        CATransaction.commit()
         swell(from: start)
+        CATransaction.commit()
         isOut = true
         panel.orderFrontRegardless()
         fade.after(Self.visibleFor) { [weak self] in self?.retract() }
@@ -125,6 +125,8 @@ final class EdgeHUD {
     private func retract() {
         guard isOut else { return }
         isOut = false
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         fade(in: false, content.layer, after: 0)
         if isCalm {
             fade(in: false, shape, after: 0)
@@ -136,6 +138,7 @@ final class EdgeHUD {
             shape.path = Swell.path(body.flat, at: edge, in: shape.bounds)
             shape.add(close, forKey: "path")
         }
+        CATransaction.commit()
         fade.after(Self.closing) { [weak self] in self?.panel?.orderOut(nil) }
     }
 
