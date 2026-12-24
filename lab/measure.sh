@@ -26,7 +26,10 @@ pkill -9 -x Bezel; sleep 1
 /tmp/base/build/Bezel.app/Contents/MacOS/Bezel >/dev/null 2>&1 & A=$!
 $APP/Contents/MacOS/Bezel >/dev/null 2>&1 & B=$!
 snap() { for p in $A $B; do echo "$1 $([ $p = $A ] && echo main || echo branch) $(top -l 1 -pid $p -stats cpu,idlew,mem | tail -1) time $(ps -o time= -p $p)"; done; }
-sleep 15; snap early; sleep 40; snap late
+sleep 8; snap early
 for p in $A $B; do echo "--- $([ $p = $A ] && echo main || echo branch)"; footprint $p | sed -n 1,30p; done
+for p in $A $B; do vmmap -w $p 2>/dev/null | awk '$1=="__TEXT"{print $NF}' | xargs -n1 basename | sort -u > /tmp/img-$p; done
+echo "images $(wc -l < /tmp/img-$A) $(wc -l < /tmp/img-$B)"; comm -13 /tmp/img-$A /tmp/img-$B | xargs | cut -c1-6000
+otool -L $APP/Contents/MacOS/Bezel | awk '{print $1}' > /tmp/lb; otool -L /tmp/base/build/Bezel.app/Contents/MacOS/Bezel | awk '{print $1}' > /tmp/la; diff /tmp/la /tmp/lb
 kill $A $B
 ls -l /tmp/base/build/Bezel.app/Contents/MacOS/Bezel $APP/Contents/MacOS/Bezel | awk '{print $5, $9}'

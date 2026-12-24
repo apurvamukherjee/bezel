@@ -35,4 +35,5 @@ key levelDisplay -int 0; start; do_ hold bottomRight 0.6; sleep 0.2; screencaptu
 sleep 1; do_ menu; sleep 1; screencapture -x $OUT/menu.png
 stop
 publish shot
+if [ -f lab/film-now ]; then VERSION=0.4.0 BUILD=7 scripts/make-dmg.sh 2>&1 | tail -2; cp build/*.dmg $OUT/ && publish shot; fi
 bash lab/checks.sh $OUT
