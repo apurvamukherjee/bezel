@@ -39,6 +39,14 @@ case "muted":
     var m = UInt32(9); n = 4
     var b = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyMute, mScope: kAudioObjectPropertyScopeInput, mElement: 0)
     AudioObjectGetPropertyData(id, &b, 0, nil, &n, &m); print(m)
+case "backdrop": // the picture as a window at desktop level, where macOS shows no wallpaper of its own
+    let app = NSApplication.shared; app.setActivationPolicy(.accessory)
+    let f = NSScreen.screens.first!.frame
+    let w = NSWindow(contentRect: f, styleMask: .borderless, backing: .buffered, defer: false)
+    w.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1); w.collectionBehavior = [.canJoinAllSpaces, .stationary]
+    w.ignoresMouseEvents = true
+    let v = NSImageView(frame: f); v.image = NSImage(contentsOfFile: arg(2)); v.imageScaling = .scaleAxesIndependently
+    w.contentView = v; w.orderFrontRegardless(); app.run()
 case "front": // the frontmost window of an app, as "<w>x<h> <x>,<y>"
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
     if let w = list.first(where: { ($0[kCGWindowOwnerName as String] as? String) == arg(2) && ($0[kCGWindowLayer as String] as? Int) == 0 }),

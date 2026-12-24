@@ -15,6 +15,8 @@ final class EdgeHUD {
 
     private var panel: NSPanel?
     private let shape = CAShapeLayer()
+    /// Cuts what is on the swell to its outline, so nothing shows outside it while it grows.
+    private let cutout = CAShapeLayer()
     private let track = CALayer()
     private let fill = CALayer()
     private let content = NSView()
@@ -62,6 +64,7 @@ final class EdgeHUD {
     private func arrange(_ content: HUD.Content, _ layout: Layout) {
         guard let view = panel?.contentView else { return }
         shape.frame = view.bounds
+        cutout.frame = view.bounds
         self.content.frame = view.bounds
         icon.image = content.image(.init(pointSize: layout.symbolSize, weight: .medium))
         icon.frame = place(layout.icon, layout)
@@ -111,17 +114,11 @@ final class EdgeHUD {
         case .size(let size): Swell.path(size, at: edge, in: shape.bounds)
         }
         guard let old else { return }
-        shape.path = Swell.path(body, at: edge, in: shape.bounds)
         shape.opacity = 1
-        if !isCalm {
-            let spring = CASpringAnimation(perceptualDuration: 0.36, bounce: 0.2)
-            spring.keyPath = "path"
-            spring.fromValue = old
-            spring.toValue = shape.path
-            shape.add(spring, forKey: "path")
-        }
+        let spring = CASpringAnimation(perceptualDuration: 0.36, bounce: 0.2)
+        morph(from: old, to: Swell.path(body, at: edge, in: shape.bounds), spring)
         if case .size = start, isOut { return }
-        fade(in: true, content.layer, after: isCalm ? 0 : 0.07)
+        fade(in: true, content.layer, after: isCalm ? 0 : 0.05)
         if isCalm { fade(in: true, shape, after: 0) }
     }
 
@@ -134,15 +131,23 @@ final class EdgeHUD {
         if isCalm {
             fade(in: false, shape, after: 0)
         } else {
-            let close = CABasicAnimation(keyPath: "path")
-            close.fromValue = shape.presentation()?.path ?? shape.path
+            let close = CABasicAnimation()
             close.duration = Self.closing
             close.timingFunction = CAMediaTimingFunction(name: .easeIn)
-            shape.path = Swell.path(body.flat, at: edge, in: shape.bounds)
-            shape.add(close, forKey: "path")
+            morph(from: shape.presentation()?.path ?? shape.path, to: Swell.path(body.flat, at: edge, in: shape.bounds), close)
         }
         CATransaction.commit()
         fade.after(Self.closing) { [weak self] in self?.panel?.orderOut(nil) }
+    }
+
+    private func morph(from old: CGPath?, to new: CGPath, _ animation: CABasicAnimation) {
+        animation.keyPath = "path"
+        animation.fromValue = old
+        animation.toValue = new
+        for layer in [shape, cutout] {
+            layer.path = new
+            if !isCalm { layer.add(animation, forKey: "path") }
+        }
     }
 
     private func fade(in appears: Bool, _ layer: CALayer?, after delay: TimeInterval) {
@@ -184,6 +189,7 @@ final class EdgeHUD {
         shape.shadowOffset = .zero
         view.layer?.addSublayer(shape)
         content.wantsLayer = true
+        content.layer?.mask = cutout
         track.backgroundColor = NSColor.white.withAlphaComponent(0.2).cgColor
         track.cornerRadius = Layout.barWidth / 2
         track.masksToBounds = true
