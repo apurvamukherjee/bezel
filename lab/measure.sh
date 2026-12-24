@@ -21,6 +21,8 @@ if [ ! -d /tmp/base ]; then
   ( cd /tmp/base && scripts/build-app.sh 2>&1 | tail -1 ); bench_build /tmp/base
   idle main /tmp/base/build/Bezel.app > /tmp/base.txt; /tmp/base/.build/bench/release/Bezel --bench | sed 's/^/main: /' >> /tmp/base.txt
 fi
+( sleep 80; echo "dmg took too long"; pkill osascript ) & W=$!; VERSION=0.4.0 BUILD=7 scripts/make-dmg.sh 2>&1 | tail -3; kill $W 2>/dev/null
+ls -l build/*.dmg && cp build/*.dmg $OUT/ && publish dmg
 VERSION=0.4.0 BUILD=7 scripts/build-app.sh 2>&1 | tail -1; bench_build $ROOT
 cat /tmp/base.txt
 idle branch $APP; .build/bench/release/Bezel --bench | sed 's/^/branch: /'

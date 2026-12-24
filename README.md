@@ -71,7 +71,7 @@
 
 <p align="center">
   <img src="docs/settings-trackpad.png" width="49%" alt="Trackpad: a live drawing of the trackpad with a job on every edge and an action in every corner, and the chosen edge's settings under it">
-  <img src="docs/settings-apps.png" width="49%" alt="Apps: Safari, Terminal and Xcode, each with its own jobs for the edges">
+  <img src="docs/settings-apps.png" width="49%" alt="Apps: Preview, Safari and Terminal, each with its own jobs for the edges">
 </p>
 
 <p align="center">Click an edge or a corner to change it. Touch the real one to see your finger on it.</p>
