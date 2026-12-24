@@ -44,6 +44,7 @@ struct Trace {
             case .slideEnded(let edge): "ended \(edge)"
             case .tap(let edge, _): "tap \(edge)"
             case .doubleTap(let corner): "double \(corner)"
+            case .held(let corner): "held \(corner)"
             case .rejected: "rejected"
             }
         }.reduce(into: []) { if $0.last != $1 { $0.append($1) } }
@@ -169,4 +170,50 @@ struct Trace {
     var trace = Trace()
     trace.touch(from: Vec2(140, 83), to: Vec2(140, 40), frames: 40)
     #expect(trace.kinds.prefix(2) == ["armed", "began right"])
+}
+
+private let holdable = Layout(surface: surface, corners: CornerSet(.topRight), holdCorners: [CornerSet(.topRight), CornerSet(.bottomLeft)])
+
+@Test func holdingACornerFiresOnceWhileTheFingerIsDown() {
+    var trace = Trace(layout: holdable)
+    trace.touch(from: Vec2(138, 82), to: Vec2(138.4, 82), frames: 120)
+    #expect(trace.kinds == ["armed", "held topRight"])
+    #expect(trace.events.count == 2)
+    trace.lift()
+    #expect(trace.events.count == 2)
+}
+
+@Test func aCornerCanStillBeDoubleTappedWhenItCanBeHeld() {
+    var trace = Trace(layout: holdable)
+    for _ in 0 ..< 2 {
+        trace.touch(from: Vec2(138, 82), to: Vec2(138, 82), frames: 8)
+        trace.lift()
+        trace.wait(0.1)
+    }
+    #expect(trace.events.last == .doubleTap(.topRight))
+}
+
+@Test func aSlideOutOfAHoldCornerIsStillASlide() {
+    var trace = Trace(layout: holdable)
+    trace.touch(from: Vec2(140, 82), to: Vec2(140, 40), frames: 40)
+    #expect(trace.kinds.prefix(2) == ["armed", "began right"])
+}
+
+@Test func aHoldOnlyCornerLeavesTapsAlone() {
+    var trace = Trace(layout: holdable)
+    for _ in 0 ..< 2 {
+        trace.touch(from: Vec2(4, 4), to: Vec2(4, 4), frames: 8)
+        trace.lift()
+        trace.wait(0.1)
+    }
+    #expect(trace.events.first == .armed(tappable: false), "a tap there should still click")
+    #expect(!trace.events.contains(.doubleTap(.bottomLeft)))
+}
+
+@Test func aWanderingFingerIsNotAHold() {
+    var trace = Trace(layout: holdable)
+    trace.touch(from: Vec2(4, 4), to: Vec2(6, 6), frames: 40)
+    trace.touch(from: Vec2(6, 6), to: Vec2(6, 6), frames: 60)
+    trace.lift()
+    #expect(!trace.kinds.contains("held bottomLeft"))
 }

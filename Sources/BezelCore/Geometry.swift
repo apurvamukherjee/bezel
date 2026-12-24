@@ -65,7 +65,9 @@ public struct Layout: Sendable, Equatable {
     public var corner: Double
     public var slideEdges: EdgeSet
     public var tapEdges: EdgeSet
+    /// Corners that answer a double-tap, and those that answer a finger held on them.
     public var corners: CornerSet
+    public var holdCorners: CornerSet
     public var activeArea: ActiveArea
     public var activeFromTop: Bool
 
@@ -76,6 +78,7 @@ public struct Layout: Sendable, Equatable {
         slideEdges: EdgeSet = .all,
         tapEdges: EdgeSet = [],
         corners: CornerSet = [CornerSet(.topLeft), CornerSet(.topRight)],
+        holdCorners: CornerSet = [],
         activeArea: ActiveArea = .all,
         activeFromTop: Bool = false
     ) {
@@ -85,6 +88,7 @@ public struct Layout: Sendable, Equatable {
         self.slideEdges = slideEdges
         self.tapEdges = tapEdges
         self.corners = corners
+        self.holdCorners = holdCorners
         self.activeArea = activeArea
         self.activeFromTop = activeFromTop
     }
@@ -114,6 +118,7 @@ public struct Layout: Sendable, Equatable {
         Edge.allCases.first { tapEdges.contains(EdgeSet($0)) && inBand(point, $0) }
     }
 
+    /// The corner whose square holds `point`, if it answers to anything.
     func corner(at point: Vec2) -> Corner? {
         let left = point.x <= corner, right = point.x >= surface.x - corner
         let bottom = point.y <= corner, top = point.y >= surface.y - corner
@@ -124,7 +129,7 @@ public struct Layout: Sendable, Equatable {
         case (_, true, _, true): .bottomRight
         default: nil
         }
-        guard let found, corners.contains(CornerSet(found)) else { return nil }
+        guard let found, corners.union(holdCorners).contains(CornerSet(found)) else { return nil }
         return found
     }
 

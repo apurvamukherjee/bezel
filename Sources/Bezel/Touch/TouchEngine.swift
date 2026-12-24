@@ -28,7 +28,12 @@ final class TouchEngine {
     private static let mouseFamilies: Set<Int32> = [112, 113]
 
     var isAvailable: Bool { Multitouch.shared != nil }
+    #if REPLAY
+    /// The played trackpad counts too.
+    var deviceCount: Int { sessions.count + 1 }
+    #else
     var deviceCount: Int { sessions.count }
+    #endif
 
     func start() {
         guard sessions.isEmpty, let mt = Multitouch.shared else { return }
@@ -66,7 +71,11 @@ final class TouchEngine {
             mt.unregister(session.device, frameCallback)
             _ = mt.stop(session.device)
         }
+        // A slide cut off in the middle never ends by itself; give back all it was holding.
         PointerHold.release()
+        AppSwitcher.release()
+        EventGuard.scrolls.release()
+        HUD.letGo()
         retired = sessions
         sessions = []
     }

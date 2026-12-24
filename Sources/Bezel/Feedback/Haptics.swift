@@ -1,3 +1,4 @@
+import BezelCore
 import Foundation
 
 /// A device's haptic engine, driven directly. AppKit's haptic manager has no

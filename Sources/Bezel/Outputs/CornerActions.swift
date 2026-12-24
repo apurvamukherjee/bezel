@@ -1,67 +1,57 @@
 import AppKit
 import BezelCore
-import CoreAudio
 
-extension CornerAction {
-    var title: String {
-        switch self {
-        case .off: "Nothing"
-        case .mute: "Mute"
-        case .muteMic: "Mute microphone"
-        case .switchOutput: "Switch sound output"
-        case .playPause: "Play or pause"
-        case .nextTrack: "Next track"
-        case .missionControl: "Mission Control"
-        case .appWindows: "App windows"
-        case .showDesktop: "Show desktop"
-        case .spotlight: "Spotlight"
-        case .screenshot: "Screenshot"
-        case .lockScreen: "Lock screen"
-        case .sleepDisplay: "Sleep display"
-        case .shortcut: "Run a shortcut"
-        case .openApp: "Open an app"
-        case .openLink: "Open a link"
+extension CornerJob {
+    /// Does it, on the main thread. Anything that leaves no trace on screen says what it did.
+    @MainActor func perform() {
+        guard !isUnfinished else {
+            HUD.message(action.missing, symbol: "questionmark.circle")
+            return
+        }
+        Self.work[action]?(target)
+        if action.needsKeys { Permissions.explain() }
+    }
+
+    /// What each action does, given what it was told to act on.
+    @MainActor private static let work: [CornerAction: @MainActor (String) -> Void] = [
+        .mute: { _ in SystemKey.mute.post() },
+        .muteMic: { _ in Microphone.toggleMute() },
+        .switchOutput: { _ in SoundOutput.switchToNext() },
+        .playPause: { _ in SystemKey.play.post() },
+        .nextTrack: { _ in SystemKey.next.post() },
+        .previousTrack: { _ in SystemKey.previous.post() },
+        .missionControl: { _ in Dock.send("com.apple.expose.awake") },
+        .appWindows: { _ in Dock.send("com.apple.expose.front.awake") },
+        .showDesktop: { _ in Dock.send("com.apple.showdesktop.awake") },
+        // Someone who moved Spotlight's shortcut gets whatever they put on ⌘Space.
+        .spotlight: { _ in Keyboard.press(KeyCombo(49, .command)) },
+        .emoji: { _ in Keyboard.press(KeyCombo(49, [.control, .command])) },
+        .fillWindow: { _ in WindowSnapper.shared.snapFront(to: .fill) },
+        .leftHalf: { _ in WindowSnapper.shared.snapFront(to: .left) },
+        .rightHalf: { _ in WindowSnapper.shared.snapFront(to: .right) },
+        .screenshot: { _ in openApp("/System/Applications/Utilities/Screenshot.app") },
+        .copyArea: { _ in Keyboard.press(KeyCombo(21, [.control, .shift, .command])) },
+        .keepAwake: { _ in KeepAwake.toggle() },
+        .darkMode: { _ in Appearance.toggle() },
+        .lockScreen: { _ in Session.lock() },
+        .sleepDisplay: { _ in run("/usr/bin/pmset", ["displaysleepnow"]) },
+        .keys: { if let combo = KeyCombo(rawValue: $0) { Keyboard.press(combo) } },
+        .shortcut: { run("/usr/bin/shortcuts", ["run", $0]) },
+        .openApp: { openApp($0) },
+        .openLink: { if let url = AppContext.link(from: $0) { NSWorkspace.shared.open(url) } },
+    ]
+
+    @MainActor private static func openApp(_ path: String) {
+        guard FileManager.default.fileExists(atPath: path) else {
+            HUD.message("That app has moved", symbol: "questionmark.app")
+            return
+        }
+        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: .init()) { _, error in
+            if let error { Log.actions.error("open app: \(error.localizedDescription, privacy: .public)") }
         }
     }
 
-    @MainActor func perform(target: String?) {
-        switch self {
-        case .off: break
-        case .mute: SystemKey.mute.post()
-        case .muteMic: Microphone.toggleMute()
-        case .switchOutput: OutputDevices.switchToNext()
-        case .playPause: SystemKey.play.post()
-        case .nextTrack: SystemKey.next.post()
-        case .missionControl: Dock.send("com.apple.expose.awake")
-        case .appWindows: Dock.send("com.apple.expose.front.awake")
-        case .showDesktop: Dock.send("com.apple.showdesktop.awake")
-        case .spotlight: Keyboard.press(49, flags: .maskCommand)
-        case .screenshot:
-            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app"))
-        case .lockScreen: Session.lock()
-        case .sleepDisplay: run("/usr/bin/pmset", ["displaysleepnow"])
-        case .shortcut, .openApp, .openLink:
-            if let target, !target.isEmpty { open(target) }
-        }
-    }
-
-    /// The actions that need a name, an app or a link to act on.
-    @MainActor private func open(_ target: String) {
-        switch self {
-        case .shortcut:
-            run("/usr/bin/shortcuts", ["run", target])
-        case .openApp:
-            NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: target), configuration: .init()) { _, error in
-                if let error { Log.actions.error("open app: \(error.localizedDescription, privacy: .public)") }
-            }
-        case .openLink:
-            if let url = AppContext.link(from: target) { NSWorkspace.shared.open(url) }
-        default:
-            break
-        }
-    }
-
-    private func run(_ path: String, _ arguments: [String]) {
+    private static func run(_ path: String, _ arguments: [String]) {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = arguments
@@ -69,6 +59,27 @@ extension CornerAction {
             try process.run()
         } catch {
             Log.actions.error("\(path, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+}
+
+extension CornerAction {
+    /// Works by pressing keys or moving windows, which macOS ignores without Accessibility.
+    var needsKeys: Bool {
+        switch self {
+        case .mute, .playPause, .nextTrack, .previousTrack, .spotlight, .emoji, .fillWindow, .leftHalf, .rightHalf, .copyArea, .keys: true
+        default: false
+        }
+    }
+
+    /// Said when the action is performed before it was told what to act on.
+    fileprivate var missing: String {
+        switch self {
+        case .keys: "Record the keys in Settings"
+        case .shortcut: "Name a shortcut in Settings"
+        case .openApp: "Choose an app in Settings"
+        case .openLink: "Add a link in Settings"
+        default: ""
         }
     }
 }
@@ -92,51 +103,4 @@ private enum Session {
     }()
 
     static func lock() { lockNow?() }
-}
-
-enum Keyboard {
-    // shortcut: Spotlight is posted as ⌘Space; someone who moved Spotlight's shortcut gets ⌘Space instead.
-    /// Keys go out in order on one queue, so a touch thread never waits on them.
-    private static let queue = DispatchQueue(label: "bezel.shortcuts", qos: .userInteractive)
-
-    static func press(_ key: CGKeyCode, flags: CGEventFlags) {
-        post(key, down: true, flags: flags)
-        post(key, down: false, flags: flags)
-    }
-
-    /// One key going down or up, for keys held across several presses, such as ⌘ for ⌘Tab.
-    static func post(_ key: CGKeyCode, down: Bool, flags: CGEventFlags) {
-        queue.async {
-            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
-            event?.flags = flags
-            event?.post(tap: .cghidEventTap)
-        }
-    }
-}
-
-enum Microphone {
-    static func toggleMute() {
-        var device = AudioObjectID(kAudioObjectUnknown)
-        var size = UInt32(MemoryLayout<AudioObjectID>.size)
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDefaultInputDevice,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr
-        else { return }
-        address = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyMute,
-            mScope: kAudioDevicePropertyScopeInput,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        var muted = UInt32(0)
-        size = UInt32(MemoryLayout<UInt32>.size)
-        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &muted) == noErr else {
-            Log.actions.notice("the microphone has no mute switch")
-            return
-        }
-        var toggled: UInt32 = muted == 0 ? 1 : 0
-        AudioObjectSetPropertyData(device, &address, 0, nil, size, &toggled)
-    }
 }

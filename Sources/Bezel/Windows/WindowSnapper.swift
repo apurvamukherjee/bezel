@@ -66,6 +66,22 @@ final class WindowSnapper: @unchecked Sendable {
         }
     }
 
+    /// Moves the window being worked in, as a corner does. Doing the same again steps the size, as a swipe does.
+    func snapFront(to target: SnapTarget) {
+        guard let app = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return }
+        queue.async { [self] in
+            let element = AXUIElementCreateApplication(app)
+            AXUIElementSetMessagingTimeout(element, 0.25)
+            var focused: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(element, kAXFocusedWindowAttribute as CFString, &focused) == .success,
+                  let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return }
+            let window = focused as! AXUIElement // swiftlint:disable:this force_cast
+            guard string(window, kAXSubroleAttribute) == kAXStandardWindowSubrole, let frame = frame(of: window) else { return }
+            screen = visibleFrame(containing: frame)
+            snap(window, to: target)
+        }
+    }
+
     /// The standard window whose title bar or toolbar holds `point`, if any.
     private func titleBarWindow(at point: CGPoint) -> AXUIElement? {
         var hit: AXUIElement?
