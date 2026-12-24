@@ -1,0 +1,21 @@
+ok   mac no sideways scroll 1440 vs 1440
+mac page height 23591
+ok   right edge by hand 16
+ok   left edge by hand 1
+ok   top edge by hand 14
+ok   bottom edge by hand Sixteen Steps
+ok   top left corner 
+ok   top right corner 
+ok   keyboard slider 1 of 16
+ok   picking an app scrolls to it seek
+ok   long strip by hand 16 of 16
+ok   corner action runs 
+ok   compass, twice right two thirds.
+ok   title bar dragged up fill.
+trailer {"paused":false,"muted":true,"at":"2.4","wide":642}
+ok   chapter jumps {"paused":false,"muted":true,"at":"14.2","wide":642}
+trailer after volume {"paused":false,"muted":false,"at":"15.4","wide":642} volume
+ok   sound on 
+ok   menu link 
+ok   menu shows where you are 
+ok   still scrolls through scenes without motion brightness
