@@ -1,0 +1,64 @@
+
+=== build (2 s)
+built build/Bezel-replay.app (2.8M)
+
+
+=== lint and tests (15 s)
+tests exit 0
+◇ Test run started.
+✔ Test run with 72 tests passed after 0.101 seconds.
+0
+
+=== settings window (0 s)
+lab/lib.sh: line 15: 80832 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+lab/lib.sh: line 15: 81250 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+lab/lib.sh: line 15: 81961 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+
+=== on screen (46 s)
+lab/lib.sh: line 15: 81989 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+output volume:30, input volume:60, alert volume:100, output muted:false
+output volume:66, input volume:60, alert volume:100, output muted:false
+   pid 82284(Bezel): [0x00001295000592f9] 00:00:01 PreventUserIdleDisplaySleep named: "Kept awake from Bezel"  
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+-rw-r--r--  1 runner  staff  19655516 Dec 24 11:28 /tmp/film.mov
+
+-rw-r--r--  1 runner  wheel  5116747 Dec 24 11:28 /tmp/lab-out/film.mp4
+lab/lib.sh: line 15: 82284 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+lab/lib.sh: line 15: 83887 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+build/dmg/Bezel.app: replacing existing signature
+7c700454505e8e7b805b5aa63c272fc493d5634094b41812706165d30127c623  build/Bezel-0.4.0.dmg
+
+=== checks (0 s)
+PASS  right edge raises the volume  (30 to 66)
+PASS  and lowers it  (back to 30)
+PASS  it reaches 100  (100)
+PASS  it reaches 0  (0)
+lab/lib.sh: line 15: 85640 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  microphone job, reversed: sliding down raises it  (50 to 86)
+lab/lib.sh: line 15: 86172 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  mute microphone, and back  (muted 1, then 0; level 60)
+lab/lib.sh: line 15: 86495 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  an app that rests  (50)
+PASS  an edge switched off in one app  (50)
+PASS  another job in one app  (86)
+PASS  everywhere else as usual  (86 to 50)
+lab/lib.sh: line 15: 86673 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  a pause outlives a restart  (50)
+The domain/default pair of (com.apurvamukherjee.bezel, pausedUntil) does not exist
+PASS  and ends by itself  (86)
+lab/lib.sh: line 15: 87106 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  0.3 preferences carried over  (brightness volume nothing apps 8 {"com.example.a"={rests=yes;};})
+lab/lib.sh: line 15: 87474 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  holding a corner switches to Dark  (Dark)
+lab/lib.sh: line 15: 87497 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  a short touch there does nothing  (Light)
+lab/lib.sh: line 15: 87849 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  cmd-W closes the settings window  (1 window, then 0)
+lab/lib.sh: line 15: 87897 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+PASS  own keys: cmd-N opens windows in TextEdit  (2 then 3 windows)
+PASS  own keys the other way: cmd-W closes them  (3 then 2)
+      fill 1512x957 0,25   half 756x957 0,25
+PASS  corners fill and halve the window in front  (1512x957 0,25 / 756x957 0,25)
+PASS  a title-bar swipe moves it to the right half  (756x957 0,25 to 756x957 756,25)
+lab/lib.sh: line 15: 88213 Killed: 9               "$RAPP/Contents/MacOS/Bezel" --replay < /tmp/in > /tmp/replay.log 2>&1
+exit 0 after 265 s

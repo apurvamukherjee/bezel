@@ -1,0 +1,92 @@
+[0/1] Planning build
+Building for production...
+[0/4] Write sources
+[1/4] Write swift-version--79AA4F9932D1E87A.txt
+[3/5] Compiling BezelCore AppContext.swift
+[4/8] Compiling BezelCoreTests AppContextTests.swift
+[4/8] Write Objects.LinkFileList
+[5/8] Linking BezelPackageTests
+[7/8] Compiling Bezel AppDelegate.swift
+[7/9] Write Objects.LinkFileList
+[8/9] Linking Bezel
+Build complete! (14.90s)
+Test Suite 'All tests' started at 2026-12-24 11:27:13.266.
+Test Suite 'All tests' passed at 2026-12-24 11:27:13.269.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test swipeUpFills() started.
+◇ Test slideDownTheLeftEdgeIsNegative() started.
+◇ Test slidingCostsUnderFiftyMicroseconds() started.
+◇ Test rejectAReplyForAnotherControl() started.
+◇ Test linksGetASchemeWhenTypedBare() started.
+◇ Test nonsenseIsNotALink() started.
+◇ Test aShortSwipePointsNowhere() started.
+◇ Test gamesAreRecognisedByCategory() started.
+◇ Test aBlockedLandingIsIgnoredUntilLift() started.
+◇ Test filterSettlesOnAStillFinger() started.
+◇ Test stepsCountWholeStepsAndKeepTheirSign() started.
+◇ Test threeFingersAreNotASwipe() started.
+◇ Test damagedPreferencesReadAsDefaults() started.
+◇ Test fillAgainCentresAColumn() started.
+◇ Test fillIsTheVisibleFrameAndRestoreIsNone() started.
+◇ Test repeatedSideSwipesCycleHalfTwoThirdsThird() started.
+◇ Test twoFingersFromTheRightEdgeAreLeftToTheSystem() started.
+◇ Test setBrightnessTo50() started.
+◇ Test aFingerDraggedOntoTheEdgeNeverArms() started.
+◇ Test aWanderingFingerIsNotAHold() started.
+◇ Test aSettingsFileComesBackTheSame() started.
+◇ Test aCornerCanStillBeDoubleTappedWhenItCanBeHeld() started.
+◇ Test halvesCoverTheScreenWithoutAGap() started.
+◇ Test rejectAnUnsupportedControl() started.
+◇ Test slideAlongTheTopIsSideways() started.
+◇ Test aSmoothSlideTicksOnSixteenths() started.
+◇ Test getBrightness() started.
+◇ Test theTopEdgeFollowsTheApp() started.
+◇ Test aLetterAloneIsNotAShortcut() started.
+◇ Test anUnknownLevelNeverBlocks() started.
+◇ Test aHoldOnlyCornerLeavesTapsAlone() started.
+◇ Test fullScaleTravelGivesEveryStep() started.
+◇ Test startsOverWhenTheCurrentOutputIsGone() started.
+◇ Test liftingOneFingerFirstStillCommits() started.
+◇ Test fixedEdgesBecomeJobs() started.
+◇ Test anEdgeSwitchedOffStaysOffInEveryApp() started.
+◇ Test settingsSurviveBeingSaved() started.
+◇ Test doubleTapInACorner() started.
+◇ Test whenTheTrackpadIsLeftAlone() started.
+◇ Test activeAreaLimitsWhereSideSlidesStart() started.
+◇ Test everyDirectionHasItsTarget() started.
+◇ Test wholeStepsStayWhole() started.
+◇ Test aFingerRestingInACornerCostsUnderTwoMicroseconds() started.
+◇ Test aSecondFingerEndsTheSlide() started.
+◇ Test cornerSlideStillWorks() started.
+◇ Test tapOnTheBottomStripReportsWhere() started.
+◇ Test vendorCodes() started.
+◇ Test findsTheDisplayOnEachSide() started.
+◇ Test aLevelClimbsAndStopsAtTheTop() started.
+◇ Test twoStillFingersNeverBegin() started.
+◇ Test parseAReply() started.
+◇ Test aFingerAwayFromTheEdgesCostsUnderTwoMicroseconds() started.
+◇ Test cyclesAndWraps() started.
+◇ Test jobsSurviveBeingSaved() started.
+◇ Test aLongPressIsNotATap() started.
+◇ Test twoSlowTapsAreNotADoubleTap() started.
+◇ Test aLongSidewaysSwipeThrows() started.
+◇ Test aSlideOutOfAHoldCornerIsStillASlide() started.
+◇ Test aFingerRestingOnABoundaryDoesNotChatter() started.
+◇ Test slideUpTheRightEdge() started.
+◇ Test everyKeyIsWritten() started.
+◇ Test slowThingsGetOnlyTheNewestValue() started.
+◇ Test otherFilesAreNotSettings() started.
+◇ Test holdingACornerFiresOnceWhileTheFingerIsDown() started.
+◇ Test aRuleOfTheirOwnWins() started.
+◇ Test keyCombosSurviveBeingSaved() started.
+◇ Test aDisplayCanGoBelowZero() started.
+◇ Test movingInwardFromTheEdgeIsNotASlide() started.
+◇ Test theLayoutHasOnlyWhatWorks() started.
+◇ Test namesDevicesWithTheRightSymbol() started.
+◇ Test quartersTileTheScreen() started.
+◇ Test untouchedPreferencesNeedNoMigration() started.
+✔ Test slowThingsGetOnlyTheNewestValue() passed after 0.099 seconds.
+✔ Test run with 72 tests passed after 0.101 seconds.
