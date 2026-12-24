@@ -22,6 +22,7 @@ fi
 cp /tmp/probe.txt $OUT/
 cmp -s lab/tool.swift /tmp/tool.swift || { cp lab/tool.swift /tmp/tool.swift; swiftc -O /tmp/tool.swift -o /tmp/tool; }
 
+if [ -f lab/dmglook-now ]; then bash lab/dmglook.sh $OUT; exit; fi
 if [ -f lab/release-now ]; then bash lab/release.sh $OUT; exit; fi
 
 say build
