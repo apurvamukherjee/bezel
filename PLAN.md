@@ -261,7 +261,7 @@ Each ends with the §4 budget passing and a build you can install.
 - Volume, brightness and the keyboard light work before Accessibility is allowed, by the same direct route.
 - The settings window is built around the trackpad: click a part of the drawing to change it, touch the real one to see your finger on it.
 - Settings can be exported, imported and reset. Preferences from 0.3 are carried over (`SettingsMigration`).
-- `Plan` is the one place that decides what an edge does, from the settings and the app in front. `Bezel-replay.app` plays touches through the real app on a Mac with no trackpad, which is how it is pictured and checked in CI.
+- `Plan` is the one place that decides what an edge does, from the settings and the app in front. `Bezel-replay.app` plays touches through the real app on a Mac with no trackpad, which is how it was pictured and checked.
 
 ### Added after the research of 2026-12-20
 - Fixed: haptic waveforms (3 is a buzz; now 4/5/6 with zero arguments, one tick per frame, reopen on failure), event taps on their own thread, a pointer snap-back for macOS 26, Accessibility guidance for 27.3, f.lux left alone.

@@ -23,6 +23,7 @@ extension CornerJob {
         .missionControl: { _ in Dock.send("com.apple.expose.awake") },
         .appWindows: { _ in Dock.send("com.apple.expose.front.awake") },
         .showDesktop: { _ in Dock.send("com.apple.showdesktop.awake") },
+        // Someone who moved Spotlight's shortcut gets whatever they put on ⌘Space.
         .spotlight: { _ in Keyboard.press(KeyCombo(49, .command)) },
         .emoji: { _ in Keyboard.press(KeyCombo(49, [.control, .command])) },
         .fillWindow: { _ in WindowSnapper.shared.snapFront(to: .fill) },

@@ -19,11 +19,14 @@ defaults delete $ID 2>/dev/null; key onboarded -bool true; key welcomeDone -bool
 if [ ! -d /tmp/base ]; then
   git fetch -q --depth 1 origin main && git worktree add -f /tmp/base FETCH_HEAD >/dev/null 2>&1
   ( cd /tmp/base && scripts/build-app.sh 2>&1 | tail -1 ); bench_build /tmp/base
-  idle main /tmp/base/build/Bezel.app > /tmp/base.txt; /tmp/base/.build/bench/release/Bezel --bench | sed 's/^/main: /' >> /tmp/base.txt
 fi
-( sleep 80; echo "dmg took too long"; pkill osascript ) & W=$!; VERSION=0.4.0 BUILD=7 scripts/make-dmg.sh 2>&1 | tail -3; kill $W 2>/dev/null
-ls -l build/*.dmg && cp build/*.dmg $OUT/ && publish dmg
-VERSION=0.4.0 BUILD=7 scripts/build-app.sh 2>&1 | tail -1; bench_build $ROOT
-cat /tmp/base.txt
-idle branch $APP; .build/bench/release/Bezel --bench | sed 's/^/branch: /'
+VERSION=0.4.0 BUILD=7 scripts/build-app.sh 2>&1 | tail -1
+# Side by side, so both see the same machine.
+pkill -9 -x Bezel; sleep 1
+/tmp/base/build/Bezel.app/Contents/MacOS/Bezel >/dev/null 2>&1 & A=$!
+$APP/Contents/MacOS/Bezel >/dev/null 2>&1 & B=$!
+snap() { for p in $A $B; do echo "$1 $([ $p = $A ] && echo main || echo branch) $(top -l 1 -pid $p -stats cpu,idlew,mem | tail -1) time $(ps -o time= -p $p)"; done; }
+sleep 20; snap early; sleep 60; snap late
+for p in $A $B; do echo "--- $([ $p = $A ] && echo main || echo branch)"; footprint $p | sed -n 1,30p; done
+kill $A $B
 ls -l /tmp/base/build/Bezel.app/Contents/MacOS/Bezel $APP/Contents/MacOS/Bezel | awk '{print $5, $9}'

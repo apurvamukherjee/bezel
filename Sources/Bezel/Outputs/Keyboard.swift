@@ -4,7 +4,6 @@ import Foundation
 
 /// Presses keys for the person, as the keyboard would.
 enum Keyboard {
-    // shortcut: Spotlight is posted as ⌘Space; someone who moved Spotlight's shortcut gets ⌘Space instead.
     /// Keys go out in order on one queue, so a touch thread never waits on them.
     private static let queue = DispatchQueue(label: "bezel.shortcuts", qos: .userInteractive)
 
