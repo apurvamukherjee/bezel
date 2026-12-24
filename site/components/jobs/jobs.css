@@ -63,5 +63,5 @@
 /* No room for four names around the reading: the sides keep their symbols, and the list below says the rest. */
 @media (max-width: 599px) {
   .tag.left span, .tag.right span { display: none; } .tag.left, .tag.right { padding: 11px; } .tag.left svg, .tag.right svg { width: 22px; }
-  .jobs .caption { inset: 30% 23%; }
+  .jobs .caption { inset: 30% 22%; } .jobs .caption b { font-size: 1.2em; }
 }
