@@ -41,6 +41,9 @@ ok "holding a corner switches to Dark" $([ "$v" = Dark ] && echo yes || echo no)
 fresh; key holdTopLeft darkMode; start; do_ hold topLeft 0.3; sleep 0.6; v=$(defaults read -g AppleInterfaceStyle 2>/dev/null)
 ok "a short touch there does nothing" $([ -z "$v" ] && echo yes || echo no) "${v:-Light}"
 
+fresh; start; do_ settings general; sleep 1; a=$(/tmp/windows Bezel | awk '$2==0 && $5=="on"' | wc -l | xargs); osascript -e 'tell application "System Events" to keystroke "w" using command down'; sleep 1
+b=$(/tmp/windows Bezel | awk '$2==0 && $5=="on"' | wc -l | xargs); ok "cmd-W closes the settings window" $([ "$a" = 1 ] && [ "$b" = 0 ] && echo yes || echo no) "$a window, then $b"
+
 open -a TextEdit; sleep 3; osascript -e 'tell application "System Events" to keystroke "n" using command down' ; sleep 1
 fresh; key jobRight "keys:cmd+13,cmd+45"; key cornerBottomLeft leftHalf; key cornerBottomRight fillWindow; key windowGestures -bool true
 count() { /tmp/windows TextEdit | awk '$2==0 && $5=="on"' | wc -l | xargs; }

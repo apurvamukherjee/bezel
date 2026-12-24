@@ -11,7 +11,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Before anyone listens for changed preferences: carrying old ones forward changes them.
         _ = PlanStore.shared
-        NSApp.mainMenu = MainMenu.make()
         observers.append(NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -84,29 +83,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             source.resume()
             signalSources.append(source)
         }
-    }
-}
-
-/// Never seen, as Bezel has no Dock icon, but it is what makes ⌘C, ⌘V and ⌘W work in the settings window.
-@MainActor
-private enum MainMenu {
-    static func make() -> NSMenu {
-        let main = NSMenu()
-        add(to: main, "Bezel", [("Quit Bezel", #selector(NSApplication.terminate(_:)), "q")])
-        add(to: main, "Edit", [
-            ("Undo", Selector(("undo:")), "z"), ("Redo", Selector(("redo:")), "Z"),
-            ("Cut", #selector(NSText.cut(_:)), "x"), ("Copy", #selector(NSText.copy(_:)), "c"),
-            ("Paste", #selector(NSText.paste(_:)), "v"), ("Select All", #selector(NSText.selectAll(_:)), "a"),
-        ])
-        add(to: main, "Window", [("Close", #selector(NSWindow.performClose(_:)), "w")])
-        return main
-    }
-
-    private static func add(to main: NSMenu, _ title: String, _ items: [(String, Selector, String)]) {
-        let menu = NSMenu(title: title)
-        for (name, action, key) in items { menu.addItem(withTitle: name, action: action, keyEquivalent: key) }
-        let item = NSMenuItem()
-        item.submenu = menu
-        main.addItem(item)
     }
 }
