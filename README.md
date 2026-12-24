@@ -53,7 +53,7 @@
 
 <h3 align="center">the screen has edges too.</h3>
 
-<p align="center"><img src="docs/edge-display.png" width="100%" alt="Sliding the trackpad's right edge: the black border of the screen swells inward on the right and holds a volume bar"></p>
+<p align="center"><img src="docs/edge-display.jpg" width="100%" alt="Sliding the trackpad's right edge: the black border of the screen swells inward on the right and holds a volume bar"></p>
 
 <p align="center">Levels can grow out of the screen's own border, beside your finger.<br>Or leave them to macOS, exactly as the keys show them.</p>
 

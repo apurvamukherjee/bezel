@@ -54,6 +54,9 @@ final class EdgeHUD {
         fade.after(content.visibleFor) { [weak self] in self?.retract() }
     }
 
+    /// Goes a moment after the finger has.
+    func letGo() { fade.after(HUD.afterLift) { [weak self] in self?.retract() } }
+
     // MARK: Contents
 
     private func arrange(_ content: HUD.Content, _ layout: Layout) {

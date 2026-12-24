@@ -70,6 +70,9 @@ final class LevelHUD {
         fade.after(content.visibleFor) { [weak self] in self?.fadeOut() }
     }
 
+    /// Goes a moment after the finger has.
+    func letGo() { fade.after(HUD.afterLift) { [weak self] in self?.fadeOut() } }
+
     /// A small spring as the HUD appears; the window server runs it, so it costs bezel nothing.
     private func pop(_ panel: NSPanel) {
         guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, let layer = panel.contentView?.layer else { return }

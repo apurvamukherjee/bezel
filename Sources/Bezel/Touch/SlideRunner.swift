@@ -72,6 +72,7 @@ struct SlideRunner {
 
     func end() {
         if job == .apps { AppSwitcher.release() }
+        if output?.needsDrawing == true { DispatchQueue.main.async { HUD.letGo() } }
     }
 
     private mutating func skip(_ travel: Double) -> Feel {
@@ -101,7 +102,7 @@ struct SlideRunner {
         }
         if output.needsDrawing, let now {
             let job = job, edge = edge, display = output.display
-            DispatchQueue.main.async { HUD.level(now, of: job, at: edge, on: display) }
+            DispatchQueue.main.async { HUD.level(now, of: job, at: edge, on: display, held: true) }
         }
         return feel
     }

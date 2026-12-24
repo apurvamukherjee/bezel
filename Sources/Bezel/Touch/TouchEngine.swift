@@ -75,6 +75,7 @@ final class TouchEngine {
         PointerHold.release()
         AppSwitcher.release()
         EventGuard.scrolls.release()
+        HUD.letGo()
         retired = sessions
         sessions = []
     }

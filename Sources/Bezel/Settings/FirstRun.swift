@@ -154,7 +154,7 @@ enum LevelDemo {
             for step in 0 ... 40 {
                 // Eases out, as a finger does.
                 let t = Double(step) / 40
-                HUD.level(0.3 + 0.45 * (1 - pow(1 - t, 3)), of: .volume, at: .right, on: nil)
+                HUD.level(0.3 + 0.45 * (1 - pow(1 - t, 3)), of: .volume, at: .right, on: nil, held: false)
                 try? await Task.sleep(for: .milliseconds(16))
                 if Task.isCancelled { return }
             }

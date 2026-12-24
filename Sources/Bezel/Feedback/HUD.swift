@@ -11,19 +11,35 @@ enum HUD {
         /// 0…1, drawn as a bar.
         var level: Double?
         var text: String
+        /// Under a finger that is still on the edge, so it stays until that lifts.
+        var isHeld = false
 
-        /// Words take longer to read than a bar.
-        var visibleFor: TimeInterval { level == nil ? 1.8 : 1.2 }
+        /// Words take longer to read than a bar. Even a held one ends, in case the lift is never seen.
+        var visibleFor: TimeInterval { isHeld ? 10 : level == nil ? 1.8 : 1.2 }
     }
 
+    /// How long a level stays once the finger has lifted.
+    static let afterLift: TimeInterval = 0.8
+    private static var isHeld = false
+
     /// A level as it moves. `display` is the one being changed, when it is a display.
-    static func level(_ level: Double, of job: EdgeJob, at edge: Edge, on display: CGDirectDisplayID?) {
+    static func level(_ level: Double, of job: EdgeJob, at edge: Edge, on display: CGDirectDisplayID?, held: Bool) {
         let dimmed = level < 0
         // Past zero the bar shows how much light the dimming leaves.
         let shown = dimmed ? 1 - level / Display.floor : level
         let percent = "\(Int((shown * 100).rounded())) %"
-        show(Content(symbol: symbol(for: job, level: level), level: min(max(shown, 0), 1), text: dimmed ? "Dim" : percent),
+        show(Content(symbol: symbol(for: job, level: level), level: min(max(shown, 0), 1), text: dimmed ? "Dim" : percent, isHeld: held),
              at: edge, on: screen(display))
+    }
+
+    /// The finger lifted, or was cut off by the trackpad stopping.
+    static func letGo() {
+        guard isHeld else { return }
+        isHeld = false
+        switch PlanStore.shared.settings.levelDisplay {
+        case .system: LevelHUD.shared.letGo()
+        case .edge: EdgeHUD.shared.letGo()
+        }
     }
 
     /// A few words about something that otherwise leaves no trace, such as the sound output just picked.
@@ -42,6 +58,7 @@ enum HUD {
 
     private static func show(_ content: Content, at edge: Edge, on screen: NSScreen?) {
         guard let screen = screen ?? NSScreen.main else { return }
+        isHeld = content.isHeld
         switch PlanStore.shared.settings.levelDisplay {
         case .system: LevelHUD.shared.show(content, on: screen)
         case .edge: EdgeHUD.shared.show(content, at: edge, on: screen)

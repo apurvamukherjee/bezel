@@ -21,14 +21,14 @@ key levelDisplay -int 1; start
 vol() { osascript -e 'get volume settings'; }
 osascript -e 'set volume output volume 30'; vol
 do_ press right 20 40 0.5; sleep 0.2; screencapture -x $OUT/hud-right.png; vol; do_ lift
-sleep 1.6; do_ press left 60 40 0.4; sleep 0.2; screencapture -x $OUT/hud-left.png; do_ lift
+sleep 1.6; do_ press left 60 40 0.4; sleep 1.6; screencapture -x $OUT/held.png; sleep 0.2; screencapture -x $OUT/hud-left.png; do_ lift
 sleep 1.6; do_ press bottom 40 70 0.4; screencapture -x $OUT/hud-bottom.png; do_ lift
 sleep 2.2; do_ hold bottomRight 0.6; sleep 0.2; screencapture -x $OUT/hud-top.png
 pmset -g assertions | grep -i "Kept awake"
 if [ -f lab/film-now ]; then
-  osascript -e 'set volume output volume 20'; screencapture -x -V 9 /tmp/film.mov & sleep 1.2
-  do_ press right 10 58 0.9; sleep 0.25; do_ press right 58 30 0.7; do_ lift; sleep 1.5
-  do_ slide bottom 40 70 0.4; sleep 1.2; do_ hold bottomRight 0.6; wait $!
+  sleep 2; osascript -e 'set volume output volume 20'; screencapture -x -V 11 /tmp/film.mov & sleep 1.6
+  do_ press right 14 44 1.0; do_ press right 44 26 0.8; do_ lift; sleep 1.4
+  do_ press left 60 36 0.8; do_ lift; sleep 1.2; do_ slide bottom 40 70 0.4; wait $!
   ls -l /tmp/film.mov && avconvert -p Preset1920x1080 -s /tmp/film.mov -o $OUT/film.mp4 --replace 2>&1 | tail -1; ls -l $OUT/film.mp4
 fi
 key levelDisplay -int 0; start; do_ hold bottomRight 0.6; sleep 0.2; screencapture -x $OUT/pill.png
