@@ -3,7 +3,12 @@
 OUT=$1; ROOT=$PWD
 . lab/lib.sh
 # Nothing here should take long; whatever is stuck after this is ended, and what there is gets sent.
-( sleep 330; echo "=== stopped after 330 s"; pkill -P $$; pkill -x osascript; pkill -x Bezel ) & DOG=$!
+mine=$(git rev-parse HEAD)
+( for _ in $(seq 40); do sleep 8
+    new=$(git ls-remote origin refs/heads/check/app | cut -f1)
+    [ -n "$new" ] && [ "$new" != "$mine" ] && { echo "=== a newer push is waiting"; break; }
+  done
+  echo "=== stopped"; pkill -P $$; pkill -x osascript; pkill -x Bezel ) & DOG=$!
 trap 'kill $DOG 2>/dev/null' EXIT
 
 if [ ! -f /tmp/probed ]; then
