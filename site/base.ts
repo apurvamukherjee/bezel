@@ -1,3 +1,2 @@
-// GitHub Pages serves the repo under /bezel. Make this '' when the site moves to its own domain.
-export const base = '/bezel'
+export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 export const repo = 'https://github.com/apurvamukherjee/bezel'

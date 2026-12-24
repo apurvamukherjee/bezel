@@ -22,6 +22,8 @@ fi
 cp /tmp/probe.txt $OUT/
 cmp -s lab/tool.swift /tmp/tool.swift || { cp lab/tool.swift /tmp/tool.swift; swiftc -O /tmp/tool.swift -o /tmp/tool; }
 
+if [ -f lab/release-now ]; then bash lab/release.sh $OUT; exit; fi
+
 say build
 mkdir -p .build; [ -d /tmp/replay-build ] && mv /tmp/replay-build .build/replay
 VERSION=0.4.0 BUILD=7 REPLAY=1 scripts/build-app.sh > /tmp/build.txt 2>&1

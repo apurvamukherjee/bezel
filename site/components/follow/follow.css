@@ -1,0 +1,75 @@
+.follow {
+  --hot: #7f98ff; background: #0b1140; color: #fff; padding: clamp(84px, 12svh, 130px) var(--gutter) 0;
+  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, .82fr) minmax(0, 1fr); gap: clamp(20px, 4svh, 48px) clamp(30px, 5vw, 90px); align-items: center;
+  transition: background-color .6s;
+}
+.follow[data-front=zoom] { --hot: #b79bff; background: #1c0f4a; }
+.follow[data-front=seek] { --hot: #ff9d6b; background: #35120c; }
+.follow[data-front=backlight] { --hot: #dfe5ff; background: #0a0a0f; }
+.follow .copy { display: grid; gap: clamp(14px, 2.6svh, 30px); }
+.follow .big { --cap: min(6.4vw, 12svh, 8rem); }
+.follow .lead { color: rgb(255 255 255 / .74); }
+.fronts { display: grid; justify-items: start; }
+.fronts button { position: relative; font-size: clamp(1.4rem, min(2.5vw, 4.4svh), 2.7rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.24; opacity: .38; transition: opacity .2s, translate .45s var(--out); }
+.fronts button:hover { opacity: .8; }
+.fronts [aria-pressed=true] { opacity: 1; translate: .6em 0; }
+.fronts button::before { content: ""; position: absolute; left: -.6em; top: 50%; width: .28em; height: .28em; margin-top: -.08em; border-radius: 50%; background: var(--hot); scale: 0; transition: scale .3s var(--out); }
+.fronts [aria-pressed=true]::before { scale: 1; }
+
+.front { justify-self: end; position: relative; width: min(100%, 84svh); aspect-ratio: 1.55; background: #f3f3f5; color: var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 40px 90px rgb(0 0 0 / .45); }
+.front > header { height: 40px; padding: 0 16px; gap: 7px; background: #dedee3; font-size: 14px; }
+.front > header i { width: 11px; height: 11px; }
+.front .title { flex: 1; text-align: center; padding-right: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.follow[data-front=seek] .front > header, .follow[data-front=backlight] .front > header { background: #1d1d21; color: #d8d8de; }
+.job { position: absolute; inset: 40px 0 0; opacity: 0; scale: .97; overflow: hidden; transition: opacity .3s, scale .5s var(--out); }
+.front[data-front=tabs] .job.tabs, .front[data-front=zoom] .job.zoom, .front[data-front=seek] .job.seek, .front[data-front=backlight] .job.backlight { opacity: 1; scale: 1; }
+.job.tabs ol { display: flex; background: #dedee3; gap: 3px; padding: 0 10px; }
+.job.tabs li { flex: 1 1 0; min-width: 0; padding: 8px 10px; border-radius: 9px 9px 0 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; opacity: .55; transition: flex-grow .35s var(--out); }
+.job.tabs li.on { background: #fff; opacity: 1; flex-grow: 1.7; }
+.sheet { position: absolute; inset: 37px 0 0; background: #fff; padding: 7% 8%; }
+.sheet b { display: block; font-size: clamp(1.7rem, 4.6vw, 4.8rem); font-weight: 900; font-stretch: 125%; letter-spacing: -.055em; line-height: 1; margin-bottom: 6%; }
+.sheet i { display: block; height: 11px; border-radius: 6px; background: #e2e2e7; margin-top: 14px; }
+.sheet i:nth-child(3) { width: 82%; } .sheet i:nth-child(4) { width: 55%; }
+.job.zoom { background: #e4e4e9 radial-gradient(circle, #c5c5ce 1.3px, transparent 1.6px) 0 0 / 22px 22px; }
+.artboard { position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; margin: -17%; background: var(--ink); color: #fff; border-radius: 22%; display: grid; place-items: center; transition: transform .3s var(--out); }
+.artboard svg { width: 44%; }
+.job output { position: absolute; right: 16px; bottom: 14px; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* A sunset to seek through: the sun goes down and the light goes with it. */
+.job.seek { background: #000; }
+.job.seek > svg { width: 100%; height: 100%; }
+.job.seek circle { transform: translateY(calc(var(--k) * 13px - 60px)); transition: transform .3s var(--out); }
+.nightfall { position: absolute; inset: 0; background: linear-gradient(#070a24, #1c0f2c); opacity: calc(var(--k) / 16 * .82); transition: opacity .3s; }
+.scrub { position: absolute; inset: auto 5% 6%; height: 8px; border-radius: 4px; background: rgb(255 255 255 / .35); }
+.scrub i { display: block; height: 100%; width: calc(var(--k) / 16 * 100%); border-radius: 4px; background: #fff; transition: width .3s var(--out); }
+.job.backlight { background: #0b0b0d; display: grid; gap: 1.6%; padding: 5% 4%; }
+.job.backlight div { display: flex; gap: 1.2%; }
+.job.backlight i { flex: 1; border-radius: 14%; background: #18181b; box-shadow: 0 0 0 2px rgb(255 255 255 / calc(var(--k) / 16 * .95)), 0 0 14px rgb(214 224 255 / calc(var(--k) / 16 * .6)); transition: box-shadow .18s; }
+.job.backlight div:last-child i:nth-child(4) { flex: 5; border-radius: 3% / 14%; }
+
+.longpad { grid-column: 1 / -1; position: relative; height: clamp(120px, 21svh, 230px); border: 5px solid; border-bottom: 0; border-radius: clamp(26px, 3.4vw, 54px) clamp(26px, 3.4vw, 54px) 0 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.longpad .edge.top { left: 0; right: 0; height: 100%; }
+.longpad .edge.top .rail { --at: var(--k); --lit: var(--hot); left: 4%; right: 4%; top: clamp(18px, 2.2vw, 34px); height: clamp(10px, 1vw, 16px); }
+.longpad p { position: absolute; inset: 46% 0 auto; text-align: center; pointer-events: none; font-size: clamp(1.2rem, 2vw, 2.1rem); letter-spacing: -.03em; line-height: 1.2; }
+.longpad b { font-weight: 800; display: block; }
+.longpad span { font-size: .62em; font-weight: 600; letter-spacing: 0; opacity: .8; }
+
+@media (max-width: 899px) {
+  .follow { padding-top: 74px; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 16px; }
+  .follow .copy { gap: 12px; }
+  .follow .big { --cap: 9svh; }
+  .follow .lead { display: none; }
+  .fronts { grid-template-columns: auto auto; justify-content: start; column-gap: 34px; padding-left: 14px; margin-left: -4px; }
+  .fronts button { font-size: 1.25rem; padding: 2px 0; }
+  .fronts [aria-pressed=true] { translate: 0; }
+  .fronts button::before { left: -.75em; }
+  .front { justify-self: center; align-self: center; width: min(100%, 56svh); }
+  .job.tabs li:nth-child(n + 6) { flex-grow: 0; padding-inline: 0; }
+  .job.tabs li.on { flex-grow: 1.7; padding-inline: 10px; }
+}
+/* A phone on its side: the app beside its name, the strip below. */
+@media (max-height: 520px) {
+  .follow { min-height: 0; padding-top: 72px; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 14px 30px; }
+  .follow .big { --cap: 11svh; }
+  .front { justify-self: end; width: min(100%, 84svh); }
+  .longpad { height: 62px; } .longpad p { display: none; }
+}

@@ -1,11 +1,172 @@
-:root { --orange: #f54813; --yellow: #f5bc00; --blue: #5b7cff; --pink: #ff3d7f; --ink: #0a0a0b; --paper: #e9e8e4; --snap: cubic-bezier(0.2, 0.9, 0.2, 1); }
-* { box-sizing: border-box; margin: 0; }
-body { background: var(--ink); color: var(--paper); font: 500 1.0625rem/1.5 system-ui, -apple-system, sans-serif; }
-a { color: inherit; text-underline-offset: 0.2em; }
-:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* The film's look on a dark page: flat colour, huge lowercase Mona Sans, things drawn in code.
+   Every edge owns a colour, and a colour never means anything else. */
+:root {
+  --ink: #0a0a0b;
+  --panel: #141416;
+  --line: #2b2b30;
+  --paper: #f1efea;
+  --quiet: #a9a7a3;
+  --volume: #f54813;
+  --brightness: #f5bc00;
+  --keys: #5b7cff;
+  --tracks: #ff3d7f;
+  --apps: #01ab9d;
+  --windows: #bff42c;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --gutter: max(clamp(20px, 4.7vw, 90px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --wide: calc(min(100vw, 1920px) - 2 * var(--gutter));
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--ink); color-scheme: dark; }
+body { background: var(--ink); color: var(--paper); font: 500 18px/1.5 var(--mona), system-ui, sans-serif; overflow-x: clip; }
+ul, ol { list-style: none; padding: 0; }
+img, svg, picture, video { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .08em; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+i { font-style: normal; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+.defs { position: absolute; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.narrow { display: none; }
+
+/* ------------------------------------------------------------ type */
+.word, .big { font-weight: 900; font-stretch: 125%; letter-spacing: -.055em; line-height: .9; font-kerning: normal; }
+/* A word sized to fill a width: --em is how wide it is in ems at full weight. */
+.word { white-space: nowrap; }
+/* --em is the width of its longest line in ems, --cap the size it stops at. */
+.big { font-size: min(calc(var(--wide) / var(--em, 5)), var(--cap, 8.4rem)); margin-left: -.04em; }
+.lead { font-size: clamp(1.1rem, 1.45vw, 1.45rem); font-weight: 550; line-height: 1.42; max-width: 32em; color: var(--quiet); text-wrap: pretty; }
+.lead b, .lead strong { color: var(--paper); font-weight: 750; }
+.fine { font-size: .92rem; max-width: 46em; line-height: 1.5; color: var(--quiet); }
+kbd { font: inherit; font-weight: 750; border: 1.5px solid; border-radius: 6px; padding: 0 5px; }
+
+/* ------------------------------------------------------------ a section, and one that stays put while the page scrolls */
+.section { position: relative; padding: clamp(90px, 12vw, 190px) var(--gutter); }
+.track { position: relative; height: calc(var(--length) * 100svh); }
+.pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; }
+.stop { position: absolute; top: calc(var(--stop) * 100svh); }
+
+/* Where the browser can tie an animation to the scroll itself, headings gain weight and tiles
+   rise as they come in. Everywhere else they are simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .thickens { animation: thickens linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .rises { animation: rises linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes thickens { from { font-weight: 200; } }
+@keyframes rises { from { opacity: 0; transform: translateY(70px) scale(.94); } }
+
+/* The icon's own shape: a frame inside a frame, with round corners that agree. */
+.frame { position: relative; border: 1.5px solid var(--line); border-radius: 30px; padding: 9px; background: var(--panel); }
+.frame > .inside { position: relative; border-radius: 21px; overflow: hidden; }
+
+.get {
+  display: inline-block; background: var(--paper); color: var(--ink); border-radius: 14px; padding: 15px 24px 16px; font-weight: 750; font-size: 18px; letter-spacing: -.01em; line-height: 1.2;
+  text-decoration: none; white-space: nowrap; transition: border-radius .25s var(--out), background-color .2s;
+}
+.get:hover { border-radius: 28px; background: #fff; }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.offer small { font-size: 14px; font-weight: 600; line-height: 1.4; }
+
+/* ------------------------------------------------------------ a trackpad you can use */
+.pad {
+  position: relative; aspect-ratio: 142.7 / 85.1; border: clamp(3px, .28vw, 5px) solid; border-radius: 5.5% / 9.2%;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .pad, .longpad { cursor: none; } }
+.edge { position: absolute; border-radius: 12px; }
+.edge.right, .edge.left { top: 10%; bottom: 10%; width: 15%; touch-action: none; }
+.edge.right { right: 0; }
+.edge.left { left: 0; }
+.edge.top, .edge.bottom { left: 12%; right: 12%; height: 24%; }
+.edge.top { top: 0; }
+.edge.bottom { bottom: 0; }
+
+/* Sixteen segments, one a step. */
+.rail {
+  --lit: currentColor; --at: var(--v); --dir: 0deg; --seg: calc(100% / 16); position: absolute;
+  background: linear-gradient(var(--dir), var(--lit) calc(var(--at) * 6.25%), color-mix(in srgb, var(--lit) 24%, transparent) 0);
+  -webkit-mask: repeating-linear-gradient(var(--dir), #000 0 calc(var(--seg) * .8), transparent 0 var(--seg)); mask: repeating-linear-gradient(var(--dir), #000 0 calc(var(--seg) * .8), transparent 0 var(--seg));
+}
+.edge .rail { transition: scale .25s var(--out); }
+.edge.right .rail, .edge.left .rail { top: 4%; bottom: 4%; width: clamp(6px, .55vw, 9px); }
+.edge.right .rail { right: 17%; }
+.edge.left .rail { left: 17%; --at: var(--b); }
+.edge.top .rail, .edge.bottom .rail { left: 3%; right: 3%; height: clamp(6px, .55vw, 9px); --dir: 90deg; }
+.edge.top .rail { top: 18%; --at: var(--k); }
+.edge.bottom .rail { bottom: 18%; --at: var(--t, 16); }
+.edge.right:hover .rail, .edge.left:hover .rail { scale: 1.6 1; }
+.edge.top:hover .rail, .edge.bottom:hover .rail { scale: 1 1.6; }
+
+.corner { position: absolute; width: 15%; aspect-ratio: 1; min-width: 44px; border-radius: 30%; touch-action: manipulation; cursor: inherit; }
+.corner::before { content: ""; position: absolute; width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
+.corner.top-left { left: 0; top: 0; } .corner.top-right { right: 0; top: 0; }
+.corner.bottom-left { left: 0; bottom: 0; } .corner.bottom-right { right: 0; bottom: 0; }
+.corner.top-left::before { left: 26%; top: 26%; } .corner.top-right::before { right: 26%; top: 26%; }
+.corner.bottom-left::before { left: 26%; bottom: 26%; } .corner.bottom-right::before { right: 26%; bottom: 26%; }
+.ripple { position: absolute; width: 90px; height: 90px; margin: -45px; border-radius: 50%; border: 3px solid; pointer-events: none; animation: ripple .55s var(--out) both; }
+@keyframes ripple { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+
+.caption { position: absolute; inset: 24% 15%; display: grid; place-content: center; text-align: center; pointer-events: none; font-size: clamp(17px, calc(var(--pad, 400px) / 17), 34px); line-height: 1.16; letter-spacing: -.025em; }
+.caption b { font-weight: 750; }
+.caption span { font-size: .62em; font-weight: 600; letter-spacing: -.01em; margin-top: .45em; opacity: .75; font-variant-numeric: tabular-nums; }
+.finger { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 28%, transparent); opacity: 0; pointer-events: none; transition: opacity .15s, scale .15s; }
+.finger.on { opacity: 1; }
+.finger.down { scale: .82; }
+.ring { position: absolute; inset: 0; border: 2px solid; border-radius: 50%; }
+
+/* ------------------------------------------------------------ a small desktop, on the laptop and by the corners */
+.menubar { position: absolute; inset: 0 0 auto; height: 21px; display: flex; align-items: center; gap: 12px; padding: 0 13px; font-weight: 500; background: rgb(0 0 0 / .16); }
+.menubar b { font-weight: 750; }
+.menubar svg { width: 9px; margin-left: auto; }
+.hud {
+  position: absolute; right: 13px; top: 32px; width: 226px; height: 44px; border-radius: 22px; background: rgb(20 20 22 / .92);
+  display: flex; align-items: center; gap: 12px; padding: 0 20px 0 16px; opacity: 0; transform: scale(.92); transition: opacity .3s, transform .3s var(--out);
+}
+.hud.on { opacity: 1; transform: none; transition-duration: .08s, .3s; }
+.hud svg { width: 24px; flex: none; }
+.hud > i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #fff calc(var(--level, .5) * 100%), rgb(255 255 255 / .22) 0); }
+.paper { position: absolute; inset: 0; background: #1b1c20; overflow: hidden; }
+.paper i {
+  position: absolute; left: 50%; top: 53%; width: calc(104% - var(--i) * 17%); aspect-ratio: 1.62; border-radius: 7% / 11%;
+  transform: translate(-50%, -50%); background: hsl(225 6% calc(14% + var(--i) * 5%));
+}
+.win { position: absolute; border-radius: 7px; background: #1a1a1d; overflow: hidden; box-shadow: 0 10px 26px rgb(0 0 0 / .4); color: #fff; font-size: 9.5px; transition: transform .55s var(--out), opacity .3s; }
+.win header, .front > header, .snapwin header { display: flex; align-items: center; gap: 4px; height: 21px; padding: 0 9px; background: #2a2a2e; font-weight: 600; }
+.win header i, .front > header i, .snapwin header i { width: 6.5px; height: 6.5px; border-radius: 50%; background: #ff5f57; }
+.win header i:nth-child(2), .front > header i:nth-child(2), .snapwin header i:nth-child(2) { background: #febc2e; }
+.win header i:nth-child(3), .front > header i:nth-child(3), .snapwin header i:nth-child(3) { background: #28c840; }
+.win header span { flex: 1; text-align: center; padding-right: 28px; opacity: .8; }
+.win pre { font: 500 9.5px/1.75 ui-monospace, "SF Mono", Menlo, monospace; padding: 12px 14px; }
+.win s { text-decoration: none; color: #fb6b9b; }
+.win u { text-decoration: none; color: #f2c67a; }
+.code { left: 5%; top: 34%; width: 57%; height: 34%; }
+.page { left: 52%; top: 11%; width: 43%; height: 62%; background: #f3f3f5; color: var(--ink); text-align: center; }
+.page header { background: #dedee2; }
+.page svg { width: 46px; margin: 34px auto 10px; }
+.page strong { display: block; font-size: 30px; letter-spacing: -.04em; line-height: 1.1; }
+.page small { font-size: 11px; opacity: .6; }
+.tune { left: 27%; top: 58%; width: 45%; height: 34%; background: #3a160b; }
+.tune header { background: #52200f; }
+.tune > svg { position: absolute; left: 14px; bottom: 14px; top: 35px; height: calc(100% - 49px); border-radius: 4px; }
+.tune strong { position: absolute; left: 47%; top: 46px; font-size: 17px; letter-spacing: -.02em; }
+.tune small { position: absolute; left: 47%; top: 70px; opacity: .65; }
+.spread .code { transform: translate(-1%, -48%) scale(.78); }
+.spread .page { transform: translate(4%, -1%) scale(.7); }
+.spread .tune { transform: translate(-14%, 10%) scale(.9); }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (max-width: 899px) {
+  .narrow { display: inline; }
+  .edge.right, .edge.left { width: 17%; } .edge.top, .edge.bottom { left: 17%; right: 17%; height: 27%; }
+  .frame { border-radius: 24px; padding: 7px; } .frame > .inside { border-radius: 17px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation: none !important; transition: none !important; }
-  /* Without its animation the opening light show would stay lit. */
-  label::after { display: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
 }

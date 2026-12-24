@@ -1,0 +1,17 @@
+.costs { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(30px, 4vw, 60px) clamp(30px, 5vw, 90px); align-items: start; }
+.costs .big { grid-column: 1 / -1; --cap: 14rem; }
+.scope { grid-column: 1 / -1; margin-inline: calc(var(--gutter) * -1); color: var(--keys); }
+.scope canvas { display: block; width: 100%; height: clamp(120px, 15vw, 230px); }
+.scope p { padding: 0 var(--gutter); font-weight: 650; }
+.costs dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.costs dl > div { background: var(--panel); border: 1.5px solid var(--line); border-radius: 30px; padding: clamp(20px, 2.2vw, 34px); display: grid; align-content: space-between; gap: 34px; }
+.costs dl > div:last-child { grid-column: 1 / -1; background: #10217d; border-color: #2a3da6; grid-template-columns: auto minmax(0, 1fr); align-items: end; }
+.costs dt { font-size: clamp(2.2rem, 4.6vw, 5rem); font-weight: 900; font-stretch: 125%; letter-spacing: -.035em; line-height: .95; white-space: nowrap; }
+.costs dd { font-weight: 600; font-size: 1.05rem; line-height: 1.35; color: var(--quiet); }
+.costs dl > div:last-child dd { color: #cfd7ff; max-width: 17em; }
+.costs .fine { grid-column: 2; }
+@media (max-width: 899px) {
+  .costs { grid-template-columns: minmax(0, 1fr); } .costs .fine { grid-column: 1; }
+  .costs dl { gap: 10px; } .costs dl > div { border-radius: 24px; gap: 24px; } .costs dl > div:last-child { grid-template-columns: minmax(0, 1fr); }
+  .costs dt { font-size: 9.4vw; }
+}

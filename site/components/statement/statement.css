@@ -1,0 +1,8 @@
+.statement { padding-block: clamp(120px, 17vw, 270px); }
+.statement h2 { --p: 1; font-weight: inherit; }
+.statement small { display: block; font-size: clamp(1.2rem, 2vw, 2rem); font-weight: 600; letter-spacing: -.02em; color: var(--quiet); margin-bottom: .5em; }
+.statement .word {
+  --on: clamp(0, calc(var(--p) * 3.4 - var(--i)), 1); display: block; font-size: min(calc(var(--wide) / var(--em)), 13rem); line-height: .96; margin-left: -.04em;
+  font-weight: calc(200 + 700 * var(--on)); color: color-mix(in srgb, var(--lit, var(--paper)) calc(var(--on) * 100%), #3a3a40);
+}
+.statement .word:last-child { --lit: var(--volume); }

@@ -1,0 +1,25 @@
+.install { background: var(--volume); color: var(--ink); border-radius: clamp(30px, 5vw, 80px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); gap: clamp(40px, 5vw, 80px) clamp(30px, 6vw, 110px); align-items: center; }
+.install .big { --cap: min(8.4vw, 11rem); }
+.install .offer { margin-top: clamp(26px, 3vw, 46px); }
+.install .get { background: var(--ink); color: #fff; font-size: clamp(1.15rem, 1.5vw, 1.5rem); padding: 19px 30px 21px; border-radius: 18px; }
+.install .get:hover { border-radius: 38px; background: #000; }
+.dmg { --p: 1; --go: clamp(0, calc(var(--p) * 1.5 - .25), 1); border-radius: 20px; background: #1b1b1f; color: #fff; overflow: hidden; box-shadow: 0 36px 80px rgb(70 16 0 / .5); font-weight: 650; font-size: 15px; }
+.dmg header { display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px; background: #2a2a2f; }
+.dmg header i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .dmg header i:nth-child(2) { background: #febc2e; } .dmg header i:nth-child(3) { background: #28c840; }
+.dmg header span { flex: 1; text-align: center; padding-right: 57px; }
+.drop { --icon: 25%; position: relative; aspect-ratio: 1.75; }
+.app, .folder { position: absolute; top: 24%; width: var(--icon); display: grid; justify-items: center; gap: 12px; }
+.app { left: calc(12% + var(--go) * 51%); scale: calc(1 - var(--go) * .42); }
+.folder { left: 63%; }
+.app i { width: 100%; aspect-ratio: 1; border-radius: 23%; background: var(--ink); border: 1.5px solid #3a3a40; display: grid; place-items: center; } .app svg { width: 44%; }
+.folder i { position: relative; width: 100%; aspect-ratio: 1; }
+.folder i::before, .folder i::after { content: ""; position: absolute; left: 3%; right: 3%; bottom: 9%; border-radius: 12%/16%; }
+.folder i::before { top: 12%; right: 50%; background: #2f8fd6; } .folder i::after { top: 24%; background: #54b2f4; }
+.slot { position: absolute; left: 12%; top: 24%; width: var(--icon); aspect-ratio: 1; border-radius: 6%/11%; border: 2px dashed #3a3a40; border-radius: 23%; opacity: var(--go); }
+.way { position: absolute; left: 41%; top: 39%; width: 18%; fill: none; stroke: #55555c; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.install ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3.4vw, 60px); counter-reset: step; }
+.install li { counter-increment: step; border-top: 4px solid; padding-top: 16px; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+.install li b { display: block; font-size: clamp(1.5rem, 2.1vw, 2.2rem); font-weight: 850; letter-spacing: -.045em; line-height: 1.15; margin-bottom: .4em; }
+.install li b::before { content: counter(step) " "; opacity: .5; }
+.install .note { grid-column: 1 / -1; font-weight: 600; max-width: 48em; }
+@media (max-width: 899px) { .install { grid-template-columns: minmax(0, 1fr); padding-block: 64px; } .install ol { grid-template-columns: minmax(0, 1fr); } .install .big { --cap: 7rem; } }

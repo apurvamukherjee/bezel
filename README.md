@@ -23,12 +23,14 @@
 
 <p align="center"><img src="docs/edge-tracks.jpg" width="100%" alt="next track. Swipe the bottom edge: the next song slides onto the screen as a finger swipes along the trackpad's bottom edge"></p>
 
+<p align="center"><img src="docs/edge-display.jpg" width="100%" alt="screen edge. The level swells out beside your finger: the black border of the screen bulges inward on the right and holds a volume bar at 66 %"></p>
+
 <p align="center">
   <img src="docs/edge-keyboard-close-up.jpg" width="49%" alt="Close up: the key backlight follows a finger along the top edge of the trackpad">
   <img src="docs/edge-brightness.jpg" width="49%" alt="Left edge: a finger slides up it and the screen brightens">
 </p>
 
-<p align="center">Volume, brightness and the keyboard light move in the Mac's own steps,<br>with a tick from the trackpad on each one.</p>
+<p align="center">Volume, brightness and the keyboard light move in the Mac's own steps,<br>with a tick from the trackpad on each one. The level can swell out of the<br>screen's own border, or stay where macOS shows it.</p>
 
 <br>
 
@@ -51,11 +53,16 @@
 
 <br>
 
-<h3 align="center">the screen has edges too.</h3>
+<h3 align="center">your trackpad is the settings window.</h3>
 
-<p align="center"><img src="docs/edge-display.jpg" width="100%" alt="Sliding the trackpad's right edge: the black border of the screen swells inward on the right and holds a volume bar"></p>
+<p align="center"><img src="docs/settings-trackpad.jpg" width="100%" alt="any edge. any job. The settings window: a live drawing of the trackpad with a job on every edge and an action in every corner, a finger on its right edge, and that edge's settings under it"></p>
 
-<p align="center">Levels can grow out of the screen's own border, beside your finger.<br>Or leave them to macOS, exactly as the keys show them.</p>
+<p align="center">
+  <img src="docs/settings-apps.jpg" width="49%" alt="every app gets edges of its own. The Apps pane, with Preview opened: zoom on its right edge, two shortcuts of its own on the bottom one">
+  <img src="docs/menu.jpg" width="49%" alt="at a glance. The menu shows what every edge does now: a small drawing of the trackpad, then pause, off in this app, and keep this Mac awake">
+</p>
+
+<p align="center">Click an edge or a corner to change it. Touch the real one to see your finger on it.</p>
 
 <br>
 
@@ -67,20 +74,11 @@
 
 <br>
 
-<h3 align="center">your trackpad is the settings window.</h3>
-
-<p align="center">
-  <img src="docs/settings-trackpad.png" width="49%" alt="Trackpad: a live drawing of the trackpad with a job on every edge and an action in every corner, and the chosen edge's settings under it">
-  <img src="docs/settings-apps.png" width="49%" alt="Apps: Preview, Safari and Terminal, each with its own jobs for the edges">
-</p>
-
-<p align="center">Click an edge or a corner to change it. Touch the real one to see your finger on it.</p>
-
 ---
 
 ## Install
 
-<p align="center"><img src="docs/dmg.png" width="560" alt="The bezel install window: the bezel by Apurva wordmark above the app icon, with an arrow pointing to the Applications folder"></p>
+<p align="center"><img src="docs/dmg.png" width="620" alt="The bezel install window: the bezel by Apurva wordmark above the app icon, with an arrow pointing to the Applications folder"></p>
 
 1. Download the **DMG** from [Releases](https://github.com/apurvamukherjee/bezel/releases/latest) and drag bezel to Applications.
 2. This early build isn't notarized yet, so macOS blocks it the first time. Go to **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Bezel.app` once.
@@ -175,7 +173,7 @@ The reverse-engineered touch record follows [OpenMultitouchSupport](https://gith
 <summary><b>How the film is made</b></summary>
 <br>
 
-Both films are made in code. `scripts/make-promo.swift` draws the flat one and `docs/promo.gif`. `film/` holds the 60-second 3D one: a laptop modelled in Python and rendered in Blender's Cycles, the screen and trackpad drawn live on every frame, and a song and sound effects synthesised from scratch. The GIF and pictures on this page come from it. Nothing in it uses Apple's logo, lettering, footage or 3D files, and nothing was made by an image, video or music generator.
+Both films are made in code. `scripts/make-promo.swift` draws the flat one and `docs/promo.gif`. `film/` holds the 60-second 3D one: a laptop modelled in Python and rendered in Blender's Cycles, the screen and trackpad drawn live on every frame, and a song and sound effects synthesised from scratch. The GIF and the pictures of the laptop on this page come from it; the screen edge, the settings and the menu are pictures of the app itself. Nothing in it uses Apple's logo, lettering, footage or 3D files, and nothing was made by an image, video or music generator.
 
 - **One clock.** `film/timeline.py` holds the tempo, the scenes and every gesture curve. Picture and sound both read it, so each haptic tick is heard on the frame where the level moves.
 - **Rendered once, lit later.** `film/renderkeys.py` renders the laptop at about 450 moments, one picture per light. `film/core.py` and `film/comp.py` blend the two nearest renders for every frame and play the lights, so a change to the lighting, colour, screens or song needs no new render.
