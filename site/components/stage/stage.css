@@ -234,6 +234,7 @@
   .panes i { width: 60vw; left: 20vw; top: 24svh; }
   .window-edges { display: none; }
 }
+@media (max-width: 899px) and (max-height: 620px) { .laptop { width: min(32svh, 78vw); } .story p { font-size: 14.5px; line-height: 1.36; } }
 @media (max-height: 520px) {
   .stage { min-height: 0; --pad: min(31vw, 58svh); }
   .story { display: none; }
