@@ -78,7 +78,9 @@ export function display(track: HTMLElement, signal: AbortSignal) {
 
   // The menu is this window's notch: the top edge swells out from behind it.
   const menu = $('.pill')
-  whenResized(menu, signal, () => scene.style.setProperty('--pill', `${menu.offsetWidth}px`))
+  const fit = () => scene.style.setProperty('--pill', `${menu.offsetWidth}px`)
+  fit()
+  whenResized(menu, signal, fit)
 
   // ---------------------------------------------------------------- by hand
   wirePad(pad, signal, {

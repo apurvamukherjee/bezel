@@ -21,7 +21,7 @@ export function Display() {
     <section ref={track} className="track" id="screen" style={vars({ '--length': 4.8 })}>
       <div className="wall pin" data-style="edge">
         <Dusk fills />
-        <i className="night" />
+        <i className="dimmed" />
         <h2 className="big" style={vars({ '--em': 7.6 })}>
           your screen
           <br />

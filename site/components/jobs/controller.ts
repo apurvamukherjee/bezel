@@ -143,7 +143,6 @@ export function jobs(track: HTMLElement, signal: AbortSignal) {
   })
   for (const tag of $$('[data-pick]', pad)) tag.addEventListener('click', () => pick(tag.dataset.pick as Edge), { signal })
   wirePad(pad, signal, {
-    band: 6,
     swipes: (side) => jobOf(side) === 'tracks',
     count: (side) => JOBS[jobOf(side)].steps,
     on: {
