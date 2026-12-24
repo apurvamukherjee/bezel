@@ -1,3 +1,4 @@
+import AppKit
 import BezelCore
 
 /// The names and symbols people see, kept in one place so a job is called the same in the
