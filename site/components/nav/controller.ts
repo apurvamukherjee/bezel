@@ -1,11 +1,12 @@
 // The page has an edge of its own: sixteen segments that fill as you scroll.
-import { $, $$, use } from '../../lib/dom'
+import { $, $$, drawInto } from '../../lib/dom'
 import { sound } from '../../lib/sound'
 
 export function nav(root: HTMLElement, signal: AbortSignal) {
   const rail = $('.page-edge', root)
   const button = $('.sound', root)
   const links = $$<HTMLAnchorElement>('nav a[href^="#"]', root)
+  const stage = $('#top')
   let frame = 0
   let shown = -1
 
@@ -14,7 +15,8 @@ export function nav(root: HTMLElement, signal: AbortSignal) {
     const { scrollHeight } = document.documentElement
     const at = Math.round((scrollY / (scrollHeight - innerHeight)) * 16)
     if (at !== shown) rail.style.setProperty('--at', String((shown = at)))
-    root.classList.toggle('away', scrollY > innerHeight * 0.5)
+    // The stage lights the window's edges itself.
+    root.classList.toggle('away', stage.getBoundingClientRect().bottom < innerHeight * 0.4)
     const here = links.findLast((link) => $(link.hash).getBoundingClientRect().top < innerHeight * 0.4)
     for (const link of links) link.toggleAttribute('data-here', link === here)
   }
@@ -28,7 +30,7 @@ export function nav(root: HTMLElement, signal: AbortSignal) {
     () => {
       const on = sound.toggle()
       button.setAttribute('aria-pressed', String(on))
-      use($('svg', button), on ? 'speaker' : 'speaker-off')
+      drawInto($('svg', button), on ? 'speaker' : 'speaker-off')
     },
     { signal },
   )

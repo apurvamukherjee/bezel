@@ -95,14 +95,13 @@
 .tracks .back, .tracks.back .word:not(.back) { display: none; }
 .tracks.back .back { display: block; }
 
-/* The belt of apps runs behind the laptop, and the one under your finger stands up. */
-.icons { --size: 21svh; --gap: 3svh; left: var(--gutter); top: 33svh; transform: translateX(calc((1 - var(--a)) * (var(--size) + var(--gap)))); transition: transform .5s var(--out); }
+.icons { --size: 12.5svh; --gap: 2svh; left: var(--gutter); top: calc(clamp(78px, 10.5svh, 118px) + min(var(--wide) / 6.6, 34svh) * 1.06); }
 .art.icons > i {
   left: calc(var(--i) * (var(--size) + var(--gap))); width: var(--size); height: var(--size); border-radius: 23%; display: grid; place-items: center;
   background: #057a71; color: #7fe0d7; transition: background-color .2s, color .2s, transform .4s var(--out);
 }
 .icons svg { width: 46%; }
-.icons .on { background: var(--ink); color: #fff; transform: translateY(-1.6svh) scale(1.08); }
+.icons .on { background: var(--ink); color: #fff; transform: translateY(-.6svh) scale(1.06); }
 
 .panes i {
   width: 27vw; aspect-ratio: 1.5; border: 2px solid #a5502e; border-radius: 1.2vw; background: #6b2610; left: 36vw; top: 34%;
@@ -229,7 +228,7 @@
   .laptop { width: min(36svh, 78vw); right: 50%; translate: 50% 0; bottom: calc(var(--pad) * .597 + 92px); }
   .art.bars { gap: 1.2vw; }
   .rings i { left: 50%; top: 42%; }
-  .icons { --size: 30vw; --gap: 4vw; left: 35vw; top: 27svh; transform: translateX(calc(var(--a) * -1 * (var(--size) + var(--gap)))); }
+  .icons { --size: 13vw; --gap: 2.4vw; top: calc(66px + min(var(--wide) / 6.6, 12svh) * 1.1); }
   .sleeves svg { --size: 58vw; top: 34svh; }
   .sleeves .left { transform: translate(-100vw, 4vh) rotate(-14deg); } .sleeves .here { transform: translate(-34vw, 6svh) rotate(-8deg) scale(.8); } .sleeves .right { transform: translate(52vw, -4svh) rotate(12deg); }
   .panes i { width: 60vw; left: 20vw; top: 24svh; }

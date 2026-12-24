@@ -1,5 +1,5 @@
 // The trailer, run from a trackpad the way a film on a Mac is: volume, brightness, seek.
-import { $, $$, clamp, moveFinger, ring, ripple, use, whenSeen } from '../../lib/dom'
+import { $, $$, clamp, moveFinger, ring, ripple, drawInto, whenSeen } from '../../lib/dom'
 import { wirePad } from '../../lib/pad'
 import { play, prefersStill } from '../../lib/play'
 import { SECONDS } from './chapters'
@@ -22,7 +22,7 @@ export function film(root: HTMLElement, signal: AbortSignal) {
     el.setAttribute('aria-valuetext', text)
   }
   function show(glyph: string, level: number) {
-    use($('svg', hud), glyph)
+    drawInto($('svg', hud), glyph)
     hud.style.setProperty('--level', String(level / 16))
     hud.classList.add('on')
     clearTimeout(timer)

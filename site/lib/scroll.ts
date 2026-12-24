@@ -16,7 +16,8 @@ export function whenScrolled(track: HTMLElement, signal: AbortSignal, callback: 
     return clamp(pinned ? -top / (height - innerHeight) : (innerHeight - top) / (innerHeight + height), 0, 1)
   }
   const step = (now: number) => {
-    const passed = Math.min(now - last, 60)
+    // A frame's own time can be older than the scroll that asked for it.
+    const passed = last ? clamp(now - last, 1, 60) : 16
     last = now
     const gap = target - shown
     shown = shown < 0 || reduced() || Math.abs(gap) < 0.0003 ? target : shown + gap * (1 - Math.exp(-passed / 90))
@@ -26,7 +27,7 @@ export function whenScrolled(track: HTMLElement, signal: AbortSignal, callback: 
   const look = () => {
     target = measure()
     if (target === shown || frame) return
-    last = performance.now() - 16
+    last = 0
     frame = requestAnimationFrame(step)
   }
   addEventListener('scroll', look, { passive: true, signal })

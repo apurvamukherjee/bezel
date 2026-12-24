@@ -1,7 +1,7 @@
 // The opening. One state, three things that show it: the page behind, the laptop, and the
 // trackpad. Scrolling runs a finger around the trackpad; a visitor's own finger takes over
 // whenever it's on the pad.
-import { $, $$, clamp, type Corner, type Edge, moveFinger, reduced, ring, ripple, use, whenResized, whenSeen } from '../../lib/dom'
+import { $, $$, clamp, type Edge, moveFinger, reduced, ring, ripple, drawInto, whenResized, whenSeen } from '../../lib/dom'
 import { wirePad } from '../../lib/pad'
 import { between, ease, whenScrolled } from '../../lib/scroll'
 import { sound } from '../../lib/sound'
@@ -51,7 +51,7 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
   const [title, detail] = $$('.caption > *', pad)
   const hud = $('.hud', laptop)
   const pointer = $<SVGElement>('.pointer', root)
-  const icons = $$('.switcher i', laptop)
+  const icons = $$('.switcher i, .icons i', root)
   let layer = 1
   let hudTimer = 0
 
@@ -96,7 +96,7 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
   }
 
   function flashHud(glyph: string, level: number) {
-    use($('svg', hud), glyph)
+    drawInto($('svg', hud), glyph)
     hud.style.setProperty('--level', String(level))
     hud.classList.add('on')
     clearTimeout(hudTimer)
@@ -110,7 +110,7 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
     root.style.setProperty(`--${key}`, String(level))
     root.style.setProperty('--at', String(level))
     show(scene)
-    root.classList.toggle('dark', scene === 'brightness' && level < 6)
+    root.classList.toggle('dark', scene === 'brightness' && level < 9)
     const steps = `${Number.isInteger(level) ? level : level.toFixed(2)} of 16`
     say(says, steps)
     flashHud(glyph, level / 16)
@@ -129,7 +129,7 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
     state.track = index
     root.style.setProperty('--sleeve', colour)
     root.style.setProperty('--sleeve-glow', glow)
-    use($('.player .cover', root), `cover-${index}`)
+    drawInto($('.player .cover', root), `cover-${index}`)
     $('.player strong', root).textContent = name
     sleeves.forEach((sleeve, i) => sleeve.setAttribute('class', ['here', 'right', 'left'][(i - index + 3) % 3]))
     floods.tracks.classList.toggle('back', direction < 0)
@@ -146,9 +146,8 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
     const moved = index !== state.app || state.scene !== 'apps'
     state.app = index
     show('apps')
-    root.style.setProperty('--a', String(index))
     root.style.setProperty('--at', String(((index + 1) / APPS.length) * 16))
-    icons.forEach((icon, i) => icon.classList.toggle('on', i === index))
+    icons.forEach((icon, i) => icon.classList.toggle('on', i % APPS.length === index))
     $('.switcher span', laptop).textContent = APPS[index]
     say('slide the bottom edge', `lift for ${APPS[index]}`)
     if (moved) feelStep()

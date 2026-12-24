@@ -15,7 +15,7 @@ export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matc
 /** Custom properties, typed as a style. */
 export const vars = (properties: Record<`--${string}`, string | number>) => properties as CSSProperties
 
-export const use = (svg: ParentNode, symbol: string) => $('use', svg).setAttribute('href', `#${symbol}`)
+export const drawInto = (svg: ParentNode, symbol: string) => $('use', svg).setAttribute('href', `#${symbol}`)
 
 /** Calls back when `el` enters or leaves the window, until `signal` aborts. */
 export function whenSeen(el: Element, signal: AbortSignal, callback: (seen: boolean) => void, options?: IntersectionObserverInit) {
@@ -33,7 +33,7 @@ export function whenResized(el: Element, signal: AbortSignal, callback: () => vo
 /** Moves a drawn finger inside a pad; `u`, `v` run 0..1 from the top left. */
 export function moveFinger(finger: HTMLElement, u: number, v: number, down = false) {
   const { clientWidth, clientHeight } = finger.parentElement!
-  finger.style.transform = `translate(${u * clientWidth}px, ${v * clientHeight}px)`
+  finger.style.translate = `${u * clientWidth}px ${v * clientHeight}px`
   finger.classList.add('on')
   finger.classList.toggle('down', down)
 }

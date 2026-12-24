@@ -281,7 +281,7 @@ export function Stage() {
   return (
     <section ref={track} className="track" id="top" style={vars({ '--length': 1 + SCENES.reduce((sum, { length }) => sum + length, 0) })}>
       <i className="stop" id="edges" style={vars({ '--stop': SCENES[0].length + 0.35 })} />
-      <div className="stage pin" data-scene="idle" style={vars({ '--v': 9, '--b': 12, '--k': 6, '--a': 0, '--at': 16 })}>
+      <div className="stage pin" data-scene="idle" style={vars({ '--v': 9, '--b': 12, '--k': 6, '--at': 16 })}>
         <h1 className="sr">bezel: your trackpad has edges</h1>
         <Floods />
         <Laptop />

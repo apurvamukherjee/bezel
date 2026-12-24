@@ -21,7 +21,7 @@ export function Nav() {
           <a href="#edges">edges</a>
           <a href="#apps">apps</a>
           <a href="#corners">corners</a>
-          <a href="#windows">windows</a>
+          <a href="#snap">windows</a>
           <a href="#film">film</a>
           <a href="#install">install</a>
         </nav>

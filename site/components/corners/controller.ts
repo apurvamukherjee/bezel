@@ -1,5 +1,5 @@
 // Every action a corner can have, on a small desktop that does them.
-import { $, $$, type Corner, moveFinger, ripple, use, whenSeen } from '../../lib/dom'
+import { $, $$, type Corner, moveFinger, ripple, drawInto, whenSeen } from '../../lib/dom'
 import { wirePad } from '../../lib/pad'
 import { type Action, nameOf } from './actions'
 
@@ -29,7 +29,7 @@ export function corners(root: HTMLElement, signal: AbortSignal) {
     for (const input of inputs) input.checked = chosen[corner] === input.value
   }
   function flash(glyph: string, { level, text = '' }: { level?: number; text?: string }) {
-    use($('svg', hud), glyph)
+    drawInto($('svg', hud), glyph)
     hud.classList.toggle('named', Boolean(text))
     $('span', hud).textContent = text
     if (level !== undefined) hud.style.setProperty('--level', String(level))
@@ -74,7 +74,7 @@ export function corners(root: HTMLElement, signal: AbortSignal) {
     nextTrack() {
       song = (song + 1) % SONGS.length
       $('.tune strong', mini).textContent = SONGS[song]
-      use($('.tune > svg', mini), `cover-${song}`)
+      drawInto($('.tune > svg', mini), `cover-${song}`)
     },
     spotlight: cover('spotlight'),
     screenshot: cover('screenshot'),

@@ -22,7 +22,7 @@ const COMPASS: ([target: Target, label: string, turn: number] | null)[] = [
 export function Snap() {
   const track = useController(snap)
   return (
-    <section ref={track} className="track" id="windows" style={vars({ '--length': 1 + BEATS.length * 0.5 })}>
+    <section ref={track} className="track" id="snap" style={vars({ '--length': 1 + BEATS.length * 0.5 })}>
       <div className="snap pin">
         <h2 className="sr">Snap windows</h2>
         <div className="copy">
