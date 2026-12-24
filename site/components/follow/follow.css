@@ -66,3 +66,10 @@
   .job.tabs li:nth-child(n + 6) { flex-grow: 0; padding-inline: 0; }
   .job.tabs li.on { flex-grow: 1.7; padding-inline: 10px; }
 }
+/* A phone on its side: the app beside its name, the strip below. */
+@media (max-height: 520px) {
+  .follow { min-height: 0; padding-top: 72px; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 14px 30px; }
+  .follow .big { --cap: 11svh; }
+  .front { justify-self: end; width: min(100%, 84svh); }
+  .longpad { height: 62px; } .longpad p { display: none; }
+}
