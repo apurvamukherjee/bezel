@@ -23,7 +23,7 @@ BIN="$(swift build "$@" --show-bin-path)/Bezel"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Bezel"
-strip -x "$APP/Contents/MacOS/Bezel"
+[ -n "${REPLAY:-}" ] || strip -x "$APP/Contents/MacOS/Bezel"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

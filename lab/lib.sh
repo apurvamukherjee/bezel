@@ -10,12 +10,14 @@ start() { # start [args]: runs the replay build with a pipe to it
   stop; rm -f /tmp/in /tmp/replay.log; mkfifo /tmp/in; exec 3<>/tmp/in; : > /tmp/replay.log
   "$RAPP/Contents/MacOS/Bezel" --replay </tmp/in >/tmp/replay.log 2>&1 &
   PID=$!; sent=0; sleep 2
+  kill -0 $PID 2>/dev/null || { echo "crashed at launch"; head -c 1500 /tmp/replay.log; sleep 4; python3 lab/crash.py; publish crashed; exit 1; }
 }
 stop() { [ -n "${PID:-}" ] && kill $PID 2>/dev/null; pkill -x Bezel 2>/dev/null; sleep 0.6; PID=; }
 do_() { # one replay command, waited for
   echo "$*" >&3; sent=$((sent+1))
-  for _ in $(seq 200); do [ "$(grep -c '^done' /tmp/replay.log)" -ge $sent ] && return; sleep 0.03; done
+  for _ in $(seq 60); do [ "$(grep -c '^done' /tmp/replay.log)" -ge $sent ] && return; sleep 0.03; done
   echo "timed out: $*"
+  [ -f $OUT/stuck.txt ] || { sample Bezel 1 -file $OUT/stuck.txt >/dev/null 2>&1; }
 }
 key() { defaults write $ID "$@"; }
 window() { # window <file>: the settings window, with its shadow
