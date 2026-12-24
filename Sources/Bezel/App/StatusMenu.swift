@@ -109,5 +109,5 @@ private final class ActionItem: NSMenuItem {
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("built in code only") }
 
-    @objc private func fire() { run() }
+    @MainActor @objc private func fire() { run() }
 }

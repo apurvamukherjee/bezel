@@ -158,12 +158,13 @@ final class EdgeHUD {
 
     private static func frame(for size: Swell.Size, at edge: Edge, of screen: CGRect) -> CGRect {
         let long = size.length + 2 * (Swell.ear + margin), deep = size.depth + margin
-        return switch edge {
+        let frame = switch edge {
         case .right: CGRect(x: screen.maxX - deep, y: screen.midY - long / 2, width: deep, height: long)
         case .left: CGRect(x: screen.minX, y: screen.midY - long / 2, width: deep, height: long)
         case .top: CGRect(x: screen.midX - long / 2, y: screen.maxY - deep, width: long, height: deep)
         case .bottom: CGRect(x: screen.midX - long / 2, y: screen.minY, width: long, height: deep)
-        }.integral
+        }
+        return frame.integral
     }
 
     private func makePanel() -> NSPanel {

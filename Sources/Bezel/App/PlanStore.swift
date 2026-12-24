@@ -2,9 +2,6 @@ import AppKit
 import BezelCore
 import os
 
-/// SwiftUI has a `Settings` of its own; inside Bezel the name means the preferences.
-typealias Settings = BezelCore.Settings
-
 /// The one place that knows what the trackpad does now. The main thread works out a `Plan`
 /// when a preference, the app in front or a pause changes; a touch thread reads the latest
 /// under a lock once per touch-down, never per frame.

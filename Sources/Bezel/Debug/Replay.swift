@@ -24,7 +24,7 @@ import BezelCore
 ///     wait 0.5
 ///     quit
 enum Replay {
-    private static let surface = TrackpadMapView.surface
+    private static let surface = Vec2(142.7, 85.1)
 
     @MainActor static func runFromArguments() {
         guard CommandLine.arguments.contains("--replay") else { return }
