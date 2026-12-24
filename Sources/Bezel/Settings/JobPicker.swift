@@ -16,7 +16,7 @@ struct JobPicker: View {
     }
 
     var body: some View {
-        Picker(title, selection: choice) {
+        Picker(selection: choice) {
             if let inherits { Text("Same as everywhere (\(inherits.title.lowercased(with: .current)))").tag(Choice.inherit) }
             Label(EdgeJob.nothing.title, systemImage: EdgeJob.nothing.symbol).tag(Choice.job(.nothing))
             ForEach(EdgeJob.families, id: \.self) { family in
@@ -25,6 +25,9 @@ struct JobPicker: View {
             }
             Divider()
             Label("Your own keys", systemImage: "command").tag(Choice.keys)
+        } label: {
+            Text(title)
+            if let job, inherits == nil { Text(job.detail) }
         }
         if case .keys(let back, let forward) = job {
             KeyRecorder(title: "Slide \(edge.forward)", combo: Binding(get: { forward }, set: { job = .keys(back: back, forward: $0) }))

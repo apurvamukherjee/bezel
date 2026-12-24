@@ -14,12 +14,13 @@ trap 'kill $DOG 2>/dev/null' EXIT
 if [ ! -f /tmp/probed ]; then
   touch /tmp/probed
   { sw_vers; xcodebuild -version; swift --version; sysctl -n machdep.cpu.brand_string hw.model hw.ncpu; csrutil status; id
-    swiftc -O lab/windows.swift -o /tmp/windows; swiftc -O lab/tool.swift -o /tmp/tool; swiftc lab/probe.swift -o /tmp/probe && /tmp/probe
+    swiftc -O lab/windows.swift -o /tmp/windows; swiftc lab/probe.swift -o /tmp/probe && /tmp/probe
     system_profiler SPDisplaysDataType SPAudioDataType | head -60
     sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" ".schema access" "select service,client,client_type,auth_value from access" | head -70
   } > /tmp/probe.txt 2>&1
 fi
 cp /tmp/probe.txt $OUT/
+cmp -s lab/tool.swift /tmp/tool.swift || { cp lab/tool.swift /tmp/tool.swift; swiftc -O /tmp/tool.swift -o /tmp/tool; }
 
 say build
 mkdir -p .build; [ -d /tmp/replay-build ] && mv /tmp/replay-build .build/replay

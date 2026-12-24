@@ -41,7 +41,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.addItem(ActionItem("Keep This Mac Awake", on: KeepAwake.isOn) { KeepAwake.toggle() })
         menu.addItem(.separator())
         menu.addItem(ActionItem("Settings…", key: ",") { SettingsWindow.show() })
-        menu.addItem(NSMenuItem(title: "Quit Bezel", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(ActionItem("Quit Bezel", key: "q") { NSApp.terminate(nil) })
     }
 
     /// The trackpad as it stands in the app in front: the quickest answer to "what does this edge do here?"

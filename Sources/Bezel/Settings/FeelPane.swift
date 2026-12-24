@@ -115,6 +115,7 @@ private struct DisplayChoice: View {
             }
         }
         .frame(height: 118)
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 
     private func level(width: CGFloat, height: CGFloat, filled: CGFloat, upright: Bool) -> some View {

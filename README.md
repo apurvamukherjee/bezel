@@ -39,7 +39,7 @@
   <img src="docs/corner-mute.jpg" width="49%" alt="Double-tapping the top-right corner mutes the sound">
 </p>
 
-<p align="center">Mission Control, mute, Spotlight, a screenshot, an app, a link, and more.</p>
+<p align="center">Mission Control, mute, Spotlight, a screenshot, an app, a link, any keys, and more.<br>Or press and hold it, for a second action.</p>
 
 <br>
 
@@ -47,7 +47,15 @@
 
 <p align="center"><img src="docs/apps.svg" width="680" alt="With a browser in front, sliding along the top edge moves through its tabs"></p>
 
-<p align="center">Tabs in browsers, seeking in IINA, zoom in Figma, Preview and Sketch.</p>
+<p align="center">Tabs in browsers, seeking in IINA, zoom in Figma, Preview and Sketch.<br>Or give any app edges of its own.</p>
+
+<br>
+
+<h3 align="center">the screen has edges too.</h3>
+
+<p align="center"><img src="docs/edge-display.png" width="100%" alt="Sliding the trackpad's right edge: the black border of the screen swells inward on the right and holds a volume bar"></p>
+
+<p align="center">Levels can grow out of the screen's own border, beside your finger.<br>Or leave them to macOS, exactly as the keys show them.</p>
 
 <br>
 
@@ -59,12 +67,14 @@
 
 <br>
 
-<h3 align="center">settings that look like they belong on a Mac.</h3>
+<h3 align="center">your trackpad is the settings window.</h3>
 
 <p align="center">
-  <img src="docs/settings-general.png" width="49%" alt="General: a live drawing of the trackpad showing which edges and corners are active">
-  <img src="docs/settings-about.png" width="49%" alt="About: the b icon, the bezel wordmark and 'by Apurva'">
+  <img src="docs/settings-trackpad.png" width="49%" alt="Trackpad: a live drawing of the trackpad with a job on every edge and an action in every corner, and the chosen edge's settings under it">
+  <img src="docs/settings-apps.png" width="49%" alt="Apps: Safari, Terminal and Xcode, each with its own jobs for the edges">
 </p>
+
+<p align="center">Click an edge or a corner to change it. Touch the real one to see your finger on it.</p>
 
 ---
 
@@ -74,7 +84,7 @@
 
 1. Download the **DMG** from [Releases](https://github.com/apurvamukherjee/bezel/releases/latest) and drag bezel to Applications.
 2. This early build isn't notarized yet, so macOS blocks it the first time. Go to **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Bezel.app` once.
-3. Allow **Accessibility** when bezel asks: macOS needs it before an app can post the volume and brightness keys or hold the pointer still. From macOS 27.3 it lives under **Privacy & Security → System & App Protection Override**.
+3. Slide the right edge: volume, brightness and the keyboard light work straight away. Allow **Accessibility** for the rest, as macOS needs it before an app can press keys for you or hold the pointer still. From macOS 27.3 it lives under **Privacy & Security → System & App Protection Override**.
 
 bezel lives in the menu bar as a small **b**. Settings is in its menu.
 
@@ -87,19 +97,23 @@ bezel lives in the menu bar as a small **b**. Settings is in its menu.
 | Right edge | Slide up or down | Volume, in the same 16 steps as the keys |
 | Left edge | Slide up or down | Brightness of the screen under the pointer, external monitors included |
 | Top edge | Slide sideways | Keyboard backlight, or the app's own job: tabs in browsers, zoom in Figma, Preview and Sketch, seeking in IINA |
-| Bottom edge | Swipe sideways | Next or previous track, or (optional) step through the app switcher and lift to switch |
+| Bottom edge | Slide sideways | Next or previous track |
 | Bottom edge | Tap (optional) | Left third: previous. Middle: play or pause. Right third: next |
-| Corners | Double-tap | Mute, mute microphone, switch sound output, play/pause, next track, Mission Control, app windows, show desktop, Spotlight, screenshot, lock screen, sleep display, a shortcut, an app or a link |
+| Corners | Double-tap, or press and hold | An action of your choice, below |
 | Title bar | Two-finger swipe (optional) | Up fills the screen, sideways takes a half, diagonally a quarter, down restores. Again for ⅔ and ⅓; further sideways throws it to the next display |
-| Magic Mouse | Slide a side (optional) | Volume and brightness |
+| Magic Mouse | Slide a side (optional) | The same jobs as those edges |
 
-- **Feels native.** Volume, brightness and the keyboard light go through the same keys your keyboard sends, so macOS shows its own HUD and moves in its own steps. Each step ticks the trackpad's haptic engine.
+**Any edge can do any of these,** everywhere or only in one app, in either direction: volume, brightness, keyboard light, microphone level, change track, arrow keys, switch apps, switch desktops, switch tabs, zoom, undo and redo, or two shortcuts of your own.
+
+**A corner can** mute, mute the microphone, switch sound output, play or pause, skip a track either way, open Mission Control, app windows, the desktop, Spotlight or the emoji picker, fill the screen or half of it with the window in front, take a screenshot, copy part of the screen, keep the Mac awake, switch Light and Dark, lock the screen, sleep the display, press any keys, run a shortcut, or open an app or a link.
+
+- **Feels native.** Volume, brightness and the keyboard light go through the same keys your keyboard sends, so macOS shows its own HUD and moves in its own steps. Each step ticks the trackpad's haptic engine. With levels on the edge of the screen, bezel sets them itself, four times as finely.
 - **Pointer stays put** while you slide.
 - **Only deliberate slides count.** A slide must start inside the edge band and run along the edge. Fingers dragged onto the edge, inward swipes, two-finger gestures, touches right after typing, and drags with the button down are all left alone.
 - **Fine control.** Hold ⇧⌥ while sliding for quarter steps, or turn on *Precise sliding*.
-- **Stays out of the way.** Everything rests while a game is in front, and in any app you add to *Off in these apps*.
+- **Stays out of the way.** Everything rests while a game is in front, and in any app you choose, from Settings or straight from the menu. Or pause it for a while: 15 minutes, an hour, until tomorrow morning.
 - **External monitors.** DDC/CI on Apple silicon, gamma dimming for monitors that ignore DDC, and dimming below zero. Bezel steps aside when MonitorControl or BetterDisplay is running, and leaves the gamma table to f.lux.
-- **Settings:** edge width (in millimetres, so it is the same on every trackpad), sensitivity, where on the side edges a slide may start, swap sides, reverse swipe, haptic strength, a key to hold, open at login.
+- **Settings:** edge width (in millimetres, so it is the same on every trackpad), sensitivity, where on the side edges a slide may start, haptic strength, a key to hold, open at login. Export them to a file, import them on another Mac, or start over.
 
 </details>
 
@@ -119,7 +133,7 @@ The touch path is benchmarked in CI on every push (`Tests/BezelCoreTests/BudgetT
 The design rules behind that, from [PLAN.md](PLAN.md#4-performance-and-power-budget):
 
 - Trackpads only send frames while a finger is down, so Bezel does nothing at all while you aren't touching it.
-- No timer, no polling. Sleep, wake, a trackpad plugged in and a display rearranged arrive as notifications.
+- No polling, and no timer but the one that ends a pause. Sleep, wake, a trackpad plugged in and a display rearranged arrive as notifications.
 - No permanent event tap. Clicks and scrolls are only held back for the moments a corner tap or a slide needs it.
 - The menu is built when it opens; the settings window is built when it opens and released when it closes; the HUD and preview are one reused panel each, animated by the window server.
 - AppKit and Core Animation, no web view.
@@ -136,6 +150,7 @@ Needs macOS 14 or later on Apple silicon, and Xcode 26 or later.
 swift test                 # the gesture logic and the budget
 scripts/build-app.sh       # build/Bezel.app, ad-hoc signed
 scripts/make-dmg.sh        # build/Bezel-<version>.dmg
+REPLAY=1 scripts/build-app.sh    # a build that plays touches, for a Mac with no trackpad
 swift scripts/make-icon.swift    # the icon
 swift scripts/make-promo.swift   # the flat film and docs/promo.gif (needs ffmpeg)
 open build/Bezel.app
@@ -149,7 +164,7 @@ An ad-hoc signed build has to be allowed Accessibility again after every rebuild
 <summary><b>How it works</b></summary>
 <br>
 
-- `Sources/BezelCore` is pure Swift with no AppKit: the edge recognizer, the two-finger swipe recognizer, the step mapper with its dead band, a 1-Euro filter, the snap layouts and the DDC/CI packet framing. All of it is unit tested.
+- `Sources/BezelCore` is pure Swift with no AppKit: the edge recognizer, the two-finger swipe recognizer, the step mapper with its dead band, a 1-Euro filter, the plan of what each edge does in the app in front, the settings and their file, the snap layouts and the DDC/CI packet framing. All of it is unit tested.
 - `Sources/Bezel` is the app. It reads raw touches from the private MultitouchSupport framework, which BetterTouchTool and others have relied on for years, looked up at run time so a macOS that changes it fails softly.
 
 The reverse-engineered touch record follows [OpenMultitouchSupport](https://github.com/Kyome22/OpenMultitouchSupport), and the DDC timings follow [MonitorControl](https://github.com/MonitorControl/MonitorControl).

@@ -87,7 +87,7 @@ final class TrackpadMapView: NSView {
     private func strength(_ zone: TrackpadZone) -> CGFloat {
         let base: CGFloat = plan.rests ? 0.35 : 1
         guard let selection, selection != zone else { return base }
-        return base * 0.5
+        return base * 0.62
     }
 
     private func drawEdge(_ edge: Edge, _ pad: CGRect, _ scale: CGFloat, _ context: CGContext) {
@@ -173,7 +173,7 @@ final class TrackpadMapView: NSView {
         let square = Self.square(corner, in: pad, scale: scale)
         let centre = CGPoint(x: square.midX, y: square.midY)
         let alpha = strength(zone)
-        let radius: CGFloat = isMenu ? 9 : 13
+        let radius: CGFloat = isMenu ? 9.5 : 14
         let ring = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)
         if selection == zone {
             NSColor.white.withAlphaComponent(0.22).setFill()
@@ -192,7 +192,7 @@ final class TrackpadMapView: NSView {
             NSColor.white.withAlphaComponent(0.55 * alpha).setStroke()
             path.stroke()
         }
-        guard let icon = symbol(action.symbol, points: isMenu ? 9 : 12, NSColor.white.withAlphaComponent(0.92 * alpha)) else { return }
+        guard let icon = symbol(action.symbol, points: isMenu ? 10 : 14, NSColor.white.withAlphaComponent(0.92 * alpha)) else { return }
         let origin = CGPoint(x: centre.x - icon.size.width / 2, y: centre.y - icon.size.height / 2)
         icon.draw(at: origin, from: .zero, operation: .sourceOver, fraction: 1)
     }

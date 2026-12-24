@@ -13,12 +13,18 @@ enum SettingsWindow {
     static func show(_ pane: SettingsPane? = nil) {
         if let pane { UserDefaults.standard.set(pane.rawValue, forKey: "settingsPane") }
         if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+            let content = NSHostingController(rootView: SettingsView())
+            content.sizingOptions = []
+            let window = NSWindow(contentViewController: content)
             window.title = "Bezel"
             // The sidebar's gradient and the pane's ground run up under a clear titlebar; settings windows don't minimise.
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
+            // They sit on the graphite sidebar, which is dark in Light too.
+            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window.standardWindowButton(button)?.appearance = NSAppearance(named: .darkAqua)
+            }
             window.isMovableByWindowBackground = true
             window.isReleasedWhenClosed = false
             window.setContentSize(size)

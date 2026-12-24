@@ -118,7 +118,7 @@ extension CornerAction {
         case .off: "circle.slash"
         case .mute: "speaker.slash.fill"
         case .muteMic: "mic.slash.fill"
-        case .switchOutput: "hifispeaker.fill"
+        case .switchOutput: "headphones"
         case .playPause: "playpause.fill"
         case .nextTrack: "forward.end.fill"
         case .previousTrack: "backward.end.fill"

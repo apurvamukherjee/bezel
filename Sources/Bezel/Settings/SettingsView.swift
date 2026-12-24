@@ -57,7 +57,8 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PaneBackground().ignoresSafeArea())
         }
-        .frame(width: SettingsWindow.size.width, height: SettingsWindow.size.height)
+        // The window's size is fixed, and the panes run up under its title bar.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
     }
 

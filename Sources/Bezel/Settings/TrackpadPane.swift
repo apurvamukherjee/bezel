@@ -155,7 +155,6 @@ private struct EdgeInspector: View {
     var body: some View {
         Section(edge.title) {
             JobPicker(title: "Slide along it", edge: edge, job: Binding(get: { job }, set: { job = $0 ?? .nothing }))
-            Text(job.detail).font(.callout).foregroundStyle(.secondary)
             if job != .nothing {
                 Toggle("Reverse the direction", isOn: Binding {
                     EdgeSet(rawValue: UInt8(truncatingIfNeeded: reversed)).contains(EdgeSet(edge))

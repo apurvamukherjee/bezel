@@ -85,7 +85,11 @@ enum Replay {
             case "front": PlanStore.shared.set(app: FrontApp(bundleID: word))
             case "settings":
                 let pane = word.flatMap(SettingsPane.init)
-                DispatchQueue.main.sync { MainActor.assumeIsolated { SettingsWindow.show(pane) } }
+                DispatchQueue.main.sync { MainActor.assumeIsolated {
+                    SettingsWindow.show(pane)
+                    // Nobody clicked, so macOS would leave the window behind and grey.
+                    NSApp.activate(ignoringOtherApps: true)
+                } }
             case "menu": DispatchQueue.main.async { MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.openMenu() } }
             case "quit": DispatchQueue.main.async { MainActor.assumeIsolated { NSApp.terminate(nil) } }
             default: print("what is", words)
