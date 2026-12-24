@@ -95,13 +95,13 @@
 .tracks .back, .tracks.back .word:not(.back) { display: none; }
 .tracks.back .back { display: block; }
 
-.icons { --size: 12.5svh; --gap: 2svh; left: var(--gutter); top: calc(clamp(78px, 10.5svh, 118px) + min(var(--wide) / 6.6, 34svh) * 1.06); }
+.icons { --size: 11.5svh; --gap: 2svh; left: var(--gutter); top: calc(clamp(78px, 10.5svh, 118px) + min(var(--wide) / 6.6, 34svh) * 1.06); }
 .art.icons > i {
   left: calc(var(--i) * (var(--size) + var(--gap))); width: var(--size); height: var(--size); border-radius: 23%; display: grid; place-items: center;
   background: #057a71; color: #7fe0d7; transition: background-color .2s, color .2s, transform .4s var(--out);
 }
 .icons svg { width: 46%; }
-.icons .on { background: var(--ink); color: #fff; transform: translateY(-.6svh) scale(1.06); }
+.art.icons > .on { background: var(--ink); color: #fff; transform: translateY(-.6svh) scale(1.06); }
 
 .panes i {
   width: 27vw; aspect-ratio: 1.5; border: 2px solid #a5502e; border-radius: 1.2vw; background: #6b2610; left: 36vw; top: 34%;
@@ -214,7 +214,7 @@
 
 /* On a phone the stage is one window tall: word, laptop, trackpad, story. */
 @media (max-width: 899px) {
-  .stage { --pad: min(calc(100vw - 2 * var(--gutter)), 50svh, 520px); }
+  .stage { --pad: min(calc(100vw - 2 * var(--gutter)), 47svh, 520px); }
   .stage .word { top: 66px; font-size: min(calc(var(--wide) / var(--em)), 8.4svh); }
   .stage .headline { font-size: min(calc(var(--wide) / var(--em)), 8.4svh); }
   .brightness .word { font-size: min(calc(var(--wide) / var(--em)), 12svh); }
@@ -228,7 +228,7 @@
   .laptop { width: min(36svh, 78vw); right: 50%; translate: 50% 0; bottom: calc(var(--pad) * .597 + 92px); }
   .art.bars { gap: 1.2vw; }
   .rings i { left: 50%; top: 42%; }
-  .icons { --size: 13vw; --gap: 2.4vw; top: calc(66px + min(var(--wide) / 6.6, 12svh) * 1.1); }
+  .art.icons { display: none; }
   .sleeves svg { --size: 58vw; top: 34svh; }
   .sleeves .left { transform: translate(-100vw, 4vh) rotate(-14deg); } .sleeves .here { transform: translate(-34vw, 6svh) rotate(-8deg) scale(.8); } .sleeves .right { transform: translate(52vw, -4svh) rotate(12deg); }
   .panes i { width: 60vw; left: 20vw; top: 24svh; }

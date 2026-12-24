@@ -21,14 +21,14 @@
 .snapwin header span { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; }
 .snapwin svg { width: 13%; min-width: 26px; margin-top: 38px; }
 /* Two fingers on the title bar. */
-.two { position: absolute; left: calc(50% - 32px); top: 6px; width: 28px; height: 28px; border-radius: 50%; background: #0a0a0b; box-shadow: 36px 0 #0a0a0b, 0 0 0 5px rgb(10 10 11 / .22), 36px 0 0 5px rgb(10 10 11 / .22); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.swipe { position: absolute; left: calc(50% - 32px); top: 6px; width: 28px; height: 28px; border-radius: 50%; background: #0a0a0b; box-shadow: 36px 0 #0a0a0b, 0 0 0 5px rgb(10 10 11 / .22), 36px 0 0 5px rgb(10 10 11 / .22); opacity: 0; pointer-events: none; transition: opacity .2s; }
 
 @media (max-width: 899px) {
   .snap { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); padding-top: 72px; gap: 20px; }
   .says { order: -2; font-size: min(calc(var(--wide) / var(--em)), 13svh); height: 14svh; display: flex; align-items: flex-end; }
   .displays { order: -1; justify-self: stretch; width: 100%; aspect-ratio: 1.7; }
   .display { border-width: 4px; border-radius: 13px; }
-  .snapwin header { height: 30px; } .two { width: 22px; height: 22px; top: 4px; box-shadow: 28px 0 #0a0a0b; }
+  .snapwin header { height: 30px; } .swipe { width: 22px; height: 22px; top: 4px; box-shadow: 28px 0 #0a0a0b; }
   .snap .copy { align-self: start; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: start; }
   .snap .lead { font-size: 1rem; }
   .compass { grid-template-columns: repeat(3, 44px); margin: 0; } .compass button { height: 44px; }
