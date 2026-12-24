@@ -35,6 +35,16 @@ test('two quick taps on a corner make a double-tap, two slow ones do not', () =>
   assert.equal(tap(3000), 'tap')
 })
 
+test('a finger resting in a corner is held once, and lifting it is no tap', () => {
+  const corner = { x: 3, y: SURFACE.h - 3 }
+  const recognizer = new EdgeRecognizer({ corners: ['top-left'], holds: ['top-left'] })
+  recognizer.frame(0, corner)
+  assert.equal(recognizer.frame(300, corner), null)
+  assert.deepEqual(recognizer.frame(450, corner), { type: 'held', corner: 'top-left' })
+  assert.equal(recognizer.frame(900, corner), null)
+  assert.equal(recognizer.frame(910, null), null)
+})
+
 test('sixteen steps take just over half the edge, and resting never flips one', () => {
   const mapper = new StepMapper('right')
   assert.equal(mapper.steps(SURFACE.h * 0.55), 16)

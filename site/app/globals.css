@@ -72,6 +72,15 @@ kbd { font: inherit; font-weight: 750; border: 1.5px solid; border-radius: 6px; 
 .offer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
 .offer small { font-size: 14px; font-weight: 600; line-height: 1.4; }
 
+/* One of a few, side by side. */
+.either { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; border-radius: 17px; background: #1f1f23; }
+.either label { position: relative; cursor: pointer; }
+.either input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.either span { display: block; padding: 9px 16px 10px; border-radius: 12px; font-size: 1rem; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; color: #c9c7c2; white-space: nowrap; transition: background-color .2s, color .2s; }
+.either label:hover span { color: #fff; }
+.either :checked + span { background: var(--paper); color: var(--ink) !important; }
+.either :focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+
 /* ------------------------------------------------------------ a trackpad you can use */
 .pad {
   position: relative; aspect-ratio: 142.7 / 85.1; border: clamp(3px, .28vw, 5px) solid; border-radius: 5.5% / 9.2%;

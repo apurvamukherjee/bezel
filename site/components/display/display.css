@@ -1,0 +1,73 @@
+/* The window is the display, so the picture is the wallpaper and the window's edge is the glass's. */
+.wall { --right: .3; --left: 1; --top: 0; background: #2c1e33; color: #fff; --lift: max(9svh, 84px); }
+.wall > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The sun stands clear of the words. */
+.wall > svg circle { transform-box: fill-box; transform-origin: center; transform: translateX(112px); }
+.dimmed { position: absolute; inset: 0; background: #05030a; opacity: calc((1 - var(--left)) * .84); }
+.wall .big { --cap: min(15.5svh, 10rem); position: absolute; left: var(--gutter); top: max(17svh, 150px); }
+.tell { position: absolute; left: var(--gutter); bottom: var(--lift); width: min(31em, 38vw); display: grid; gap: 22px; justify-items: start; }
+.wall .lead { color: rgb(255 255 255 / .82); font-size: clamp(1.05rem, 1.3vw, 1.35rem); }
+.wall .lead b { color: #fff; }
+.wall .pad { --pad: min(33vw, 56svh); position: absolute; right: calc(var(--gutter) + clamp(20px, 5vw, 90px)); bottom: var(--lift); width: var(--pad); background: rgb(12 9 16 / .8); }
+.wall .edge.right .rail { --at: calc(var(--right) * 16); } .wall .edge.left .rail { --at: calc(var(--left) * 16); } .wall .edge.top .rail { --at: calc(var(--top) * 16); }
+
+/* The border pushed inward: a slab that starts outside the window, with two ears that flare into its edge. */
+.swell { --depth: min(78px, var(--gutter)); --ear: 24px; --spare: 30px; position: absolute; z-index: 3; display: flex; align-items: center; background: #000; visibility: hidden; transition: transform .22s ease-in, visibility 0s .22s; filter: drop-shadow(0 0 18px rgb(0 0 0 / .35)); }
+.swell::before, .swell::after { content: ""; position: absolute; width: var(--ear); height: var(--ear); background: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--ear) - .5px), #000 calc(var(--ear) + .5px)); }
+.swell.out { transform: none; visibility: visible; transition: transform .46s cubic-bezier(.3, 1.42, .5, 1), visibility 0s; }
+.swell svg { flex: none; width: 34px; }
+.swell > i { border-radius: 6px; }
+.swell span { font-size: 16px; font-weight: 650; opacity: .72; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.swell b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+
+.swell.right, .swell.left { top: 50%; width: calc(var(--depth) + var(--spare)); height: 354px; margin-top: -177px; flex-direction: column-reverse; gap: 18px; padding-block: 24px 22px; transform-origin: 50% 50%; }
+.swell.right > i, .swell.left > i { flex: 1; width: 12px; background: linear-gradient(0deg, #fff calc(var(--at) * 100%), rgb(255 255 255 / .2) 0); }
+.swell.right { --at: var(--right); right: calc(var(--spare) * -1); padding-right: var(--spare); border-radius: 32px 0 0 32px; }
+.swell.left { --at: var(--left); left: calc(var(--spare) * -1); padding-left: var(--spare); border-radius: 0 32px 32px 0; }
+.swell.right:not(.out) { transform: translateX(calc(var(--depth) + 2px)) scaleY(.55); }
+.swell.left:not(.out) { transform: translateX(calc(var(--depth) * -1 - 2px)) scaleY(.55); }
+.swell.right::before { --x: 0%; --y: 0%; right: var(--spare); bottom: calc(100% - .5px); } .swell.right::after { --x: 0%; --y: 100%; right: var(--spare); top: calc(100% - .5px); }
+.swell.left::before { --x: 100%; --y: 0%; left: var(--spare); bottom: calc(100% - .5px); } .swell.left::after { --x: 100%; --y: 100%; left: var(--spare); top: calc(100% - .5px); }
+
+/* At the top it flows out from behind the menu, as it does from the notch. */
+.swell.top { --notch: 74px; --hangs: 58px; --at: var(--top); --long: calc(var(--pill, 800px) + 44px); top: calc(var(--spare) * -1); left: 50%; width: var(--long); height: calc(var(--spare) + var(--notch) + var(--hangs)); margin-left: calc(var(--long) / -2); padding-top: calc(var(--spare) + var(--notch) - 4px); justify-content: center; gap: 20px; border-radius: 0 0 32px 32px; }
+.swell.top > i { width: min(320px, 46vw); height: 12px; background: linear-gradient(90deg, #fff calc(var(--at) * 100%), rgb(255 255 255 / .2) 0); }
+.swell.top span { width: 3.2em; }
+.swell.top:not(.out) { transform: translateY(calc((var(--notch) + var(--hangs) + 2px) * -1)) scaleX(.55); }
+.swell.top::before { --x: 0%; --y: 100%; right: calc(100% - .5px); top: var(--spare); } .swell.top::after { --x: 100%; --y: 100%; left: calc(100% - .5px); top: var(--spare); }
+
+.swell.bottom { --depth: 66px; --long: 252px; bottom: calc(var(--spare) * -1); left: 50%; width: var(--long); height: calc(var(--depth) + var(--spare)); margin-left: calc(var(--long) / -2); padding-bottom: var(--spare); justify-content: center; gap: 16px; border-radius: 28px 28px 0 0; }
+.swell.bottom svg { width: 28px; } .swell.bottom.back svg { rotate: 180deg; }
+.swell.bottom:not(.out) { transform: translateY(calc(var(--depth) + 2px)) scaleX(.55); }
+.swell.bottom::before { --x: 0%; --y: 0%; right: calc(100% - .5px); bottom: var(--spare); } .swell.bottom::after { --x: 100%; --y: 0%; left: calc(100% - .5px); bottom: var(--spare); }
+
+.wall > .hud { right: 26px; top: 22px; width: 300px; height: 58px; border-radius: 29px; padding: 0 26px 0 20px; gap: 16px; }
+.wall > .hud svg { width: 30px; }
+
+@media (max-width: 899px) {
+  .wall { --lift: 78px; --across: min(calc(100vw - 148px), 43svh, 480px); display: flex; flex-direction: column; gap: 10px; padding: clamp(92px, 18.4svh, 134px) var(--gutter) var(--lift); }
+  .wall::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 20%, rgb(20 11 28 / .78) 44%); }
+  .wall > svg circle { transform: translate(-42px, -24px) scale(.6); }
+  .wall > * { z-index: 2; } .wall > svg, .wall > .dimmed { z-index: 0; } .wall > .swell, .wall > .hud { z-index: 3; }
+  .wall .big { --cap: 10svh; position: relative; inset: auto; }
+  .wall .pad { --pad: var(--across); position: relative; inset: auto; align-self: center; margin-top: 16px; }
+  .wall .caption span { font-size: 14px; }
+  .tell { position: relative; inset: auto; width: auto; margin-top: auto; gap: 14px; }
+  .wall .lead { font-size: 1rem; }
+  .swell { --depth: 60px; --ear: 18px; } .swell svg { width: 26px; } .swell span { font-size: 14px; }
+  /* Beside the pad, which leaves room for it, so it never covers a word. */
+  .swell.right, .swell.left { top: auto; bottom: calc(var(--lift) + var(--across) * .298 - 104px); height: 208px; margin-top: 0; border-radius: 26px 0 0 26px; gap: 14px; } .swell.left { border-radius: 0 26px 26px 0; }
+  .swell.right > i, .swell.left > i { width: 9px; }
+  .swell.top { --notch: 66px; --hangs: 48px; --long: 100vw; border-radius: 0; } .swell.top > i { height: 9px; }
+  .swell.bottom { --depth: 58px; }
+  .wall > .hud { right: 14px; top: 76px; width: 240px; height: 48px; }
+}
+@media (max-height: 520px) {
+  .wall { min-height: 0; --lift: 22px; display: block; padding: 0; }
+  .wall > svg circle { transform: translate(60px, -20px); }
+  .wall .big { position: absolute; left: calc(var(--gutter) + 48px); top: 118px; --cap: 12svh; }
+  .wall .pad { --pad: min(31vw, 58svh); position: absolute; right: calc(var(--gutter) + 70px); bottom: var(--lift); }
+  .tell { position: absolute; left: calc(var(--gutter) + 48px); width: 48vw; bottom: 22px; } .wall .lead { display: none; }
+  .swell.right, .swell.left { top: 50%; bottom: auto; height: 230px; margin-top: -115px; }
+  .swell.bottom { --depth: 46px; }
+}

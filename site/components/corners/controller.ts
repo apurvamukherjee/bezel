@@ -3,11 +3,14 @@ import { $, $$, type Corner, moveFinger, ripple, drawInto, whenSeen } from '../.
 import { wirePad } from '../../lib/pad'
 import { type Action, nameOf } from './actions'
 
+type Gesture = 'tap' | 'hold'
+
 const OUTPUTS = ['Headphones', 'Speakers', 'Living Room']
 const SONGS = ['Right Edge', 'Sixteen Steps', 'Round Corner']
 // States that a second double-tap takes back, and that push each other aside.
 const SPREADS = ['spread', 'apart', 'away']
-const COVERS = ['spotlight', 'screenshot', 'lockScreen', 'sleepDisplay']
+const COVERS = ['spotlight', 'emoji', 'screenshot', 'copyArea', 'lockScreen', 'sleepDisplay']
+const SNAPS = ['fill', 'half-left', 'half-right']
 
 export function corners(root: HTMLElement, signal: AbortSignal) {
   const mini = $('.mini', root)
@@ -16,17 +19,21 @@ export function corners(root: HTMLElement, signal: AbortSignal) {
   const hud = $('.hud', mini)
   const finger = $('.finger', pad)
   const inputs = $$<HTMLInputElement>('.actions input', root)
-  const chosen: Partial<Record<Corner, Action>> = { 'top-left': 'missionControl', 'top-right': 'mute' }
-  const held = { mute: false, muteMic: false, playPause: true }
+  const gestures = $$<HTMLInputElement>('.gesture input', root)
+  const chosen: Record<Gesture, Partial<Record<Corner, Action>>> = { tap: { 'top-left': 'missionControl', 'top-right': 'mute' }, hold: { 'bottom-right': 'keepAwake' } }
+  const held = { mute: false, muteMic: false, playPause: true, keepAwake: false }
   let current: Corner = 'top-left'
+  let gesture: Gesture = 'tap'
   let output = 0
   let song = 0
   let timer = 0
 
-  function choose(corner: Corner) {
+  function choose(corner: Corner, by = gesture) {
     current = corner
+    gesture = by
+    for (const input of gestures) input.checked = input.value === by
     for (const button of $$('[data-corner]', pad)) button.setAttribute('aria-pressed', String(button.dataset.corner === corner))
-    for (const input of inputs) input.checked = chosen[corner] === input.value
+    for (const input of inputs) input.checked = chosen[by][corner] === input.value
   }
   function flash(glyph: string, { level, text = '' }: { level?: number; text?: string }) {
     drawInto($('svg', hud), glyph)
@@ -43,9 +50,21 @@ export function corners(root: HTMLElement, signal: AbortSignal) {
     el.classList.toggle(state, on)
   }
   const cover = (state: string) => () => toggle(mini, state, COVERS)
-  const spread = (state: string) => () => toggle(windows, state, SPREADS)
-  const open = (title: string) => () => {
+  const spread = (state: string) => () => {
+    windows.classList.remove(...SNAPS)
+    toggle(windows, state, SPREADS)
+  }
+  const snap = (state: string) => () => {
     windows.classList.remove(...SPREADS)
+    toggle(windows, state, SNAPS)
+  }
+  const play = (by: number) => () => {
+    song = (song + by + SONGS.length) % SONGS.length
+    $('.tune strong', mini).textContent = SONGS[song]
+    drawInto($('.tune > svg', mini), `cover-${song}`)
+  }
+  const open = (title: string) => () => {
+    windows.classList.remove(...SPREADS, ...SNAPS)
     $('.page strong', mini).textContent = title
     $('.page small', mini).textContent = 'opened from a corner'
     mini.classList.remove('opened')
@@ -71,27 +90,36 @@ export function corners(root: HTMLElement, signal: AbortSignal) {
       held.playPause = !held.playPause
       $('.tune small', mini).textContent = held.playPause ? 'playing' : 'paused'
     },
-    nextTrack() {
-      song = (song + 1) % SONGS.length
-      $('.tune strong', mini).textContent = SONGS[song]
-      drawInto($('.tune > svg', mini), `cover-${song}`)
-    },
+    nextTrack: play(1),
+    previousTrack: play(-1),
     spotlight: cover('spotlight'),
+    emoji: cover('emoji'),
+    fillWindow: snap('fill'),
+    leftHalf: snap('half-left'),
+    rightHalf: snap('half-right'),
     screenshot: cover('screenshot'),
+    copyArea: cover('copyArea'),
+    keepAwake() {
+      held.keepAwake = !held.keepAwake
+      flash(held.keepAwake ? 'cup' : 'moon', { text: held.keepAwake ? 'Staying awake' : 'Sleeping as usual' })
+    },
+    darkMode: () => mini.classList.toggle('light'),
     lockScreen: cover('lockScreen'),
     sleepDisplay: cover('sleepDisplay'),
-    shortcut: () => flash('sun', { text: 'Shortcut ran' }),
+    keys: () => flash('command', { text: '⌘ ⇧ T' }),
+    shortcut: () => flash('layers', { text: 'Shortcut ran' }),
     openApp: open('Notes'),
     openLink: open('example.com'),
   }
 
   function fire(corner: Corner) {
-    const action = chosen[corner]
+    const action = chosen[gesture][corner]
     ripple(pad, corner)
     // A dark or locked screen comes back whatever the corner does.
     if (mini.classList.contains('sleepDisplay') || mini.classList.contains('lockScreen')) mini.classList.remove(...COVERS)
     else if (action) perform[action]()
     $('.caption b', pad).textContent = action ? nameOf(action) : 'pick an action'
+    $('.caption span', pad).textContent = gesture === 'tap' ? 'double-tapped' : 'held'
   }
 
   // Picking an action gives it to the corner in hand and shows it once.
@@ -100,15 +128,17 @@ export function corners(root: HTMLElement, signal: AbortSignal) {
       'change',
       () => {
         const action = input.value as Action
-        chosen[current] = action
-        $(`[data-corner=${current}] span`, pad).textContent = nameOf(action)
+        chosen[gesture][current] = action
+        $(`[data-corner=${current}] ${gesture === 'tap' ? 'span' : 'em'}`, pad).textContent = nameOf(action)
         mini.classList.remove(...COVERS)
-        windows.classList.remove(...SPREADS)
+        windows.classList.remove(...SPREADS, ...SNAPS)
         fire(current)
       },
       { signal },
     )
   }
+
+  for (const input of gestures) input.addEventListener('change', () => choose(current, input.value as Gesture), { signal })
 
   wirePad(pad, signal, {
     edges: [],
@@ -118,8 +148,13 @@ export function corners(root: HTMLElement, signal: AbortSignal) {
         choose(corner)
         ripple(pad, corner)
       },
-      doubleTap(corner) {
-        choose(corner)
+      // Enter on a corner does whichever gesture is being chosen for.
+      doubleTap(corner, typed) {
+        choose(corner, typed ? gesture : 'tap')
+        fire(corner)
+      },
+      hold(corner) {
+        choose(corner, 'hold')
         fire(corner)
       },
       point: (u, v, down) => moveFinger(finger, u, v, down),

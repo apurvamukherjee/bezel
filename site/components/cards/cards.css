@@ -69,6 +69,29 @@
 .mean .yes { stroke: var(--windows); } .mean .no { stroke: #4b4b52; }
 .mean .crosses { stroke: var(--tracks); stroke-width: 7; opacity: clamp(0, calc((var(--p) - .7) * 8), 1); }
 
+.pause { grid-column: span 7; }
+.pause .picture { place-content: center stretch; }
+.pause fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pause .map { position: relative; flex: 0 0 min(100%, 400px); margin: 0 max(0px, 50% - 200px) 12px; aspect-ratio: 1.68; border-radius: 26px; background: linear-gradient(#3a3a40, #1d1d20); font-size: clamp(.84rem, 1vw, 1rem); font-weight: 700; transition: opacity .25s; }
+.pause .map::before { content: ""; position: absolute; inset: 9px; border-radius: 18px; background: linear-gradient(#fff, #fff) 50% 0 / 78% 4px, linear-gradient(#fff, #fff) 50% 100% / 78% 4px, linear-gradient(#fff, #fff) 0 50% / 4px 66%, linear-gradient(#fff, #fff) 100% 50% / 4px 66%; background-repeat: no-repeat; }
+.pause .map span { position: absolute; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pause .map svg { width: 20px; }
+.pause .map span:nth-child(1) { left: 50%; top: 13%; translate: -50% 0; } .pause .map span:nth-child(4) { left: 50%; bottom: 13%; translate: -50% 0; }
+.pause .map span:nth-child(2) { left: 9%; top: 50%; translate: 0 -50%; } .pause .map span:nth-child(3) { right: 9%; top: 50%; translate: 0 -50%; }
+.pause fieldset:has(label:not(:nth-of-type(1)) :checked) .map { opacity: .28; }
+.pause label { position: relative; cursor: pointer; } .pause input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pause label span { display: block; padding: 9px 15px 10px; border-radius: 13px; background: #242429; font-size: .96rem; font-weight: 700; line-height: 1.15; transition: background-color .15s, color .15s; }
+.pause label:hover span { background: #303036; } .pause :checked + span { background: var(--paper); color: var(--ink); }
+.pause :focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+
+.carry { grid-column: span 5; }
+.carry .picture { place-content: center stretch; grid-template-columns: 1fr 1fr; gap: 12%; }
+.mac { position: relative; aspect-ratio: 1.5; border-radius: 14px 14px 4px 4px; border: 5px solid #4a4a50; background: #232327; }
+.mac::after { content: ""; position: absolute; left: -11%; right: -11%; bottom: -17px; height: 11px; border-radius: 3px 3px 12px 12px; background: #4a4a50; }
+.mac:nth-child(2) { background: color-mix(in srgb, #0d5c4f calc(clamp(0, var(--p) * 4 - 2.8, 1) * 100%), #232327); }
+.file { --go: clamp(0, calc(var(--p) * 1.6 - .3), 1); position: absolute; left: calc(22% + var(--go) * 56%); top: calc(46% - sin(var(--go) * 180deg) * 74px); width: 84px; aspect-ratio: .8; translate: -50% -50%; rotate: calc((var(--go) - .5) * 16deg); display: grid; place-content: center; justify-items: center; gap: 8px; border-radius: 11px 26px 11px 11px; background: var(--windows); color: var(--ink); text-align: center; }
+.file svg { width: 24px; } .file b { width: min-content; text-align: center; font-size: 12px; line-height: 1.1; font-weight: 800; }
+
 .yours { grid-column: span 12; min-height: 0; grid-template: auto auto / 1fr 1fr; column-gap: 40px; align-items: end; }
 .yours .picture { grid-row: 1 / 3; place-content: stretch; }
 .yours .touch { aspect-ratio: 3.4; }
@@ -76,10 +99,10 @@
 .yours .touch::before { content: ""; position: absolute; inset: 8px auto 8px 8px; width: calc(6% + var(--p) * 18%); border-radius: 12px; background: var(--brightness); }
 .yours h3 { margin: 0; align-self: end; } .yours p { align-self: start; }
 
-@media (max-width: 1099px) { .card, .ticks, .screens, .taps, .mouse, .mean { grid-column: span 6; } .ticks, .yours { grid-column: span 12; } }
+@media (max-width: 1099px) { .card, .ticks, .screens, .taps, .mouse, .mean, .pause, .carry { grid-column: span 6; } .ticks, .yours { grid-column: span 12; } }
 @media (max-width: 699px) {
   .cards .big { --cap: 5rem; }
   .grid { gap: 12px; }
-  .card, .ticks, .screens, .taps, .mouse, .mean, .yours { grid-column: 1 / -1; min-height: 350px; border-radius: 26px; }
+  .card, .ticks, .screens, .taps, .mouse, .mean, .pause, .carry, .yours { grid-column: 1 / -1; min-height: 350px; border-radius: 26px; }
   .yours { min-height: 0; display: block; } .yours h3 { margin-top: 26px; }
 }

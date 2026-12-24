@@ -13,12 +13,12 @@ const mona = localFont({
 })
 
 const title = 'bezel: your trackpad has edges'
-const says = 'Slide them for volume, brightness and the keyboard light. Double-tap a corner for anything.'
+const says = 'Slide them for volume, brightness or any job you pick. Double-tap a corner, or hold it, for anything.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'apurvamukherjee.github.io'}`),
   title,
-  description: 'Slide the edges of your Mac’s trackpad for volume, brightness and the keyboard light. Double-tap a corner for anything. Free and open source.',
+  description: 'Slide the edges of your Mac’s trackpad for volume, brightness, the keyboard light or any job you pick. Double-tap a corner, or hold it, for anything. Free and open source.',
   alternates: { canonical: `${base}/` },
   openGraph: { title, description: says, url: `${base}/`, type: 'website' },
   twitter: { card: 'summary_large_image' },

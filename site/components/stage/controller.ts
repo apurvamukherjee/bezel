@@ -1,7 +1,7 @@
 // The opening. One state, three things that show it: the page behind, the laptop, and the
 // trackpad. Scrolling runs a finger around the trackpad; a visitor's own finger takes over
 // whenever it's on the pad.
-import { $, $$, clamp, type Edge, moveFinger, reduced, ring, ripple, drawInto, whenResized, whenSeen } from '../../lib/dom'
+import { $, $$, clamp, type Edge, moveFinger, PATH, reduced, ring, ripple, drawInto, whenResized, whenSeen } from '../../lib/dom'
 import { wirePad } from '../../lib/pad'
 import { between, ease, whenScrolled } from '../../lib/scroll'
 import { sound } from '../../lib/sound'
@@ -27,13 +27,6 @@ const FROM: Record<Scene, [number, number]> = {
 }
 const MENU_APP: Record<Scene, string> = { idle: 'Finder', mission: 'Finder', apps: 'Finder', volume: 'Music', tracks: 'Music', mute: 'Music', brightness: 'Photos', keys: 'Notes' }
 const APPS = ['Music', 'Safari', 'bezel', 'Design', 'Code', 'Apps']
-// The finger's way along each edge, 0 to 1, in the pad's own space.
-const PATH: Record<Edge, (u: number) => [number, number]> = {
-  right: (u) => [0.945, 0.86 - 0.72 * u],
-  left: (u) => [0.055, 0.86 - 0.72 * u],
-  top: (u) => [0.13 + 0.74 * u, 0.09],
-  bottom: (u) => [0.2 + 0.6 * u, 0.91],
-}
 type Quad = [x: number, y: number][]
 // The render's own corners for the display and the trackpad, in its 860 x 800 frame.
 const SCREEN: Quad = [[165.27, 26.54], [836.57, 48.08], [813.26, 492.91], [151.63, 457.31]]
@@ -212,7 +205,7 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
   }
   wirePad(pad, signal, {
     corners: ['top-left', 'top-right'],
-    swipes: ['bottom'],
+    swipes: (edge) => edge === 'bottom',
     on: {
       begin(edge) {
         sliding = true

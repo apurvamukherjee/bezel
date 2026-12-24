@@ -9,6 +9,7 @@ const TAP_TIME = 180
 const TAP_MOVE = 1.5
 const DOUBLE_TAP_GAP = 300
 const DOUBLE_TAP_DISTANCE = 6
+export const HOLD_TIME = 450 // resting in a corner before it counts as held
 const FULL_SCALE = 0.55 // share of an edge that covers all 16 steps
 const DEAD_BAND = 0.35 // in steps
 
@@ -27,7 +28,7 @@ export type Gesture =
   | { type: 'rejected' }
   | { type: 'slide-began' | 'slide-ended'; edge: Edge }
   | { type: 'slide-moved'; edge: Edge; travel: number }
-  | { type: 'tap' | 'double-tap'; corner: Corner }
+  | { type: 'tap' | 'double-tap' | 'held'; corner: Corner }
 
 interface Arm {
   start: Point
@@ -43,13 +44,15 @@ export class EdgeRecognizer {
   corner = 12
   edges: Edge[]
   corners: Corner[]
+  holds: Corner[]
   #arm: Arm | null = null
   #slide: { edge: Edge; origin: Point } | null = null
   #lastTap: { corner: Corner; time: number; start: Point } | null = null
 
-  constructor({ edges = EDGES, corners = [] }: { edges?: Edge[]; corners?: Corner[] } = {}) {
+  constructor({ edges = EDGES, corners = [], holds = [] }: { edges?: Edge[]; corners?: Corner[]; holds?: Corner[] } = {}) {
     this.edges = edges
     this.corners = corners
+    this.holds = holds
   }
 
   edgesAt({ x, y }: Point) {
@@ -116,6 +119,10 @@ export class EdgeRecognizer {
     if (arm.maxMove > CLAIM * 2) {
       this.phase = 'ignoring'
       return { type: 'rejected' }
+    }
+    if (arm.corner && this.holds.includes(arm.corner) && time - arm.time >= HOLD_TIME && arm.maxMove <= CLAIM) {
+      this.phase = 'ignoring'
+      return { type: 'held', corner: arm.corner }
     }
     return null
   }

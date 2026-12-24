@@ -1,0 +1,61 @@
+.jobs {
+  display: grid; grid-template: "copy pad" auto "places pad" auto "choices pad" auto "more pad" auto / minmax(0, .74fr) minmax(0, 1fr);
+  gap: clamp(14px, 2.4svh, 26px) clamp(36px, 5vw, 100px); align-content: center; align-items: start; padding: 84px var(--gutter) 24px;
+}
+.jobs .copy { grid-area: copy; }
+.jobs .big { --cap: min(6.4vw, 13svh, 8rem); }
+.jobs .lead { margin-top: 1em; font-size: clamp(1.02rem, 1.25vw, 1.35rem); }
+.places { grid-area: places; justify-self: start; }
+
+.jobs .pad { --pad: min(52vw, 108svh); grid-area: pad; align-self: center; justify-self: end; width: 100%; max-width: var(--pad); background: var(--panel); transition: opacity .3s; }
+.jobs .edge { transition: opacity .3s; }
+.jobs .edge.right, .jobs .edge.left { width: 8%; } .jobs .edge.top, .jobs .edge.bottom { height: 13%; }
+.jobs .edge .rail { --at: inherit; --lit: inherit; transition: background-color .2s; }
+.jobs .edge.right .rail { right: 32%; } .jobs .edge.left .rail { left: 32%; } .jobs .edge.top .rail { top: 32%; } .jobs .edge.bottom .rail { bottom: 32%; }
+.jobs .caption { inset: 30% 24%; }
+.jobs .caption b { font-size: 1.5em; font-weight: 850; letter-spacing: -.045em; line-height: 1; }
+.jobs .finger { z-index: 2; }
+
+/* What an edge does, on the edge it does it from. */
+.tag { position: absolute; z-index: 1; display: grid; justify-items: center; gap: 5px; padding: 9px 12px; border-radius: 14px; font-size: clamp(13px, 1.15vw, 17px); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; color: #8d8b87; cursor: pointer; transition: background-color .2s, color .2s, opacity .3s; }
+.tag svg { width: 1.6em; }
+.tag:hover { background: rgb(255 255 255 / .07); }
+.tag.own { color: var(--paper); }
+.tag[aria-pressed=true] { background: #2c2c31; }
+.tag.right { right: 8.5%; top: 50%; translate: 0 -50%; max-width: 21%; } .tag.left { left: 8.5%; top: 50%; translate: 0 -50%; max-width: 21%; }
+.tag.top, .tag.bottom { left: 50%; translate: -50% 0; display: flex; gap: 9px; align-items: center; white-space: nowrap; } .tag.top { top: 13.5%; } .tag.bottom { bottom: 13.5%; }
+.rests .tag, .rests .edge { opacity: .28; }
+
+.choices { grid-area: choices; display: flex; flex-wrap: wrap; gap: 7px; }
+.choices legend { padding: 0; margin-bottom: 11px; font-weight: 600; color: var(--quiet); } .choices legend b { color: var(--paper); font-weight: 750; }
+.choices label { position: relative; cursor: pointer; }
+.choices input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.choices span { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 14px 8px 11px; border-radius: 13px; background: var(--panel); border: 1.5px solid var(--line); font-size: .96rem; font-weight: 700; line-height: 1.15; letter-spacing: -.015em; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s, border-radius .3s var(--out); }
+.choices svg { width: 20px; color: var(--colour); }
+.choices label:hover span { border-color: var(--colour, var(--paper)); }
+.choices :checked + span { background: var(--colour, var(--paper)); border-color: transparent; color: var(--ink); border-radius: 20px; }
+.choices :checked + span svg { color: inherit; }
+.choices :focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+.jobs:not(.in-app) .only-in-app { display: none; }
+
+.more { grid-area: more; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.more label { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: .96rem; color: var(--quiet); cursor: pointer; }
+.more input { appearance: none; position: relative; width: 38px; height: 23px; border-radius: 12px; background: #3a3a40; cursor: pointer; transition: background-color .2s; }
+.more input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: translate .3s var(--out); }
+.more input:checked { background: #4e9b12; } .more input:checked::after { translate: 15px 0; }
+@media (hover: hover) { .jobs .tag { cursor: pointer; } }
+
+/* Too much for one small window, so there it scrolls like any other section. */
+@media (max-width: 899px), (max-height: 639px) {
+  .jobs-track { height: auto; }
+  .jobs { position: static; height: auto; min-height: 0; overflow: clip; padding-block: 76px; }
+}
+@media (max-width: 899px) {
+  .jobs { grid-template: "copy" auto "places" auto "pad" auto "choices" auto "more" auto / minmax(0, 1fr); gap: 24px; }
+  .jobs .big { --cap: 6rem; }
+  .jobs .pad { --pad: min(calc(100vw - 2 * var(--gutter)), 560px); justify-self: center; }
+  .places { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; } .places span { text-align: center; }
+  .jobs .edge.right, .jobs .edge.left { width: 13%; } .jobs .edge.top, .jobs .edge.bottom { height: 20%; }
+  .tag { font-size: 12.5px; padding: 6px 7px; gap: 3px; border-radius: 10px; } .tag.right { right: 11%; } .tag.left { left: 11%; } .tag.top { top: 17%; } .tag.bottom { bottom: 17%; }
+  .jobs .caption { font-size: 17px; inset: 34% 27%; } .jobs .caption span { font-size: 12px; margin-top: .3em; }
+}

@@ -53,10 +53,10 @@ export function Install() {
           <b>Let it open.</b> This early build isn’t notarized yet, so macOS blocks it the first time. Open it, then go to System Settings, Privacy &amp; Security, and click Open Anyway.
         </li>
         <li>
-          <b>Allow Accessibility.</b> macOS needs it before an app can press the volume and brightness keys or hold the pointer still. From macOS 27.3 it’s under Privacy &amp; Security, System &amp; App Protection Override.
+          <b>Slide the right edge.</b> Volume, brightness and the keyboard light work straight away. The rest needs Accessibility, because macOS asks for it before an app can press keys for you or hold the pointer still. From macOS 27.3 it’s under Privacy &amp; Security, System &amp; App Protection Override.
         </li>
       </ol>
-      <p className="note">App switching, bottom-edge taps, window swipes and Magic Mouse are optional. Turn them on in Settings, under the small b in your menu bar.</p>
+      <p className="note">Levels on the edge of the screen, held corners, bottom-edge taps, window swipes and Magic Mouse are optional. Turn them on in Settings, under the small b in your menu bar.</p>
     </section>
   )
 }

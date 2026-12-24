@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { vars } from '../../lib/dom'
 import { scrub } from '../../lib/progress'
 import { useController } from '../../lib/useController'
-import { Glyph } from '../Glyphs'
+import { Glyph, Mark } from '../Glyphs'
 import { Steps } from '../Steps'
 import './cards.css'
 
@@ -36,6 +36,8 @@ const ZONES = [
   ['play or pause', 'play', ''],
   ['next track', 'next', ''],
 ] as const
+
+const PAUSES = ['on', 'for 15 minutes', 'for an hour', 'until tomorrow morning']
 
 /** The smaller things, each a drawing whose finger moves as you scroll past it. */
 export function Cards() {
@@ -95,7 +97,7 @@ export function Cards() {
             </label>
           ))}
         >
-          Edges rest while a game is in front, and in any app you add to the list.
+          Edges rest while a game is in front, and in any app you turn them off in, from Settings or straight from the menu.
         </Card>
         <Card
           name="screens"
@@ -148,7 +150,7 @@ export function Cards() {
             </div>
           }
         >
-          Slide its left side for brightness and its right side for volume. Also optional.
+          Slide a side for the same job as that edge. Also optional.
         </Card>
         <Card
           name="mean"
@@ -170,6 +172,57 @@ export function Cards() {
           A slide has to start on the edge and run along it. Swipes inward, fingers dragged onto the edge, two fingers at once and touches right after typing are left alone.
         </Card>
         <Card
+          name="pause"
+          title="See it, pause it"
+          picture={
+            <fieldset>
+              <legend className="sr">Pause bezel</legend>
+              <div className="map" aria-hidden="true">
+                <span>
+                  <Glyph name="keys" />
+                  Keyboard light
+                </span>
+                <span>
+                  <Glyph name="sun" />
+                  Brightness
+                </span>
+                <span>
+                  <Glyph name="speaker" />
+                  Volume
+                </span>
+                <span>
+                  <Glyph name="next" />
+                  Tracks
+                </span>
+              </div>
+              {PAUSES.map((name, i) => (
+                <label key={name}>
+                  <input type="radio" name="pause" defaultChecked={!i} />
+                  <span>{name}</span>
+                </label>
+              ))}
+            </fieldset>
+          }
+        >
+          The small b in your menu bar shows what every edge does in the app in front. Need them out of the way? Pause them there for 15 minutes, an hour or until tomorrow morning.
+        </Card>
+        <Card
+          name="carry"
+          title="Take it to your next Mac"
+          picture={
+            <>
+              <i className="mac" />
+              <i className="mac" />
+              <div className="file">
+                <Mark />
+                <b>bezel settings</b>
+              </div>
+            </>
+          }
+        >
+          Every edge, corner and app rule goes into one file. Export it, import it on another Mac, or start over.
+        </Card>
+        <Card
           name="yours"
           title="As wide as you like"
           picture={
@@ -178,7 +231,7 @@ export function Cards() {
             </div>
           }
         >
-          Edge width from 3 to 12 mm, sensitivity, swapped sides, a key to hold. Any edge can be off.
+          Edge width from 3 to 12 mm, sensitivity, how much of a side counts, a key to hold. Any edge can run the other way, or be off.
         </Card>
       </div>
     </section>
