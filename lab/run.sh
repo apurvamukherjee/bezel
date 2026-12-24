@@ -38,4 +38,4 @@ grep -E "✘|error|recorded an issue|Test run" /tmp/test.txt | head -40
 wait $LINT; cat /tmp/lint.txt
 
 publish tested
-if [ -f lab/measure-now ]; then say measure; bash lab/measure.sh $OUT; else bash lab/after.sh $OUT; fi
+if [ -f lab/posters-now ]; then bash lab/posters.sh $OUT; elif [ -f lab/measure-now ]; then say measure; bash lab/measure.sh $OUT; else bash lab/after.sh $OUT; fi
