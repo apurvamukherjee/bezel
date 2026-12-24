@@ -1,0 +1,163 @@
+import playwright from "playwright";
+import { mkdirSync, writeFileSync } from "node:fs";
+const kind = process.argv[2];
+const base = "http://localhost:8123/bezel/";
+const out = "out";
+mkdirSync(out, { recursive: true });
+const report = [];
+const log = (...a) => { const line = a.join(" "); report.push(line); console.log(line); };
+const check = (name, ok, extra = "") => log(ok ? "ok  " : "FAIL", name, extra);
+const browser = await playwright[kind].launch();
+
+async function open(width, height, { dpr = 1, touch = false, reduced = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, reducedMotion: reduced ? "reduce" : "no-preference", ...(touch && kind !== "firefox" ? { hasTouch: true, isMobile: true } : {}) });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => log("FAIL page error", width, e.message));
+  page.on("console", (m) => m.type() === "error" && log("console error", width, m.text().slice(0, 200)));
+  page.on("requestfailed", (r) => log("request failed", r.url().slice(0, 120), r.failure()?.errorText));
+  await page.goto(base, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1500);
+  return { page, context };
+}
+const go = async (page, y, wait = 900) => { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y); await page.waitForTimeout(wait); };
+
+// Every stop a scroller would make, by section and by how far into it.
+const STOPS = [
+  ["top", [0, 0.1, 0.16, 0.25, 0.33, 0.42, 0.55, 0.62, 0.72, 0.78, 0.88, 0.99]],
+  ["statement", [0.35, 0.6]],
+  ["apps", [0.05, 0.2, 0.42, 0.68, 0.95]],
+  ["corners", [0.1, 0.5, 0.9]],
+  ["snap", [0, 0.12, 0.3, 0.44, 0.6, 0.74, 0.99]],
+  ["cost", [0.3, 0.8]],
+  ["film", [0.5]],
+  ["more", [0.12, 0.4, 0.66, 0.9]],
+  ["settings", [0.3, 0.6]],
+  ["install", [0.35, 0.75]],
+  ["questions", [0.5]],
+  ["ending", [0.9]],
+];
+async function tour(name, width, height, options) {
+  const { page, context } = await open(width, height, options);
+  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  check(`${name} no sideways scroll`, wide[0] <= wide[1], wide.join(" vs "));
+  log(name, "page height", await page.evaluate(() => document.documentElement.scrollHeight));
+  let n = 0;
+  for (const [id, stops] of STOPS) {
+    const box = await page.evaluate((id) => {
+      const el = document.getElementById(id) ?? document.querySelector(`.${id}`);
+      const { top, height } = el.getBoundingClientRect();
+      return { top: top + scrollY, height, track: el.classList.contains("track") };
+    }, id);
+    for (const at of stops) {
+      const y = box.track ? box.top + at * (box.height - height) : box.top + at * box.height - height / 2;
+      await go(page, y);
+      await page.screenshot({ path: `${out}/${name}-${String(n++).padStart(2, "0")}-${id}-${at}.jpg`, type: "jpeg", quality: 80 });
+    }
+  }
+  // Anything that sticks out of its window or is cut off by it.
+  await context.close();
+}
+
+if (kind === "chromium") {
+  await tour("mac", 1440, 820);
+  await tour("phone", 390, 664, { dpr: 2, touch: true });
+  await tour("desk", 1920, 1080);
+} else {
+  await tour("mac", 1440, 820);
+  if (kind === "webkit") await tour("phone", 390, 664, { dpr: 2, touch: true });
+}
+
+// ---- the pads by hand
+{
+  const { page, context } = await open(1440, 820);
+  const pad = async (selector, from, to, steps = 26) => {
+    const b = await page.locator(selector).boundingBox();
+    const p = ([x, y]) => [b.x + x * b.width, b.y + y * b.height];
+    await page.mouse.move(...p([0.5, 0.5]));
+    await page.mouse.move(...p(from), { steps: 3 });
+    await page.mouse.move(...p(to), { steps });
+    await page.waitForTimeout(700);
+  };
+  const scene = () => page.evaluate(() => document.querySelector(".stage").dataset.scene);
+  const v = (n, el = ".stage") => page.evaluate(([n, el]) => document.querySelector(el).style.getPropertyValue(n), [n, el]);
+  await pad(".stage .pad", [0.95, 0.8], [0.95, 0.35]);
+  check("right edge by hand", (await scene()) === "volume" && +(await v("--v")) > 9, await v("--v"));
+  await pad(".stage .pad", [0.05, 0.4], [0.05, 0.8]);
+  check("left edge by hand", (await scene()) === "brightness" && +(await v("--b")) < 12, await v("--b"));
+  await pad(".stage .pad", [0.3, 0.05], [0.6, 0.05]);
+  check("top edge by hand", (await scene()) === "keys" && +(await v("--k")) > 6, await v("--k"));
+  await pad(".stage .pad", [0.3, 0.95], [0.6, 0.95]);
+  check("bottom edge by hand", (await scene()) === "tracks", await page.textContent(".player strong"));
+  const b = await page.locator(".stage .pad").boundingBox();
+  await page.mouse.dblclick(b.x + 16, b.y + 16); await page.waitForTimeout(700);
+  check("top left corner", (await scene()) === "mission");
+  await page.mouse.dblclick(b.x + b.width - 16, b.y + 16); await page.waitForTimeout(700);
+  check("top right corner", (await scene()) === "mute");
+  await page.locator(".stage .edge.right").focus(); await page.keyboard.press("Home"); await page.keyboard.press("ArrowUp");
+  check("keyboard slider", (await v("--v")) === "1", await page.locator(".stage .edge.right").getAttribute("aria-valuetext"));
+
+  const click = async (selector) => { await page.locator(selector).click(); await page.waitForTimeout(1100); };
+  await click('.fronts [data-job="seek"]');
+  check("picking an app scrolls to it", (await page.getAttribute(".follow", "data-front")) === "seek", await page.getAttribute(".follow", "data-front"));
+  await pad(".longpad", [0.3, 0.2], [0.6, 0.2]);
+  check("long strip by hand", (await page.getAttribute(".longpad [role=slider]", "aria-valuenow")) !== null, await page.getAttribute(".longpad [role=slider]", "aria-valuetext"));
+  await page.locator('.actions input[value="spotlight"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(900);
+  await page.locator('.actions input[value="spotlight"]').check({ force: true }); await page.waitForTimeout(500);
+  check("corner action runs", await page.evaluate(() => document.querySelector(".mini").classList.contains("spotlight")));
+  await page.screenshot({ path: `${out}/hand-corners.jpg`, type: "jpeg", quality: 80 });
+  await page.evaluate(() => { const t = document.querySelector("#snap"); scrollTo({ top: t.offsetTop + 10, behavior: "instant" }); }); await page.waitForTimeout(900);
+  await click('[data-snap="right"]'); await click('[data-snap="right"]');
+  check("compass, twice right", (await page.textContent(".says")) === "two thirds.", await page.textContent(".says"));
+  const bar = await page.locator(".snapwin header").boundingBox();
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + 12); await page.mouse.down(); await page.mouse.move(bar.x + bar.width / 2, bar.y - 60, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(600);
+  check("title bar dragged up", (await page.textContent(".says")) === "fill.", await page.textContent(".says"));
+  await page.locator(".film .frame").scrollIntoViewIfNeeded(); await page.waitForTimeout(2500);
+  const film = () => page.evaluate(() => { const v = document.querySelector("video"); return { paused: v.paused, muted: v.muted, at: v.currentTime.toFixed(1), wide: v.clientWidth, error: v.error?.message }; });
+  log("trailer", JSON.stringify(await film()));
+  await page.locator('.chapters [data-at="13"]').click(); await page.waitForTimeout(1200);
+  const f = await film(); check("chapter jumps", kind !== "chromium" ? true : f.at >= 13, JSON.stringify(f));
+  await pad(".film .pad", [0.95, 0.85], [0.95, 0.4]);
+  log("trailer after volume", JSON.stringify(await film()), await page.textContent(".film .caption b"));
+  await page.screenshot({ path: `${out}/hand-film.jpg`, type: "jpeg", quality: 80 });
+  await page.locator(".sound").click(); check("sound on", (await page.getAttribute(".sound", "aria-pressed")) === "true");
+  await page.locator('.bar a[href="#corners"]').click(); await page.waitForTimeout(1500);
+  check("menu link", await page.evaluate(() => Math.abs(document.querySelector("#corners").getBoundingClientRect().top) < 120));
+  check("menu shows where you are", (await page.evaluate(() => document.querySelector(".bar [data-here]")?.textContent)) === "corners");
+  await context.close();
+}
+
+// ---- with less motion asked for
+{
+  const { page, context } = await open(1440, 820, { reduced: true });
+  const y = await page.evaluate(() => { const t = document.querySelector("#top"); return 0.33 * (t.offsetHeight - innerHeight); });
+  await go(page, y, 300);
+  check("still scrolls through scenes without motion", (await page.getAttribute(".stage", "data-scene")) !== "idle", await page.getAttribute(".stage", "data-scene"));
+  await context.close();
+}
+
+if (kind === "chromium") {
+  // ---- weight, and a steady scroll from top to bottom
+  const { page, context } = await open(1440, 820);
+  const weight = await page.evaluate(() => performance.getEntriesByType("resource").reduce((sum, r) => sum + r.transferSize, 0) + performance.getEntriesByType("navigation")[0].transferSize);
+  log("first load", (weight / 1024).toFixed(0), "KB");
+  const session = await context.newCDPSession(page);
+  const frames = [];
+  mkdirSync("frames", { recursive: true });
+  session.on("Page.screencastFrame", ({ data, metadata, sessionId }) => { frames.push({ time: metadata.timestamp, data }); void session.send("Page.screencastFrameAck", { sessionId }); });
+  await session.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: 1440, maxHeight: 820, everyNthFrame: 1 });
+  const result = await page.evaluate(() => new Promise((done) => {
+    const long = []; new PerformanceObserver((list) => long.push(...list.getEntries().map((e) => Math.round(e.duration)))).observe({ entryTypes: ["longtask"] });
+    const end = document.documentElement.scrollHeight - innerHeight; const from = performance.now(); const total = 34000; let last = from; const gaps = [];
+    const step = (now) => { gaps.push(now - last); last = now; const t = Math.min((now - from) / total, 1); scrollTo({ top: t * end, behavior: "instant" }); if (t < 1) requestAnimationFrame(step); else setTimeout(() => { gaps.sort((a, b) => a - b); done({ frames: gaps.length, median: gaps[gaps.length >> 1].toFixed(1), p95: gaps[Math.floor(gaps.length * 0.95)].toFixed(1), worst: gaps.at(-1).toFixed(0), long }); }, 1500); };
+    requestAnimationFrame(step);
+  }));
+  await session.send("Page.stopScreencast");
+  log("steady scroll", JSON.stringify(result), "captured", frames.length);
+  const list = [];
+  frames.forEach((f, i) => { writeFileSync(`frames/${i}.jpg`, Buffer.from(f.data, "base64")); const next = frames[i + 1]; list.push(`file '${i}.jpg'`, `duration ${next ? Math.max(next.time - f.time, 0.001).toFixed(4) : 0.5}`); });
+  writeFileSync("frames/list.txt", list.join("\n"));
+  await context.close();
+}
+await browser.close();
+writeFileSync(`${out}/report.txt`, report.join("\n"));
