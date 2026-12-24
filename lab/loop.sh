@@ -14,7 +14,7 @@ while :; do
     start=$SECONDS
     bash lab/run.sh $OUT > $OUT/log.txt 2>&1
     echo "exit $? after $((SECONDS-start)) s" >> $OUT/log.txt
-    echo "$head" > $OUT/commit
+    echo "$head" > $OUT/commit; echo done > $OUT/stage
     rm -rf /tmp/lab-git; mkdir /tmp/lab-git
     ( cd /tmp/lab-git && git init -q && cp -R $OUT/. . && git add -A \
       && git -c user.name="Apurva Mukherjee" -c user.email="apurvan.337@gmail.com" commit -qm "check output" \

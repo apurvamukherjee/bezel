@@ -25,3 +25,10 @@ window() { # window <file>: the settings window, with its shadow
 area() { screencapture -x -R"$2" "$OUT/$1.png"; }
 dark() { osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $1" || echo "no appearance switch"; sleep 1; }
 rules() { defaults write $ID appRules -dict com.apple.Safari '{left=undo;bottom=apps;}' com.apple.dt.Xcode '{top=tabs;bottom="keys:cmd+33,cmd+30";}' com.apple.Terminal '{rests=yes;}'; }
+publish() { # publish <stage>: pushes what there is so far
+  echo "$1" > $OUT/stage; git rev-parse HEAD > $OUT/commit
+  cp /tmp/build.txt /tmp/test.txt $OUT/ 2>/dev/null
+  rm -rf /tmp/lab-part; mkdir /tmp/lab-part
+  ( cd /tmp/lab-part && git init -q && cp -R $OUT/. . && git add -A && git -c user.name="Apurva Mukherjee" -c user.email="apurvan.337@gmail.com" commit -qm "check output" \
+    && git push -qf "https://x-access-token:${GH_TOKEN:-}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/$OUT_BRANCH" )
+}

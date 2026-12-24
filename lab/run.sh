@@ -1,7 +1,7 @@
 #!/bin/bash
 # $1: output folder. Steps after a failed build are skipped.
 OUT=$1; ROOT=$PWD
-say() { echo; echo "=== $* ($SECONDS s)"; }
+. lab/lib.sh
 
 if [ ! -f /tmp/probed ]; then
   touch /tmp/probed
@@ -20,6 +20,7 @@ code=$?
 if [ $code != 0 ]; then grep -E "error|warning:" /tmp/build.txt | sed "s#$ROOT/##" | sort -u | head -80; echo; grep -A6 "error:" /tmp/build.txt | sed "s#$ROOT/##" | head -260; exit 1; fi
 grep -E "warning:" /tmp/build.txt | sort -u | head -20
 tail -1 /tmp/build.txt
+echo; publish built
 
 say lint and tests
 ( command -v swiftlint >/dev/null || brew install -q swiftlint >/dev/null 2>&1; swiftlint lint --strict --quiet 2>&1 | sed "s#$ROOT/##" | head -60 ) > /tmp/lint.txt &
@@ -27,4 +28,5 @@ swift test -c release > /tmp/test.txt 2>&1; echo "tests exit $?"
 grep -E "✘|error|recorded an issue|Test run" /tmp/test.txt | head -40
 wait; cat /tmp/lint.txt
 
+publish tested
 [ -f lab/after.sh ] && bash lab/after.sh $OUT
