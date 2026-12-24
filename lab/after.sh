@@ -26,7 +26,7 @@ sleep 1.6; do_ press bottom 40 70 0.4; screencapture -x $OUT/hud-bottom.png; do_
 sleep 2.2; do_ hold bottomRight 0.6; sleep 0.2; screencapture -x $OUT/hud-top.png
 pmset -g assertions | grep -i "Kept awake"
 if [ -f lab/film-now ]; then
-  sleep 2; osascript -e 'set volume output volume 20'; screencapture -x -V 11 /tmp/film.mov & sleep 1.6
+  sleep 2; rm -f /tmp/film.mov; osascript -e 'set volume output volume 20'; screencapture -x -V 11 /tmp/film.mov & sleep 1.6
   do_ press right 14 44 1.0; do_ press right 44 26 0.8; do_ lift; sleep 1.4
   do_ press left 60 36 0.8; do_ lift; sleep 1.2; do_ slide bottom 40 70 0.4; wait $!
   ls -l /tmp/film.mov && avconvert -p Preset1920x1080 -s /tmp/film.mov -o $OUT/film.mp4 --replace 2>&1 | tail -1; ls -l $OUT/film.mp4

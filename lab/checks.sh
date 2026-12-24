@@ -6,7 +6,7 @@ out() { osascript -e 'output volume of (get volume settings)'; }
 in_() { osascript -e 'input volume of (get volume settings)'; }
 between() { [ "$1" -ge "$2" ] && [ "$1" -le "$3" ] && echo yes || echo no; }
 fresh() { defaults delete $ID 2>/dev/null; key onboarded -bool true; key welcomeDone -bool true; key newsRead -int 4; }
-frame() { /tmp/windows TextEdit | awk '$2==0 && $5=="on" {print $3, $4; exit}'; }
+frame() { /tmp/tool front TextEdit; }
 
 say checks
 fresh; key levelDisplay -int 1; osascript -e 'set volume output volume 30'

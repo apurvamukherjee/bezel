@@ -39,6 +39,12 @@ case "muted":
     var m = UInt32(9); n = 4
     var b = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyMute, mScope: kAudioObjectPropertyScopeInput, mElement: 0)
     AudioObjectGetPropertyData(id, &b, 0, nil, &n, &m); print(m)
+case "front": // the frontmost window of an app, as "<w>x<h> <x>,<y>"
+    let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+    if let w = list.first(where: { ($0[kCGWindowOwnerName as String] as? String) == arg(2) && ($0[kCGWindowLayer as String] as? Int) == 0 }),
+       let b = w[kCGWindowBounds as String] as? [String: Double] {
+        print("\(Int(b["Width"]!))x\(Int(b["Height"]!)) \(Int(b["X"]!)),\(Int(b["Y"]!))")
+    }
 case "click":
     let p = CGPoint(x: Double(arg(2))!, y: Double(arg(3))!)
     for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
