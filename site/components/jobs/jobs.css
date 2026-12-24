@@ -57,5 +57,6 @@
   .places { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; } .places span { text-align: center; }
   .jobs .edge.right, .jobs .edge.left { width: 13%; } .jobs .edge.top, .jobs .edge.bottom { height: 20%; }
   .tag { font-size: 12.5px; padding: 6px 7px; gap: 3px; border-radius: 10px; } .tag.right { right: 11%; } .tag.left { left: 11%; } .tag.top { top: 17%; } .tag.bottom { bottom: 17%; }
-  .jobs .caption { font-size: 17px; inset: 34% 27%; } .jobs .caption span { font-size: 12px; margin-top: .3em; }
+  /* Between the names on either side, over two lines if it takes them. */
+  .jobs .caption { font-size: 17px; inset: 30% 34.5%; } .jobs .caption b { font-size: 1.25em; text-wrap: balance; } .jobs .caption span { font-size: 12px; line-height: 1.15; margin-top: .35em; text-wrap: balance; }
 }

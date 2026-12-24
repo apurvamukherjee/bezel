@@ -177,6 +177,35 @@ if (part === "hand") {
   await context.close();
 }
 
+// ---- the settings pad's caption never touches the names around it
+if (part === "words") {
+  for (const size of ["phone", "small", "tablet", "mac"]) {
+    const { page, context } = await open(...SIZES[size]);
+    await page.evaluate(() => document.querySelector(".jobs .pad").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(900);
+    const touching = () => page.evaluate(() => {
+      const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+      const names = [...document.querySelectorAll(".jobs .tag")].map((el) => [el.textContent, box(el)]);
+      return [...document.querySelectorAll(".jobs .caption > *")].flatMap((el) => { const a = box(el); return names.filter(([, b]) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(([name]) => `"${el.textContent}" on "${name}"`); });
+    });
+    const bad = new Set(); let seen = 0;
+    const look = async () => { seen++; for (const line of await touching()) bad.add(line); };
+    await look();
+    for (const side of ["right", "left", "top", "bottom"]) {
+      await page.evaluate((side) => document.querySelector(`[data-pick=${side}]`).click(), side);
+      for (const job of ["microphone", "tracks", "arrows", "apps", "desktops", "tabs", "zoom", "undo", "keys", "nothing", "keyboardLight", "volume"]) {
+        await page.evaluate((job) => document.querySelector(`.choices input[value=${job}]`).click(), job);
+        await look();
+        await page.evaluate((side) => { const s = document.querySelector(`.jobs [role=slider][data-edge=${side}]`); for (const key of ["End", "ArrowDown"]) s.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })); }, side);
+        await look();
+        if (side === "right" && ["microphone", "desktops", "zoom"].includes(job)) await page.locator(".jobs .pad").screenshot({ path: `${out}/${size}-${job}.jpg`, type: "jpeg", quality: 90 });
+      }
+    }
+    for (const place of ["safari", "terminal", "preview"]) { await page.evaluate((place) => document.querySelector(`.places input[value=${place}]`).click(), place); await look(); await page.locator(".jobs .pad").screenshot({ path: `${out}/${size}-${place}.jpg`, type: "jpeg", quality: 90 }); }
+    check(`${size}: caption clear of the names, ${seen} looks`, bad.size === 0, [...bad].slice(0, 8).join("; "));
+    await context.close();
+  }
+}
 if (part === "clip") {
   // ---- weight, and a steady scroll from top to bottom
   const { page, context } = await open(1440, 820);
