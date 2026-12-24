@@ -5,10 +5,10 @@ mkdirSync("out", { recursive: true });
 const kind = process.argv[2];
 const spots = [["corners", ".corners p, #corners p"], ["snap", "#snap p"], ["details", "#more h2, .more h2"], ["card", "#more article p, .more article p"], ["install", "#install li"], ["questions", ".questions summary, #questions summary"]];
 const b = await playwright[kind].launch();
-for (const [name, base] of [["old", "https://bezel-liard.vercel.app/"], ["new", "http://localhost:8123/bezel/"]]) for (const [size, w, h, dpr, touch] of [["mac", 1440, 820, 2, false], ["phone", 390, 664, 2, true]]) {
+for (const [name, base] of [["new", "https://bezel-liard.vercel.app/"]]) for (const [size, w, h, dpr, touch] of [["mac", 1440, 820, 2, false], ["phone", 390, 664, 2, true]]) {
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, ...(touch && kind !== "firefox" ? { hasTouch: true, isMobile: true } : {}) }); const page = await c.newPage();
   await page.goto(base, { waitUntil: "load" }); await page.waitForTimeout(900);
-  console.log(name, size, await page.evaluate(() => { const s = getComputedStyle(document.querySelector(".pill")); return s.backdropFilter ?? s.webkitBackdropFilter; }));
+  console.log(name, size, await page.evaluate(() => { const s = getComputedStyle(document.querySelector(".pill")); return s.backgroundColor; }));
   for (const [spot, selector] of spots) {
     const found = await page.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; const r = el.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + Math.min(r.height / 2, 40) - 40, behavior: "instant" }); return true; }, selector);
     if (!found) { console.log("no", spot); continue; }

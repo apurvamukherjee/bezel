@@ -23,11 +23,7 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: |
-          (cd site && npm ci >/dev/null && npm run build >/dev/null) &
           mkdir -p w && cd w && cp ../.check/nav.mjs . && npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null && npx playwright install --with-deps ${{ matrix.run }} >/dev/null
-          wait
-          mkdir www && cp -r ../site/out www/bezel
-          (npx -y serve@14.2.6 -L -l 8123 www >/dev/null 2>&1 &) ; sleep 5
           node nav.mjs ${{ matrix.run }} | tee out.txt; mv out.txt out/report.txt
       - if: always()
         uses: actions/upload-artifact@v5
