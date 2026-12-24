@@ -57,7 +57,7 @@ export function stage(track: HTMLElement, signal: AbortSignal) {
 
   $('.screen', root).style.transform = quadMatrix(756, 491, SCREEN)
   $('.deck', root).style.transform = quadMatrix(650, 400, DECK)
-  // Written straight onto the frame: Safari can miss a transform that hangs on an inherited property.
+  // Fitted right away, not only when it's resized: Safari can sit on that first callback for seconds.
   const space = $('.space', laptop)
   const fit = () => {
     space.style.transform = `scale(${laptop.clientWidth / 860})`
