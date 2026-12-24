@@ -8,49 +8,49 @@ extension CornerJob {
             HUD.message(action.missing, symbol: "questionmark.circle")
             return
         }
-        switch action {
-        case .off: break
-        case .mute: SystemKey.mute.post()
-        case .muteMic: Microphone.toggleMute()
-        case .switchOutput: SoundOutput.switchToNext()
-        case .playPause: SystemKey.play.post()
-        case .nextTrack: SystemKey.next.post()
-        case .previousTrack: SystemKey.previous.post()
-        case .missionControl: Dock.send("com.apple.expose.awake")
-        case .appWindows: Dock.send("com.apple.expose.front.awake")
-        case .showDesktop: Dock.send("com.apple.showdesktop.awake")
-        case .spotlight: Keyboard.press(KeyCombo(49, .command))
-        case .emoji: Keyboard.press(KeyCombo(49, [.control, .command]))
-        case .fillWindow: WindowSnapper.shared.snapFront(to: .fill)
-        case .leftHalf: WindowSnapper.shared.snapFront(to: .left)
-        case .rightHalf: WindowSnapper.shared.snapFront(to: .right)
-        case .screenshot: open(URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app"))
-        case .copyArea: Keyboard.press(KeyCombo(21, [.control, .shift, .command]))
-        case .keepAwake: KeepAwake.toggle()
-        case .darkMode: Appearance.toggle()
-        case .lockScreen: Session.lock()
-        case .sleepDisplay: run("/usr/bin/pmset", ["displaysleepnow"])
-        case .keys: if let combo = KeyCombo(rawValue: target) { Keyboard.press(combo) }
-        case .shortcut: run("/usr/bin/shortcuts", ["run", target])
-        case .openApp: openApp()
-        case .openLink: if let url = AppContext.link(from: target) { open(url) }
-        }
+        Self.work[action]?(target)
         if action.needsKeys { Permissions.explain() }
     }
 
-    private func open(_ url: URL) { NSWorkspace.shared.open(url) }
+    /// What each action does, given what it was told to act on.
+    @MainActor private static let work: [CornerAction: @MainActor (String) -> Void] = [
+        .mute: { _ in SystemKey.mute.post() },
+        .muteMic: { _ in Microphone.toggleMute() },
+        .switchOutput: { _ in SoundOutput.switchToNext() },
+        .playPause: { _ in SystemKey.play.post() },
+        .nextTrack: { _ in SystemKey.next.post() },
+        .previousTrack: { _ in SystemKey.previous.post() },
+        .missionControl: { _ in Dock.send("com.apple.expose.awake") },
+        .appWindows: { _ in Dock.send("com.apple.expose.front.awake") },
+        .showDesktop: { _ in Dock.send("com.apple.showdesktop.awake") },
+        .spotlight: { _ in Keyboard.press(KeyCombo(49, .command)) },
+        .emoji: { _ in Keyboard.press(KeyCombo(49, [.control, .command])) },
+        .fillWindow: { _ in WindowSnapper.shared.snapFront(to: .fill) },
+        .leftHalf: { _ in WindowSnapper.shared.snapFront(to: .left) },
+        .rightHalf: { _ in WindowSnapper.shared.snapFront(to: .right) },
+        .screenshot: { _ in openApp("/System/Applications/Utilities/Screenshot.app") },
+        .copyArea: { _ in Keyboard.press(KeyCombo(21, [.control, .shift, .command])) },
+        .keepAwake: { _ in KeepAwake.toggle() },
+        .darkMode: { _ in Appearance.toggle() },
+        .lockScreen: { _ in Session.lock() },
+        .sleepDisplay: { _ in run("/usr/bin/pmset", ["displaysleepnow"]) },
+        .keys: { if let combo = KeyCombo(rawValue: $0) { Keyboard.press(combo) } },
+        .shortcut: { run("/usr/bin/shortcuts", ["run", $0]) },
+        .openApp: { openApp($0) },
+        .openLink: { if let url = AppContext.link(from: $0) { NSWorkspace.shared.open(url) } },
+    ]
 
-    @MainActor private func openApp() {
-        guard FileManager.default.fileExists(atPath: target) else {
+    @MainActor private static func openApp(_ path: String) {
+        guard FileManager.default.fileExists(atPath: path) else {
             HUD.message("That app has moved", symbol: "questionmark.app")
             return
         }
-        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: target), configuration: .init()) { _, error in
+        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: .init()) { _, error in
             if let error { Log.actions.error("open app: \(error.localizedDescription, privacy: .public)") }
         }
     }
 
-    private func run(_ path: String, _ arguments: [String]) {
+    private static func run(_ path: String, _ arguments: [String]) {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = arguments

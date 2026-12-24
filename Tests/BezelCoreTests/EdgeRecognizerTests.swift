@@ -212,7 +212,8 @@ private let holdable = Layout(surface: surface, corners: CornerSet(.topRight), h
 
 @Test func aWanderingFingerIsNotAHold() {
     var trace = Trace(layout: holdable)
-    trace.touch(from: Vec2(4, 4), to: Vec2(6.2, 6), frames: 120)
+    trace.touch(from: Vec2(4, 4), to: Vec2(6, 6), frames: 40)
+    trace.touch(from: Vec2(6, 6), to: Vec2(6, 6), frames: 60)
     trace.lift()
     #expect(!trace.kinds.contains("held bottomLeft"))
 }

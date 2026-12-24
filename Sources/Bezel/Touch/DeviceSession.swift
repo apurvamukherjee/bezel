@@ -106,12 +106,7 @@ final class DeviceSession: @unchecked Sendable {
             slide = SlideRunner(now.plan.job(for: edge), along: edge, length: edge.isVertical ? surface.y : surface.x, settings: settings)
             if holdsPointer { PointerHold.hold() }
         case .slideMoved(_, let travel):
-            switch slide?.move(travel) {
-            // One tick per frame: back-to-back actuations in a fast slide blur into a buzz.
-            case .step: feel(settings.haptics)
-            case .bump: feel(.strong)
-            case .nothing, nil: break
-            }
+            move(travel)
         case .slideEnded:
             slide?.end()
             slide = nil
@@ -128,6 +123,15 @@ final class DeviceSession: @unchecked Sendable {
             perform(settings.holds[corner])
         }
         if now.watched { tell(event) }
+    }
+
+    private func move(_ travel: Double) {
+        switch slide?.move(travel) {
+        // One tick per frame: back-to-back actuations in a fast slide blur into a buzz.
+        case .step: feel(settings.haptics)
+        case .bump: feel(.strong)
+        case .nothing, nil: break
+        }
     }
 
     private func perform(_ job: CornerJob?) {

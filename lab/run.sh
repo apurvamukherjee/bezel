@@ -32,4 +32,7 @@ grep -E "✘|error|recorded an issue|Test run" /tmp/test.txt | head -40
 wait $LINT; cat /tmp/lint.txt
 
 publish tested
-[ -f lab/after.sh ] && bash lab/after.sh $OUT
+case $OUT_BRANCH in
+  *macos-15) say measure; bash lab/measure.sh $OUT;;
+  *) bash lab/after.sh $OUT;;
+esac

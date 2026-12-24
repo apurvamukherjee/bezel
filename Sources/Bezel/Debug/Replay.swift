@@ -73,14 +73,22 @@ enum Replay {
                 let start = Vec2(surface.x / 2, surface.y / 2)
                 move(from: start, to: Vec2(start.x + number(1, 0), start.y + number(2, 0)), seconds: 0.4, fingers: 2)
                 if words[0] == "swipe" { frame(nil) }
-            case "wait": Thread.sleep(forTimeInterval: number(1, 0.5))
-            case "front": PlanStore.shared.set(app: FrontApp(bundleID: words.count > 1 ? words[1] : nil))
+            default: tell(words)
+            }
+        }
+
+        /// The commands that aren't touches.
+        private func tell(_ words: [String]) {
+            let word = words.count > 1 ? words[1] : nil
+            switch words.first {
+            case "wait": Thread.sleep(forTimeInterval: word.flatMap(Double.init) ?? 0.5)
+            case "front": PlanStore.shared.set(app: FrontApp(bundleID: word))
             case "settings":
-                let pane = words.count > 1 ? SettingsPane(rawValue: words[1]) : nil
+                let pane = word.flatMap(SettingsPane.init)
                 DispatchQueue.main.sync { MainActor.assumeIsolated { SettingsWindow.show(pane) } }
             case "menu": DispatchQueue.main.async { MainActor.assumeIsolated { (NSApp.delegate as? AppDelegate)?.openMenu() } }
             case "quit": DispatchQueue.main.async { MainActor.assumeIsolated { NSApp.terminate(nil) } }
-            default: break
+            default: print("what is", words)
             }
         }
 

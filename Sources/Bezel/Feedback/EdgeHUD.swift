@@ -267,13 +267,13 @@ enum Swell {
     static func path(_ size: Size, at edge: Edge, in bounds: CGRect) -> CGPath {
         let half = size.length / 2
         let ear = min(Self.ear, size.depth / 2), corner = min(Self.corner, size.depth / 2)
-        /// `u` runs along the edge from the middle, `v` out from it.
-        func at(_ u: CGFloat, _ v: CGFloat) -> CGPoint {
+        /// `along` the edge from its middle, and `out` from it.
+        func at(_ along: CGFloat, _ out: CGFloat) -> CGPoint {
             switch edge {
-            case .right: CGPoint(x: bounds.maxX - v, y: bounds.midY + u)
-            case .left: CGPoint(x: bounds.minX + v, y: bounds.midY + u)
-            case .top: CGPoint(x: bounds.midX + u, y: bounds.maxY - v)
-            case .bottom: CGPoint(x: bounds.midX + u, y: bounds.minY + v)
+            case .right: CGPoint(x: bounds.maxX - out, y: bounds.midY + along)
+            case .left: CGPoint(x: bounds.minX + out, y: bounds.midY + along)
+            case .top: CGPoint(x: bounds.midX + along, y: bounds.maxY - out)
+            case .bottom: CGPoint(x: bounds.midX + along, y: bounds.minY + out)
             }
         }
         // Starting just off screen hides the outline where the swell meets the edge.
