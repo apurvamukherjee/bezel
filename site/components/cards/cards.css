@@ -90,7 +90,7 @@
 .mac::after { content: ""; position: absolute; left: -11%; right: -11%; bottom: -17px; height: 11px; border-radius: 3px 3px 12px 12px; background: #4a4a50; }
 .mac:nth-child(2) { background: color-mix(in srgb, #0d5c4f calc(clamp(0, var(--p) * 4 - 2.8, 1) * 100%), #232327); }
 .file { --go: clamp(0, calc(var(--p) * 1.6 - .3), 1); position: absolute; left: calc(22% + var(--go) * 56%); top: calc(46% - sin(var(--go) * 180deg) * 74px); width: 84px; aspect-ratio: .8; translate: -50% -50%; rotate: calc((var(--go) - .5) * 16deg); display: grid; place-content: center; justify-items: center; gap: 8px; border-radius: 11px 26px 11px 11px; background: var(--windows); color: var(--ink); text-align: center; }
-.file svg { width: 24px; } .file b { font-size: 12px; line-height: 1.1; font-weight: 800; }
+.file svg { width: 24px; } .file b { width: min-content; text-align: center; font-size: 12px; line-height: 1.1; font-weight: 800; }
 
 .yours { grid-column: span 12; min-height: 0; grid-template: auto auto / 1fr 1fr; column-gap: 40px; align-items: end; }
 .yours .picture { grid-row: 1 / 3; place-content: stretch; }
